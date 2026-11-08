@@ -1,0 +1,36 @@
+# Python environments
+.venv/
+.venv-aloha/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Upstream dependency (managed separately)
+gym-aloha/
+
+# Training outputs
+runs/
+logs/
+checkpoints/
+models/
+tensorboard/
+wandb/
+
+# Large model and experiment files
+*.pt
+*.pth
+*.ckpt
+*.zip
+*.mp4
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
