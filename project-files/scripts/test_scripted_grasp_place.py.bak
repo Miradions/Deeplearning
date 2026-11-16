@@ -1,0 +1,259 @@
+"""Attempt one ALOHA right-arm pick-and-place using MuJoCo physics.
+
+This is a scripted *diagnostic*, not RL training or proof of successful grasping.
+It operates on the current StackingEnv physics with position actuators directly,
+so it does not depend on the milestone-2 normalized action wrapper.
+
+Usage: python project-files/scripts/test_scripted_grasp_place.py --inspect
+       python project-files/scripts/test_scripted_grasp_place.py
+
+Requirements: numpy, mujoco, and the existing StackingEnv; scipy is not required.
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+import numpy as np
+import mujoco
+
+PROJECT_FILES = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_FILES))
+from environments.stacking_env import StackingEnv  # noqa: E402
+
+
+def get_physics(env):
+    """Find dm_control.Physics in the project wrapper without modifying it."""
+    candidates = [env, getattr(env, 'unwrapped', None)]
+    for node in list(candidates):
+        if node is not None:
+            candidates.extend([getattr(node, '_env', None), getattr(node, 'physics', None)])
+    for node in candidates:
+        if node is None:
+            continue
+        physics = getattr(node, 'physics', None)
+        if physics is not None and hasattr(physics, 'model') and hasattr(physics, 'data'):
+            return physics
+        if hasattr(node, 'model') and hasattr(node, 'data'):
+            return node
+        inner = getattr(node, '_env', None)
+        physics = getattr(inner, 'physics', None)
+        if physics is not None:
+            return physics
+    raise RuntimeError('Cannot find Physics. Expose env.physics or env._env.physics in StackingEnv.')
+
+
+def names(model, objtype):
+    count = getattr(model, {'site': 'nsite', 'geom': 'ngeom', 'joint': 'njnt', 'actuator': 'nu'}[objtype])
+    return [(i, model.id2name(i, objtype)) for i in range(count)]
+
+
+def lookup(model, objtype, name):
+    idx = model.name2id(name, objtype)
+    return int(idx)
+
+
+def finger_sites(model):
+    # Find one site on each of the right gripper's moving fingers.
+    available = names(model, 'site')
+    right = [(i, (name or '').lower()) for i, name in available
+             if name and 'right' in name.lower() and 'finger' in name.lower()]
+    left_finger = [(i, n) for i, n in right if 'left_finger' in n or 'left/finger' in n]
+    right_finger = [(i, n) for i, n in right if 'right_finger' in n or 'right/finger' in n]
+    if not left_finger or not right_finger:
+        raise RuntimeError('Cannot identify two right-arm fingertip sites. Inspect the printed site names.')
+    return left_finger[0][0], right_finger[0][0]
+
+
+class RobotProbe:
+    def __init__(self, physics, step_dt=0.02):
+        self.p = physics
+        self.m = physics.model
+        self.d = physics.data
+        self.step_dt = step_dt
+        self.finger_ids = finger_sites(self.m)
+        self.cube_geom = lookup(self.m, 'geom', 'red_box')
+        self.target_geom = lookup(self.m, 'geom', 'stack_target_geom')
+        # Original ALOHA: 8 actuators per arm (6 joints + 2 finger sliders).
+        # Verify model actuator order rather than assume it blindly.
+        if self.m.nu != 16 or self.d.ctrl.shape[0] != 16:
+            raise RuntimeError(f'Expected ALOHA 16 actuators; got nu={self.m.nu}.')
+        actuator_names = [n or '' for _, n in names(self.m, 'actuator')]
+        self.act_names = actuator_names
+        if any('left' in n.lower() for n in actuator_names[8:14]) or any(
+                'right' in n.lower() for n in actuator_names[:6]):
+            raise RuntimeError('Unexpected actuator order: ' + str(actuator_names))
+        self.ctrl = np.asarray(self.d.ctrl).copy()
+        # Hold the other arm at its initialized control targets.
+        self.arm_qpos_indices = np.arange(8, 14)
+        self.arm_qvel_indices = np.arange(8, 14)
+        self.arm_actuator_indices = np.arange(8, 14)
+        self.limit_low = np.full(6, -np.inf)
+        self.limit_high = np.full(6, np.inf)
+        for k, i in enumerate(self.arm_actuator_indices):
+            if self.m.actuator_ctrllimited[i]:
+                self.limit_low[k], self.limit_high[k] = self.m.actuator_ctrlrange[i]
+        self.start_q = np.asarray(self.d.qpos)[self.arm_qpos_indices].copy()
+        self.ctrl[:8] = np.asarray(self.d.ctrl)[:8]
+        print('right arm start q:', np.round(self.start_q, 3))
+        print('right arm actuator names:', actuator_names[8:14])
+        print('finger sites:', [self.m.id2name(i, 'site') for i in self.finger_ids])
+        print('cube start:', np.round(self.cube_xyz(), 3), 'target:', np.round(self.target_xyz(), 3))
+
+    def cube_xyz(self):
+        return np.asarray(self.d.geom_xpos[self.cube_geom]).copy()
+
+    def target_xyz(self):
+        return np.asarray(self.d.geom_xpos[self.target_geom]).copy()
+
+    def hand_xyz(self):
+        return np.mean(np.asarray(self.d.site_xpos)[list(self.finger_ids)], axis=0)
+
+    def hand_jacobian(self):
+        model_ptr = self.m.ptr
+        data_ptr = self.d.ptr
+        j = np.zeros((3, self.m.nv))
+        for site_id in self.finger_ids:
+            jp = np.zeros((3, self.m.nv))
+            jr = np.zeros((3, self.m.nv))
+            mujoco.mj_jacSite(model_ptr, data_ptr, jp, jr, int(site_id))
+            j += 0.5 * jp
+        return j[:, self.arm_qvel_indices]
+
+    def tick(self, count=1):
+        self.d.ctrl[:] = self.ctrl
+        for _ in range(count):
+            self.p.step(nstep=10)
+
+    def gripper(self, opening, steps=40):
+        # Upstream ALOHA uses paired linear finger actuators, NOT two copies
+        # of the same positive target. 0.01844 m = closed, 0.058 m = open.
+        opening = float(np.clip(opening, 0.01844, 0.058))
+        self.ctrl[14] = opening
+        self.ctrl[15] = -opening
+        self.tick(steps)
+        print('gripper command:', round(opening, 4),
+              'finger gap (site distance):', round(float(np.linalg.norm(
+                  self.d.site_xpos[self.finger_ids[0]] - self.d.site_xpos[self.finger_ids[1]])), 4))
+
+    def move_hand(self, goal, max_steps=160, tolerance=0.018):
+        goal = np.asarray(goal, dtype=float)
+        for t in range(max_steps):
+            delta = goal - self.hand_xyz()
+            err = float(np.linalg.norm(delta))
+            if err <= tolerance:
+                print(f'  waypoint reached in {t} steps, error {err:.3f}m')
+                return True
+            J = self.hand_jacobian()
+            # Damped least-squares resolved-rate IK, position-only.
+            reg = 0.025
+            dq = J.T @ np.linalg.solve(J @ J.T + reg**2 * np.eye(3), delta)
+            dq = np.clip(dq, -0.035, 0.035)
+            # Increment around current measured joint configuration; low-pass
+            # via small targets, never write qpos or teleport the cube.
+            measured = np.asarray(self.d.qpos)[self.arm_qpos_indices].copy()
+            target_q = np.clip(measured + dq, self.limit_low, self.limit_high)
+            self.ctrl[self.arm_actuator_indices] = target_q
+            self.tick()
+        err = float(np.linalg.norm(goal - self.hand_xyz()))
+        print(f'  waypoint NOT reached after {max_steps} steps (error {err:.3f}m)')
+        return False
+
+    def contact_summary(self):
+        # Enumerate actual cube/gripper contacts; do not infer grasp solely
+        # from command or from cube height.
+        partners = []
+        for c in self.d.contact[:self.d.ncon]:
+            g1, g2 = int(c.geom1), int(c.geom2)
+            if self.cube_geom in (g1, g2):
+                other = g2 if g1 == self.cube_geom else g1
+                partners.append(self.m.id2name(other, 'geom') or f'geom#{other}')
+        return sorted(set(partners))
+
+    def stack_supported(self):
+        for c in self.d.contact[:self.d.ncon]:
+            if {int(c.geom1), int(c.geom2)} == {self.cube_geom, self.target_geom}:
+                return True
+        return False
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--inspect', action='store_true', help='Print model names only; do not actuate')
+    parser.add_argument('--approach-height', type=float, default=0.12)
+    parser.add_argument('--lift-height', type=float, default=0.14)
+    args = parser.parse_args()
+
+    env = StackingEnv()
+    try:
+        env.reset(seed=42)
+        p = get_physics(env)
+        print('Sites:', [name for _, name in names(p.model, 'site') if name and 'right' in name.lower()])
+        print('Actuators:', [name for _, name in names(p.model, 'actuator')])
+        print('Cube and target geoms:', [(i,n) for i,n in names(p.model,'geom')
+                                        if n and ('box' in n or 'target' in n)])
+        if args.inspect:
+            return
+
+        r = RobotProbe(p)
+        start_cube = r.cube_xyz()
+        target = r.target_xyz()
+        half_cube = float(r.m.geom_size[r.cube_geom, 2])
+        half_target = float(r.m.geom_size[r.target_geom, 2])
+        goal_center_z = target[2] + half_target + half_cube
+        print('Initial hand xyz:', np.round(r.hand_xyz(), 3))
+        print('Initial cube contacts:', r.contact_summary())
+
+        # Segment 1: approach cube with gripper OPEN.
+        r.gripper(0.058, steps=25)
+        approach = start_cube + np.array([0., 0., args.approach_height])
+        if not r.move_hand(approach):
+            print('STOP: approach IK failed. Inspect end-effector site frame/reachability.')
+            return
+        # For gripping from above, middle of finger tip sites should align near cube center.
+        grasp = start_cube + np.array([0., 0., 0.005])
+        if not r.move_hand(grasp):
+            print('STOP: grasp position IK failed. Check orientation/target geometry.')
+            return
+        r.gripper(0.01844, steps=55)
+        print('Cube contacts after closing:', r.contact_summary())
+
+        # Segment 2: lift; a real grasp should cause cube height to increase.
+        lift = r.hand_xyz() + np.array([0., 0., args.lift_height])
+        reached = r.move_hand(lift)
+        raised = float(r.cube_xyz()[2] - start_cube[2])
+        print(f'LIFT: reached_waypoint={reached}, cube_delta_z={raised:.3f}m')
+        if raised < 0.04:
+            print('FAIL: cube did not lift >= 0.04m. No placement attempted.')
+            print('Likely causes: gripper orientation, IK, pinch clearance, or geometry.')
+            return
+
+        # Segment 3: transfer above fixed target, lower, release and retract.
+        hover = np.array([target[0], target[1], goal_center_z + args.approach_height])
+        if not r.move_hand(hover, max_steps=220):
+            print('STOP: transfer waypoint unreachable')
+            return
+        place = np.array([target[0], target[1], goal_center_z + 0.009])
+        if not r.move_hand(place, max_steps=160):
+            print('STOP: placement waypoint unreachable')
+            return
+        r.gripper(0.058, steps=50)
+        r.move_hand(hover, max_steps=130)
+        r.tick(100)
+        cube = r.cube_xyz()
+        horizontal_error = float(np.linalg.norm(cube[:2]-target[:2]))
+        center_z_error = float(abs(cube[2]-goal_center_z))
+        supported = r.stack_supported()
+        slow = float(np.linalg.norm(np.asarray(r.d.qvel)[-6:-3])) < 0.06
+        print(f'FINAL: cube={np.round(cube,3)}, xy_error={horizontal_error:.3f}m, '
+              f'z_error={center_z_error:.3f}m, supported={supported}, slow={slow}')
+        if supported and horizontal_error < 0.025 and center_z_error < 0.025 and slow:
+            print('PASS: scripted grasp–lift–place reached a stable stack (snapshot check).')
+        else:
+            print('FAIL: stable stack not verified. Review waypoints and gripper contact.')
+    finally:
+        env.close()
+
+
+if __name__ == '__main__':
+    main()
