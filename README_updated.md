@@ -792,3 +792,18 @@ real PPO updates, fixed evaluation data, checkpoint resume, lift-to-stack transf
 and evaluation without changing observation statistics. These are engineering
 checks only. Full experiments, Linux module/package verification, actual SLURM
 submission and VSC throughput measurements remain to be done on the cluster.
+
+## 21. Local inspection tools
+
+The [local workflow guide](docs/local-workflow.md) covers scripted playback,
+small pipeline checks, local throughput measurement, saved-policy viewing/video
+export, and PNG/SVG plots with a generated Markdown report. No VSC connection is
+needed for these tools. `benchmark.slurm` prepares a later 1/4/16-worker VSC study;
+it has not been submitted. A [presentation outline](docs/presentation-outline.md)
+separates verified local engineering evidence from pending learning results.
+
+Local tool checks passed, including deterministic policy playback matching the
+evaluation rollout, seed aggregation without duplicate-seed inflation, and actual
+benchmark transition counting. A short local 1/2-worker benchmark, smoke-policy
+video and plot/report exports were generated under ignored `runs/` directories.
+They are functionality checks, not successful learned stacking or VSC results.

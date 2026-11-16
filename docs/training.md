@@ -219,8 +219,12 @@ The fixed set is used for monitoring and checkpoint selection, so it is a held-o
 create a separately named, untouched test set. The generator refuses to overwrite
 existing sets. Keep all experiment seeds and report variation, not just the best run.
 
-Still outside this handoff: measured VSC throughput scaling, full training runs,
-learning-curve figures, mass/friction randomization and report/poster artifacts.
+The local benchmark, plot exporter, saved-policy viewer and presentation outline are
+documented in [local-workflow.md](local-workflow.md). `benchmark.slurm` prepares the
+later 1/4/16-worker VSC measurement without submitting it.
+
+Still pending: measured VSC throughput, full training runs and their learning curves,
+mass/friction randomization and final report/poster results.
 
 ## References
 

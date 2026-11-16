@@ -24,6 +24,7 @@ from agents.common import (  # noqa: E402
     DEFAULT_EVAL_SET, load_config, load_eval_set, make_env_fn, make_stack_config, summarise,
 )
 from agents.evaluate import evaluate_run  # noqa: E402
+from agents.watch_policy import watch  # noqa: E402
 from agents.train_ppo import run_training, validate_config  # noqa: E402
 
 
@@ -110,6 +111,11 @@ class TrainingPipelineTests(unittest.TestCase):
                 result = evaluate_run(fresh, episodes=2, output=root / 'evaluation.json')
             self.assertEqual(result['summary']['episodes'], 2)
             self.assertEqual(json.loads((root / 'evaluation.json').read_text())['summary'], result['summary'])
+            with contextlib.redirect_stdout(io.StringIO()):
+                playback = watch(fresh, episodes=1, viewer=False, hold=False)
+            self.assertEqual(playback[0]['success'], result['episodes'][0]['success'])
+            self.assertEqual(playback[0]['steps'], result['episodes'][0]['steps'])
+            self.assertAlmostEqual(playback[0]['return'], result['episodes'][0]['return'])
             with contextlib.redirect_stdout(io.StringIO()):
                 resumed = run_training(config, seed=0, run_dir=root / 'resumed',
                                        resume=fresh, checkpoint_steps=32)
