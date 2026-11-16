@@ -34,3 +34,10 @@ wandb/
 .vscode/
 .idea/
 .DS_Store
+
+# MuJoCo writes warnings to this file in the working directory
+MUJOCO_LOG.TXT
+
+# SLURM console logs (run metadata and training logs live under runs/)
+slurm-*.out
+slurm-*.err

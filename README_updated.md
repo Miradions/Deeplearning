@@ -2,6 +2,8 @@
 
 A research project to train a simulated robotic manipulator to **pick up, place, and stack blocks** using reinforcement learning (RL). The project builds on [Hugging Face Gym-ALOHA](https://github.com/huggingface/gym-aloha), [MuJoCo](https://mujoco.org/), [Gymnasium](https://gymnasium.farama.org/), and [PyTorch](https://pytorch.org/), and targets the **Vlaams Supercomputer Centrum (VSC)** computing infrastructure at KU Leuven.
 
+> **Current local status (16 November 2026):** Environment and scripted stacking checks pass. A PPO training pipeline, experiment configurations, a fixed evaluation set, pinned dependencies and a SLURM launcher are now prepared. Only short pipeline smoke runs have been performed; no successful learned policy or VSC training result is claimed. See sections 19–20 and [the training guide](docs/training.md). Earlier progress entries below are historical.
+
 > **Project status (8 November 2026, ~17:44 CET):** Python 3.11.3, VSC PyTorch 2.1.2 and Gym-ALOHA are installed. The user reports that both the upstream ALOHA smoke test and the standalone two-block MuJoCo stacking/contact tests passed. The one-arm robot actuation/state extraction probe initially failed because `red_box` was incorrectly assumed to be a body name. A corrected wrapper is prepared but not yet verified on VSC. **No robot-controlled stacking or RL training has been completed.** Git initialization on VSC has not been confirmed.
 
 ## 1. Project objectives
@@ -723,3 +725,70 @@ A failure should be diagnosed from the exact exception and scene/model state; **
 After the test passes, commit the milestone via `git add README.md project-files/environments/stacking_env.py project-files/scripts/test_stacking_env.py && git commit -m "Integrate ALOHA two-block stacking scene"`.
 
 **Next milestone:** Add scripted grasp/placement trajectories or a verified reachable start-state curriculum, introduce reward shaping and randomized resets, then train and evaluate PPO with multiple seeds. Do not start a 1-million-step training run until the environment checker and scripted scenarios pass.
+
+
+## 18. Local Windows setup and verification (16 November 2026)
+
+The repository root now declares the pinned `gym-aloha` submodule in `.gitmodules`. For a fresh clone, use:
+
+```powershell
+git clone --recurse-submodules https://github.com/Miradions/Deeplearning.git
+Set-Location Deeplearning
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e .\gym-aloha
+```
+
+Run the simulator and focused checks from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe project-files\main.py
+.\.venv\Scripts\python.exe project-files\scripts\test_stacking_physics.py
+.\.venv\Scripts\python.exe project-files\scripts\test_aloha_single_arm.py
+.\.venv\Scripts\python.exe project-files\scripts\test_stacking_env.py
+```
+
+**Verified locally on Python 3.11.9 / Windows:** Gym-ALOHA 100-step smoke test, standalone MuJoCo physics tests, single-arm control/state probe, and integrated stacking-environment tests all passed. `pip check` reported no broken requirements. The single-arm probe still emits Gymnasium warnings that its returned observation can fall outside the declared observation space; this pre-existing issue should be resolved before RL training. Gymnasium's checker also warns that the stacking observation space has infinite bounds.
+
+At this initial setup checkpoint, the integrated stacking test's positive case dropped the movable cube above the target; it did **not** show that the robot could grasp/place blocks. Scripted robot placement and the PPO entry point were added subsequently, as described below.
+
+## 19. Corrected control and scripted placement (16 November 2026)
+
+Joint targets now accumulate with bounded lead and joint limits. The environment also
+offers a four-value end-effector action mode with top-down inverse kinematics. The
+pinch point is defined between the finger pads; both 4 cm cubes rest at centre
+height z = 0.02 m on the table. The 51-value observation includes orientation,
+contacts and target lead. Success requires released, flat, supported, stable stacking.
+The shaped reward reports reach/grasp/lift/align/stable terms; sparse mode is retained.
+
+Locally verified in `.venv-aloha`: Gymnasium and Stable-Baselines3 environment
+checkers pass for the tested action modes. The new scripted expert acts through
+`env.step()` and passed 20/20 randomized episodes, all through the **placed** branch
+(target support before release), not by dropping from above. The earlier actuator-level
+diagnostic is archived in `project-files/scripts/legacy/` and its `.bak` copy is removed.
+These checks demonstrate scripted behavior, not learned behavior.
+
+## 20. PPO pipeline and VSC preparation (16 November 2026)
+
+`project-files/agents/train_ppo.py` loads complete YAML experiment configs, runs
+seeded parallel environments with observation normalization, and records CSV and
+TensorBoard logs. It saves matching model/normalization pairs periodically and at
+completion, evaluates fixed start poses, and supports checkpoint resume and lift-to-stack
+weight transfer. `project-files/agents/evaluate.py` evaluates saved models with frozen
+normalization statistics.
+
+Six configs cover a tiny smoke check, shaped/sparse lift, shaped/sparse stacking,
+and randomized stacking. Experiment configs use seeds 0/1/2 and explicit budgets.
+`project-files/evaluation/eval_set_v1.json` contains 20 fixed poses generated with
+seed 20261116. It is used for validation/checkpoint selection, not an untouched test set.
+
+Dependencies are pinned in `requirements*.txt`. `train.slurm` prepares the wICE
+module environment and launches one seed per array task on CPU cores. The
+[training guide](docs/training.md) explains setup, short allocated checks, training,
+transfer, equal-budget comparisons, checkpoint resume and saved artifacts.
+
+A local 256-transition PPO smoke run completed using two spawned workers and
+created checkpoints, model/normalization pairs and logs. Integration checks cover
+real PPO updates, fixed evaluation data, checkpoint resume, lift-to-stack transfer
+and evaluation without changing observation statistics. These are engineering
+checks only. Full experiments, Linux module/package verification, actual SLURM
+submission and VSC throughput measurements remain to be done on the cluster.

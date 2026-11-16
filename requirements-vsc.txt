@@ -1,0 +1,5 @@
+# Load the PyTorch-bundle module and verify import torch BEFORE running pip.
+# Use a Linux venv created with --system-site-packages; the module supplies torch.
+# The pin also prevents silently replacing it with a newer CUDA/PyTorch stack.
+torch==2.1.2
+-r requirements-common.txt
