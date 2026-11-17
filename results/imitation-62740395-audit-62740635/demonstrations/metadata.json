@@ -1,0 +1,3703 @@
+{
+  "method": "scripted_expert_demonstrations",
+  "created_utc": "2026-11-17T21:08:34.512998+00:00",
+  "dataset_seed": 20261126,
+  "env_config": {
+    "cube_edge": 0.04,
+    "table_z": 0.0,
+    "target_xyz": [
+      0.08,
+      0.5,
+      0.02
+    ],
+    "movable_xyz": [
+      0.2,
+      0.5,
+      0.02
+    ],
+    "task": "stack",
+    "max_steps": 300,
+    "lift_success_height": 0.05,
+    "xy_tolerance": 0.015,
+    "z_tolerance": 0.009,
+    "max_tilt_deg": 5.0,
+    "max_linear_speed": 0.03,
+    "max_angular_speed": 0.5,
+    "release_aperture": 0.65,
+    "settling_seconds": 0.2,
+    "action_mode": "ee",
+    "start_pose": "ready",
+    "ready_pinch_xyz": [
+      0.2,
+      0.5,
+      0.08
+    ],
+    "joint_delta_limit": 0.05,
+    "joint_max_lead": 0.2,
+    "ee_delta_limit": 0.01,
+    "ee_max_lead": 0.03,
+    "workspace_low": [
+      0.0,
+      0.32,
+      0.018
+    ],
+    "workspace_high": [
+      0.32,
+      0.68,
+      0.25
+    ],
+    "spawn_xy_jitter": [
+      0.04,
+      0.04
+    ],
+    "spawn_yaw_jitter": 0.0,
+    "reward_mode": "shaped",
+    "reach_scale": 5.0,
+    "align_scale": 5.0,
+    "hover_clearance": 0.03,
+    "hover_radius": 0.05,
+    "open_weight": 0.2,
+    "carry_flatness_weight": 0.0,
+    "carry_flatness_scale_deg": 20.0,
+    "failure_penalty": 100.0,
+    "cube_bounds_margin": 0.08
+  },
+  "episodes": [
+    {
+      "episode_id": 0,
+      "pose": [
+        0.23185,
+        0.46185,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 108,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 0,
+      "end_row": 108,
+      "failure": null
+    },
+    {
+      "episode_id": 1,
+      "pose": [
+        0.18546,
+        0.49974,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 95,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 108,
+      "end_row": 203,
+      "failure": null
+    },
+    {
+      "episode_id": 2,
+      "pose": [
+        0.18949,
+        0.4948,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 97,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 203,
+      "end_row": 300,
+      "failure": null
+    },
+    {
+      "episode_id": 3,
+      "pose": [
+        0.20534,
+        0.53809,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 106,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 300,
+      "end_row": 406,
+      "failure": null
+    },
+    {
+      "episode_id": 4,
+      "pose": [
+        0.22531,
+        0.51299,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 104,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 406,
+      "end_row": 510,
+      "failure": null
+    },
+    {
+      "episode_id": 5,
+      "pose": [
+        0.1964,
+        0.49799,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 97,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 510,
+      "end_row": 607,
+      "failure": null
+    },
+    {
+      "episode_id": 6,
+      "pose": [
+        0.20168,
+        0.4759,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 110,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 607,
+      "end_row": 717,
+      "failure": null
+    },
+    {
+      "episode_id": 7,
+      "pose": [
+        0.20364,
+        0.47339,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 110,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 717,
+      "end_row": 827,
+      "failure": null
+    },
+    {
+      "episode_id": 8,
+      "pose": [
+        0.19786,
+        0.52039,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 106,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 827,
+      "end_row": 933,
+      "failure": null
+    },
+    {
+      "episode_id": 9,
+      "pose": [
+        0.18765,
+        0.49886,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 95,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 933,
+      "end_row": 1028,
+      "failure": null
+    },
+    {
+      "episode_id": 10,
+      "pose": [
+        0.21952,
+        0.49635,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 100,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 1028,
+      "end_row": 1128,
+      "failure": null
+    },
+    {
+      "episode_id": 11,
+      "pose": [
+        0.17878,
+        0.46522,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 111,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 1128,
+      "end_row": 1239,
+      "failure": null
+    },
+    {
+      "episode_id": 12,
+      "pose": [
+        0.19547,
+        0.47889,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 108,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 1239,
+      "end_row": 1347,
+      "failure": null
+    },
+    {
+      "episode_id": 13,
+      "pose": [
+        0.21304,
+        0.5301,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 111,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 1347,
+      "end_row": 1458,
+      "failure": null
+    },
+    {
+      "episode_id": 14,
+      "pose": [
+        0.22175,
+        0.53449,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 113,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 1458,
+      "end_row": 1571,
+      "failure": null
+    },
+    {
+      "episode_id": 15,
+      "pose": [
+        0.22076,
+        0.50044,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 100,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 1571,
+      "end_row": 1671,
+      "failure": null
+    },
+    {
+      "episode_id": 16,
+      "pose": [
+        0.20107,
+        0.46316,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 113,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 1671,
+      "end_row": 1784,
+      "failure": null
+    },
+    {
+      "episode_id": 17,
+      "pose": [
+        0.20877,
+        0.53444,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 105,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 1784,
+      "end_row": 1889,
+      "failure": null
+    },
+    {
+      "episode_id": 18,
+      "pose": [
+        0.23476,
+        0.48187,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 109,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 1889,
+      "end_row": 1998,
+      "failure": null
+    },
+    {
+      "episode_id": 19,
+      "pose": [
+        0.2041,
+        0.53274,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 105,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 1998,
+      "end_row": 2103,
+      "failure": null
+    },
+    {
+      "episode_id": 20,
+      "pose": [
+        0.22725,
+        0.50825,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 102,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 2103,
+      "end_row": 2205,
+      "failure": null
+    },
+    {
+      "episode_id": 21,
+      "pose": [
+        0.22973,
+        0.51411,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 106,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 2205,
+      "end_row": 2311,
+      "failure": null
+    },
+    {
+      "episode_id": 22,
+      "pose": [
+        0.2213,
+        0.46343,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 106,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 2311,
+      "end_row": 2417,
+      "failure": null
+    },
+    {
+      "episode_id": 23,
+      "pose": [
+        0.18075,
+        0.53924,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 104,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 2417,
+      "end_row": 2521,
+      "failure": null
+    },
+    {
+      "episode_id": 24,
+      "pose": [
+        0.20799,
+        0.50562,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 98,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 2521,
+      "end_row": 2619,
+      "failure": null
+    },
+    {
+      "episode_id": 25,
+      "pose": [
+        0.19883,
+        0.47119,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 111,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 2619,
+      "end_row": 2730,
+      "failure": null
+    },
+    {
+      "episode_id": 26,
+      "pose": [
+        0.23041,
+        0.46077,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 108,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 2730,
+      "end_row": 2838,
+      "failure": null
+    },
+    {
+      "episode_id": 27,
+      "pose": [
+        0.18044,
+        0.51853,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 104,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 2838,
+      "end_row": 2942,
+      "failure": null
+    },
+    {
+      "episode_id": 28,
+      "pose": [
+        0.19962,
+        0.52619,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 109,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 2942,
+      "end_row": 3051,
+      "failure": null
+    },
+    {
+      "episode_id": 29,
+      "pose": [
+        0.22891,
+        0.49701,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 101,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 3051,
+      "end_row": 3152,
+      "failure": null
+    },
+    {
+      "episode_id": 30,
+      "pose": [
+        0.1875,
+        0.51421,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 101,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 3152,
+      "end_row": 3253,
+      "failure": null
+    },
+    {
+      "episode_id": 31,
+      "pose": [
+        0.20419,
+        0.48221,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 107,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 3253,
+      "end_row": 3360,
+      "failure": null
+    },
+    {
+      "episode_id": 32,
+      "pose": [
+        0.16281,
+        0.49391,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 95,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 3360,
+      "end_row": 3455,
+      "failure": null
+    },
+    {
+      "episode_id": 33,
+      "pose": [
+        0.22537,
+        0.53292,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 106,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 3455,
+      "end_row": 3561,
+      "failure": null
+    },
+    {
+      "episode_id": 34,
+      "pose": [
+        0.2139,
+        0.51309,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 103,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 3561,
+      "end_row": 3664,
+      "failure": null
+    },
+    {
+      "episode_id": 35,
+      "pose": [
+        0.21061,
+        0.51149,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 103,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 3664,
+      "end_row": 3767,
+      "failure": null
+    },
+    {
+      "episode_id": 36,
+      "pose": [
+        0.17734,
+        0.46692,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 110,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 3767,
+      "end_row": 3877,
+      "failure": null
+    },
+    {
+      "episode_id": 37,
+      "pose": [
+        0.18784,
+        0.52977,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 109,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 3877,
+      "end_row": 3986,
+      "failure": null
+    },
+    {
+      "episode_id": 38,
+      "pose": [
+        0.1799,
+        0.4703,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 111,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 3986,
+      "end_row": 4097,
+      "failure": null
+    },
+    {
+      "episode_id": 39,
+      "pose": [
+        0.23696,
+        0.47956,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 109,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 4097,
+      "end_row": 4206,
+      "failure": null
+    },
+    {
+      "episode_id": 40,
+      "pose": [
+        0.21909,
+        0.46871,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 113,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 4206,
+      "end_row": 4319,
+      "failure": null
+    },
+    {
+      "episode_id": 41,
+      "pose": [
+        0.17436,
+        0.53454,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 110,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 4319,
+      "end_row": 4429,
+      "failure": null
+    },
+    {
+      "episode_id": 42,
+      "pose": [
+        0.16014,
+        0.4679,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 111,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 4429,
+      "end_row": 4540,
+      "failure": null
+    },
+    {
+      "episode_id": 43,
+      "pose": [
+        0.21595,
+        0.51541,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 105,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 4540,
+      "end_row": 4645,
+      "failure": null
+    },
+    {
+      "episode_id": 44,
+      "pose": [
+        0.21706,
+        0.52271,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 103,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 4645,
+      "end_row": 4748,
+      "failure": null
+    },
+    {
+      "episode_id": 45,
+      "pose": [
+        0.22906,
+        0.53801,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 108,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 4748,
+      "end_row": 4856,
+      "failure": null
+    },
+    {
+      "episode_id": 46,
+      "pose": [
+        0.22922,
+        0.52564,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 103,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 4856,
+      "end_row": 4959,
+      "failure": null
+    },
+    {
+      "episode_id": 47,
+      "pose": [
+        0.23525,
+        0.47139,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 112,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 4959,
+      "end_row": 5071,
+      "failure": null
+    },
+    {
+      "episode_id": 48,
+      "pose": [
+        0.21021,
+        0.51081,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 103,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 5071,
+      "end_row": 5174,
+      "failure": null
+    },
+    {
+      "episode_id": 49,
+      "pose": [
+        0.19468,
+        0.52376,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 108,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 5174,
+      "end_row": 5282,
+      "failure": null
+    },
+    {
+      "episode_id": 50,
+      "pose": [
+        0.17391,
+        0.51418,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 99,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 5282,
+      "end_row": 5381,
+      "failure": null
+    },
+    {
+      "episode_id": 51,
+      "pose": [
+        0.20217,
+        0.48359,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 106,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 5381,
+      "end_row": 5487,
+      "failure": null
+    },
+    {
+      "episode_id": 52,
+      "pose": [
+        0.20907,
+        0.52615,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 109,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 5487,
+      "end_row": 5596,
+      "failure": null
+    },
+    {
+      "episode_id": 53,
+      "pose": [
+        0.17309,
+        0.48739,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 100,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 5596,
+      "end_row": 5696,
+      "failure": null
+    },
+    {
+      "episode_id": 54,
+      "pose": [
+        0.20743,
+        0.52287,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 108,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 5696,
+      "end_row": 5804,
+      "failure": null
+    },
+    {
+      "episode_id": 55,
+      "pose": [
+        0.21355,
+        0.49341,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 100,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 5804,
+      "end_row": 5904,
+      "failure": null
+    },
+    {
+      "episode_id": 56,
+      "pose": [
+        0.20382,
+        0.48216,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 107,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 5904,
+      "end_row": 6011,
+      "failure": null
+    },
+    {
+      "episode_id": 57,
+      "pose": [
+        0.16654,
+        0.52961,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 110,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 6011,
+      "end_row": 6121,
+      "failure": null
+    },
+    {
+      "episode_id": 58,
+      "pose": [
+        0.16296,
+        0.50419,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 92,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 6121,
+      "end_row": 6213,
+      "failure": null
+    },
+    {
+      "episode_id": 59,
+      "pose": [
+        0.23816,
+        0.52083,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 104,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 6213,
+      "end_row": 6317,
+      "failure": null
+    },
+    {
+      "episode_id": 60,
+      "pose": [
+        0.19785,
+        0.51357,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 102,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 6317,
+      "end_row": 6419,
+      "failure": null
+    },
+    {
+      "episode_id": 61,
+      "pose": [
+        0.2363,
+        0.46795,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 113,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 6419,
+      "end_row": 6532,
+      "failure": null
+    },
+    {
+      "episode_id": 62,
+      "pose": [
+        0.22067,
+        0.49072,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 104,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 6532,
+      "end_row": 6636,
+      "failure": null
+    },
+    {
+      "episode_id": 63,
+      "pose": [
+        0.22758,
+        0.49386,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 102,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 6636,
+      "end_row": 6738,
+      "failure": null
+    },
+    {
+      "episode_id": 64,
+      "pose": [
+        0.21482,
+        0.49361,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 100,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 6738,
+      "end_row": 6838,
+      "failure": null
+    },
+    {
+      "episode_id": 65,
+      "pose": [
+        0.21923,
+        0.46518,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 114,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 6838,
+      "end_row": 6952,
+      "failure": null
+    },
+    {
+      "episode_id": 66,
+      "pose": [
+        0.19959,
+        0.49851,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 97,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 6952,
+      "end_row": 7049,
+      "failure": null
+    },
+    {
+      "episode_id": 67,
+      "pose": [
+        0.20866,
+        0.48571,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 106,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 7049,
+      "end_row": 7155,
+      "failure": null
+    },
+    {
+      "episode_id": 68,
+      "pose": [
+        0.17314,
+        0.51533,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 100,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 7155,
+      "end_row": 7255,
+      "failure": null
+    },
+    {
+      "episode_id": 69,
+      "pose": [
+        0.23624,
+        0.53489,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 108,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 7255,
+      "end_row": 7363,
+      "failure": null
+    },
+    {
+      "episode_id": 70,
+      "pose": [
+        0.20887,
+        0.48771,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 105,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 7363,
+      "end_row": 7468,
+      "failure": null
+    },
+    {
+      "episode_id": 71,
+      "pose": [
+        0.20155,
+        0.50332,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 96,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 7468,
+      "end_row": 7564,
+      "failure": null
+    },
+    {
+      "episode_id": 72,
+      "pose": [
+        0.23931,
+        0.53645,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 108,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 7564,
+      "end_row": 7672,
+      "failure": null
+    },
+    {
+      "episode_id": 73,
+      "pose": [
+        0.20074,
+        0.49552,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 98,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 7672,
+      "end_row": 7770,
+      "failure": null
+    },
+    {
+      "episode_id": 74,
+      "pose": [
+        0.21106,
+        0.52785,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 109,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 7770,
+      "end_row": 7879,
+      "failure": null
+    },
+    {
+      "episode_id": 75,
+      "pose": [
+        0.16803,
+        0.48763,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 101,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 7879,
+      "end_row": 7980,
+      "failure": null
+    },
+    {
+      "episode_id": 76,
+      "pose": [
+        0.2222,
+        0.47245,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 104,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 7980,
+      "end_row": 8084,
+      "failure": null
+    },
+    {
+      "episode_id": 77,
+      "pose": [
+        0.2002,
+        0.53651,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 105,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 8084,
+      "end_row": 8189,
+      "failure": null
+    },
+    {
+      "episode_id": 78,
+      "pose": [
+        0.17466,
+        0.46282,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 112,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 8189,
+      "end_row": 8301,
+      "failure": null
+    },
+    {
+      "episode_id": 79,
+      "pose": [
+        0.21716,
+        0.52348,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 103,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 8301,
+      "end_row": 8404,
+      "failure": null
+    },
+    {
+      "episode_id": 80,
+      "pose": [
+        0.16719,
+        0.51471,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 100,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 8404,
+      "end_row": 8504,
+      "failure": null
+    },
+    {
+      "episode_id": 81,
+      "pose": [
+        0.17577,
+        0.52178,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 107,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 8504,
+      "end_row": 8611,
+      "failure": null
+    },
+    {
+      "episode_id": 82,
+      "pose": [
+        0.16755,
+        0.4944,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 97,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 8611,
+      "end_row": 8708,
+      "failure": null
+    },
+    {
+      "episode_id": 83,
+      "pose": [
+        0.17145,
+        0.52957,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 108,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 8708,
+      "end_row": 8816,
+      "failure": null
+    },
+    {
+      "episode_id": 84,
+      "pose": [
+        0.17983,
+        0.48558,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 104,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 8816,
+      "end_row": 8920,
+      "failure": null
+    },
+    {
+      "episode_id": 85,
+      "pose": [
+        0.19046,
+        0.51558,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 103,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 8920,
+      "end_row": 9023,
+      "failure": null
+    },
+    {
+      "episode_id": 86,
+      "pose": [
+        0.1741,
+        0.50462,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 94,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 9023,
+      "end_row": 9117,
+      "failure": null
+    },
+    {
+      "episode_id": 87,
+      "pose": [
+        0.16038,
+        0.53818,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 112,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 9117,
+      "end_row": 9229,
+      "failure": null
+    },
+    {
+      "episode_id": 88,
+      "pose": [
+        0.18092,
+        0.50534,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 95,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 9229,
+      "end_row": 9324,
+      "failure": null
+    },
+    {
+      "episode_id": 89,
+      "pose": [
+        0.23875,
+        0.48555,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 109,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 9324,
+      "end_row": 9433,
+      "failure": null
+    },
+    {
+      "episode_id": 90,
+      "pose": [
+        0.2281,
+        0.53655,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 107,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 9433,
+      "end_row": 9540,
+      "failure": null
+    },
+    {
+      "episode_id": 91,
+      "pose": [
+        0.19603,
+        0.46069,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 113,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 9540,
+      "end_row": 9653,
+      "failure": null
+    },
+    {
+      "episode_id": 92,
+      "pose": [
+        0.23441,
+        0.50651,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 101,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 9653,
+      "end_row": 9754,
+      "failure": null
+    },
+    {
+      "episode_id": 93,
+      "pose": [
+        0.21395,
+        0.48762,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 105,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 9754,
+      "end_row": 9859,
+      "failure": null
+    },
+    {
+      "episode_id": 94,
+      "pose": [
+        0.19209,
+        0.51007,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 98,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 9859,
+      "end_row": 9957,
+      "failure": null
+    },
+    {
+      "episode_id": 95,
+      "pose": [
+        0.23276,
+        0.46703,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 114,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 9957,
+      "end_row": 10071,
+      "failure": null
+    },
+    {
+      "episode_id": 96,
+      "pose": [
+        0.17564,
+        0.49231,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 98,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 10071,
+      "end_row": 10169,
+      "failure": null
+    },
+    {
+      "episode_id": 97,
+      "pose": [
+        0.18934,
+        0.49311,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 98,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 10169,
+      "end_row": 10267,
+      "failure": null
+    },
+    {
+      "episode_id": 98,
+      "pose": [
+        0.18393,
+        0.50713,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 97,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 10267,
+      "end_row": 10364,
+      "failure": null
+    },
+    {
+      "episode_id": 99,
+      "pose": [
+        0.17986,
+        0.48213,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 105,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 10364,
+      "end_row": 10469,
+      "failure": null
+    },
+    {
+      "episode_id": 100,
+      "pose": [
+        0.23114,
+        0.46692,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 114,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 10469,
+      "end_row": 10583,
+      "failure": null
+    },
+    {
+      "episode_id": 101,
+      "pose": [
+        0.19808,
+        0.47412,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 111,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 10583,
+      "end_row": 10694,
+      "failure": null
+    },
+    {
+      "episode_id": 102,
+      "pose": [
+        0.20792,
+        0.50977,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 101,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 10694,
+      "end_row": 10795,
+      "failure": null
+    },
+    {
+      "episode_id": 103,
+      "pose": [
+        0.1811,
+        0.52284,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 107,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 10795,
+      "end_row": 10902,
+      "failure": null
+    },
+    {
+      "episode_id": 104,
+      "pose": [
+        0.18614,
+        0.50046,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 95,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 10902,
+      "end_row": 10997,
+      "failure": null
+    },
+    {
+      "episode_id": 105,
+      "pose": [
+        0.21573,
+        0.47138,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 112,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 10997,
+      "end_row": 11109,
+      "failure": null
+    },
+    {
+      "episode_id": 106,
+      "pose": [
+        0.23634,
+        0.5333,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 107,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 11109,
+      "end_row": 11216,
+      "failure": null
+    },
+    {
+      "episode_id": 107,
+      "pose": [
+        0.17209,
+        0.46725,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 110,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 11216,
+      "end_row": 11326,
+      "failure": null
+    },
+    {
+      "episode_id": 108,
+      "pose": [
+        0.16556,
+        0.47217,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 110,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 11326,
+      "end_row": 11436,
+      "failure": null
+    },
+    {
+      "episode_id": 109,
+      "pose": [
+        0.22692,
+        0.51328,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 105,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 11436,
+      "end_row": 11541,
+      "failure": null
+    },
+    {
+      "episode_id": 110,
+      "pose": [
+        0.22691,
+        0.46355,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 107,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 11541,
+      "end_row": 11648,
+      "failure": null
+    },
+    {
+      "episode_id": 111,
+      "pose": [
+        0.22356,
+        0.5092,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 102,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 11648,
+      "end_row": 11750,
+      "failure": null
+    },
+    {
+      "episode_id": 112,
+      "pose": [
+        0.20221,
+        0.51387,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 101,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 11750,
+      "end_row": 11851,
+      "failure": null
+    },
+    {
+      "episode_id": 113,
+      "pose": [
+        0.19228,
+        0.46477,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 112,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 11851,
+      "end_row": 11963,
+      "failure": null
+    },
+    {
+      "episode_id": 114,
+      "pose": [
+        0.19209,
+        0.46164,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 113,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 11963,
+      "end_row": 12076,
+      "failure": null
+    },
+    {
+      "episode_id": 115,
+      "pose": [
+        0.19781,
+        0.47897,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 108,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 12076,
+      "end_row": 12184,
+      "failure": null
+    },
+    {
+      "episode_id": 116,
+      "pose": [
+        0.16049,
+        0.50743,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 98,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 12184,
+      "end_row": 12282,
+      "failure": null
+    },
+    {
+      "episode_id": 117,
+      "pose": [
+        0.21373,
+        0.49368,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 100,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 12282,
+      "end_row": 12382,
+      "failure": null
+    },
+    {
+      "episode_id": 118,
+      "pose": [
+        0.16961,
+        0.52081,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 106,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 12382,
+      "end_row": 12488,
+      "failure": null
+    },
+    {
+      "episode_id": 119,
+      "pose": [
+        0.19172,
+        0.52048,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 106,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 12488,
+      "end_row": 12594,
+      "failure": null
+    },
+    {
+      "episode_id": 120,
+      "pose": [
+        0.22417,
+        0.50559,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 100,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 12594,
+      "end_row": 12694,
+      "failure": null
+    },
+    {
+      "episode_id": 121,
+      "pose": [
+        0.16886,
+        0.53485,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 110,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 12694,
+      "end_row": 12804,
+      "failure": null
+    },
+    {
+      "episode_id": 122,
+      "pose": [
+        0.23017,
+        0.53143,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 106,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 12804,
+      "end_row": 12910,
+      "failure": null
+    },
+    {
+      "episode_id": 123,
+      "pose": [
+        0.17876,
+        0.53122,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 109,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 12910,
+      "end_row": 13019,
+      "failure": null
+    },
+    {
+      "episode_id": 124,
+      "pose": [
+        0.1996,
+        0.51731,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 104,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 13019,
+      "end_row": 13123,
+      "failure": null
+    },
+    {
+      "episode_id": 125,
+      "pose": [
+        0.16786,
+        0.48285,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 104,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 13123,
+      "end_row": 13227,
+      "failure": null
+    },
+    {
+      "episode_id": 126,
+      "pose": [
+        0.16345,
+        0.49285,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 96,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 13227,
+      "end_row": 13323,
+      "failure": null
+    },
+    {
+      "episode_id": 127,
+      "pose": [
+        0.18292,
+        0.46864,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 110,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 13323,
+      "end_row": 13433,
+      "failure": null
+    },
+    {
+      "episode_id": 128,
+      "pose": [
+        0.20067,
+        0.49486,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 99,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 13433,
+      "end_row": 13532,
+      "failure": null
+    },
+    {
+      "episode_id": 129,
+      "pose": [
+        0.23872,
+        0.48672,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 108,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 13532,
+      "end_row": 13640,
+      "failure": null
+    },
+    {
+      "episode_id": 130,
+      "pose": [
+        0.18495,
+        0.51418,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 100,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 13640,
+      "end_row": 13740,
+      "failure": null
+    },
+    {
+      "episode_id": 131,
+      "pose": [
+        0.17813,
+        0.46712,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 110,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 13740,
+      "end_row": 13850,
+      "failure": null
+    },
+    {
+      "episode_id": 132,
+      "pose": [
+        0.18502,
+        0.47739,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 109,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 13850,
+      "end_row": 13959,
+      "failure": null
+    },
+    {
+      "episode_id": 133,
+      "pose": [
+        0.23696,
+        0.48363,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 110,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 13959,
+      "end_row": 14069,
+      "failure": null
+    },
+    {
+      "episode_id": 134,
+      "pose": [
+        0.20355,
+        0.50739,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 98,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 14069,
+      "end_row": 14167,
+      "failure": null
+    },
+    {
+      "episode_id": 135,
+      "pose": [
+        0.21406,
+        0.53529,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 114,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 14167,
+      "end_row": 14281,
+      "failure": null
+    },
+    {
+      "episode_id": 136,
+      "pose": [
+        0.19969,
+        0.47576,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 111,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 14281,
+      "end_row": 14392,
+      "failure": null
+    },
+    {
+      "episode_id": 137,
+      "pose": [
+        0.20793,
+        0.48115,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 108,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 14392,
+      "end_row": 14500,
+      "failure": null
+    },
+    {
+      "episode_id": 138,
+      "pose": [
+        0.18447,
+        0.52267,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 107,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 14500,
+      "end_row": 14607,
+      "failure": null
+    },
+    {
+      "episode_id": 139,
+      "pose": [
+        0.16113,
+        0.508,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 96,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 14607,
+      "end_row": 14703,
+      "failure": null
+    },
+    {
+      "episode_id": 140,
+      "pose": [
+        0.19722,
+        0.46012,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 114,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 14703,
+      "end_row": 14817,
+      "failure": null
+    },
+    {
+      "episode_id": 141,
+      "pose": [
+        0.18854,
+        0.48173,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 107,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 14817,
+      "end_row": 14924,
+      "failure": null
+    },
+    {
+      "episode_id": 142,
+      "pose": [
+        0.17544,
+        0.5023,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 95,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 14924,
+      "end_row": 15019,
+      "failure": null
+    },
+    {
+      "episode_id": 143,
+      "pose": [
+        0.16973,
+        0.50257,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 96,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 15019,
+      "end_row": 15115,
+      "failure": null
+    },
+    {
+      "episode_id": 144,
+      "pose": [
+        0.22836,
+        0.53135,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 105,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 15115,
+      "end_row": 15220,
+      "failure": null
+    },
+    {
+      "episode_id": 145,
+      "pose": [
+        0.21125,
+        0.46437,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 105,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 15220,
+      "end_row": 15325,
+      "failure": null
+    },
+    {
+      "episode_id": 146,
+      "pose": [
+        0.16632,
+        0.46904,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 111,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 15325,
+      "end_row": 15436,
+      "failure": null
+    },
+    {
+      "episode_id": 147,
+      "pose": [
+        0.16888,
+        0.46585,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 111,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 15436,
+      "end_row": 15547,
+      "failure": null
+    },
+    {
+      "episode_id": 148,
+      "pose": [
+        0.2058,
+        0.53694,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 106,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 15547,
+      "end_row": 15653,
+      "failure": null
+    },
+    {
+      "episode_id": 149,
+      "pose": [
+        0.2103,
+        0.50622,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 100,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 15653,
+      "end_row": 15753,
+      "failure": null
+    },
+    {
+      "episode_id": 150,
+      "pose": [
+        0.20568,
+        0.52367,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 108,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 15753,
+      "end_row": 15861,
+      "failure": null
+    },
+    {
+      "episode_id": 151,
+      "pose": [
+        0.16457,
+        0.48228,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 105,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 15861,
+      "end_row": 15966,
+      "failure": null
+    },
+    {
+      "episode_id": 152,
+      "pose": [
+        0.16553,
+        0.46387,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 112,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 15966,
+      "end_row": 16078,
+      "failure": null
+    },
+    {
+      "episode_id": 153,
+      "pose": [
+        0.16893,
+        0.52267,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 107,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 16078,
+      "end_row": 16185,
+      "failure": null
+    },
+    {
+      "episode_id": 154,
+      "pose": [
+        0.19532,
+        0.53914,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 106,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 16185,
+      "end_row": 16291,
+      "failure": null
+    },
+    {
+      "episode_id": 155,
+      "pose": [
+        0.2241,
+        0.48206,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 108,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 16291,
+      "end_row": 16399,
+      "failure": null
+    },
+    {
+      "episode_id": 156,
+      "pose": [
+        0.23403,
+        0.52146,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 103,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 16399,
+      "end_row": 16502,
+      "failure": null
+    },
+    {
+      "episode_id": 157,
+      "pose": [
+        0.23275,
+        0.49824,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 100,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 16502,
+      "end_row": 16602,
+      "failure": null
+    },
+    {
+      "episode_id": 158,
+      "pose": [
+        0.17803,
+        0.50259,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 95,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 16602,
+      "end_row": 16697,
+      "failure": null
+    },
+    {
+      "episode_id": 159,
+      "pose": [
+        0.18549,
+        0.51301,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 100,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 16697,
+      "end_row": 16797,
+      "failure": null
+    },
+    {
+      "episode_id": 160,
+      "pose": [
+        0.21513,
+        0.46529,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 106,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 16797,
+      "end_row": 16903,
+      "failure": null
+    },
+    {
+      "episode_id": 161,
+      "pose": [
+        0.20938,
+        0.47036,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 112,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 16903,
+      "end_row": 17015,
+      "failure": null
+    },
+    {
+      "episode_id": 162,
+      "pose": [
+        0.21951,
+        0.53216,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 105,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 17015,
+      "end_row": 17120,
+      "failure": null
+    },
+    {
+      "episode_id": 163,
+      "pose": [
+        0.20926,
+        0.50417,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 98,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 17120,
+      "end_row": 17218,
+      "failure": null
+    },
+    {
+      "episode_id": 164,
+      "pose": [
+        0.1855,
+        0.49058,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 98,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 17218,
+      "end_row": 17316,
+      "failure": null
+    },
+    {
+      "episode_id": 165,
+      "pose": [
+        0.23741,
+        0.49562,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 102,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 17316,
+      "end_row": 17418,
+      "failure": null
+    },
+    {
+      "episode_id": 166,
+      "pose": [
+        0.21073,
+        0.51425,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 105,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 17418,
+      "end_row": 17523,
+      "failure": null
+    },
+    {
+      "episode_id": 167,
+      "pose": [
+        0.2238,
+        0.49308,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 101,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 17523,
+      "end_row": 17624,
+      "failure": null
+    },
+    {
+      "episode_id": 168,
+      "pose": [
+        0.22661,
+        0.52273,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 102,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 17624,
+      "end_row": 17726,
+      "failure": null
+    },
+    {
+      "episode_id": 169,
+      "pose": [
+        0.17512,
+        0.4991,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 94,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 17726,
+      "end_row": 17820,
+      "failure": null
+    },
+    {
+      "episode_id": 170,
+      "pose": [
+        0.16973,
+        0.53306,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 110,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 17820,
+      "end_row": 17930,
+      "failure": null
+    },
+    {
+      "episode_id": 171,
+      "pose": [
+        0.20444,
+        0.51747,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 105,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 17930,
+      "end_row": 18035,
+      "failure": null
+    },
+    {
+      "episode_id": 172,
+      "pose": [
+        0.19107,
+        0.49298,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 97,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 18035,
+      "end_row": 18132,
+      "failure": null
+    },
+    {
+      "episode_id": 173,
+      "pose": [
+        0.18754,
+        0.50397,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 96,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 18132,
+      "end_row": 18228,
+      "failure": null
+    },
+    {
+      "episode_id": 174,
+      "pose": [
+        0.22393,
+        0.46766,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 113,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 18228,
+      "end_row": 18341,
+      "failure": null
+    },
+    {
+      "episode_id": 175,
+      "pose": [
+        0.21279,
+        0.4666,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 113,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 18341,
+      "end_row": 18454,
+      "failure": null
+    },
+    {
+      "episode_id": 176,
+      "pose": [
+        0.19964,
+        0.47646,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 110,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 18454,
+      "end_row": 18564,
+      "failure": null
+    },
+    {
+      "episode_id": 177,
+      "pose": [
+        0.23963,
+        0.49963,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 102,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 18564,
+      "end_row": 18666,
+      "failure": null
+    },
+    {
+      "episode_id": 178,
+      "pose": [
+        0.19279,
+        0.48084,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 107,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 18666,
+      "end_row": 18773,
+      "failure": null
+    },
+    {
+      "episode_id": 179,
+      "pose": [
+        0.18247,
+        0.47175,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 110,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 18773,
+      "end_row": 18883,
+      "failure": null
+    },
+    {
+      "episode_id": 180,
+      "pose": [
+        0.21496,
+        0.47742,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 103,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 18883,
+      "end_row": 18986,
+      "failure": null
+    },
+    {
+      "episode_id": 181,
+      "pose": [
+        0.19046,
+        0.46607,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 111,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 18986,
+      "end_row": 19097,
+      "failure": null
+    },
+    {
+      "episode_id": 182,
+      "pose": [
+        0.23139,
+        0.5134,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 104,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 19097,
+      "end_row": 19201,
+      "failure": null
+    },
+    {
+      "episode_id": 183,
+      "pose": [
+        0.20592,
+        0.52869,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 110,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 19201,
+      "end_row": 19311,
+      "failure": null
+    },
+    {
+      "episode_id": 184,
+      "pose": [
+        0.16167,
+        0.50441,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 92,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 19311,
+      "end_row": 19403,
+      "failure": null
+    },
+    {
+      "episode_id": 185,
+      "pose": [
+        0.21631,
+        0.49323,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 101,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 19403,
+      "end_row": 19504,
+      "failure": null
+    },
+    {
+      "episode_id": 186,
+      "pose": [
+        0.22393,
+        0.48085,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 109,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 19504,
+      "end_row": 19613,
+      "failure": null
+    },
+    {
+      "episode_id": 187,
+      "pose": [
+        0.19187,
+        0.52439,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 108,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 19613,
+      "end_row": 19721,
+      "failure": null
+    },
+    {
+      "episode_id": 188,
+      "pose": [
+        0.17462,
+        0.48723,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 101,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 19721,
+      "end_row": 19822,
+      "failure": null
+    },
+    {
+      "episode_id": 189,
+      "pose": [
+        0.16878,
+        0.51429,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 100,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 19822,
+      "end_row": 19922,
+      "failure": null
+    },
+    {
+      "episode_id": 190,
+      "pose": [
+        0.20013,
+        0.48415,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 107,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 19922,
+      "end_row": 20029,
+      "failure": null
+    },
+    {
+      "episode_id": 191,
+      "pose": [
+        0.19686,
+        0.48575,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 105,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 20029,
+      "end_row": 20134,
+      "failure": null
+    },
+    {
+      "episode_id": 192,
+      "pose": [
+        0.16105,
+        0.51824,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 103,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 20134,
+      "end_row": 20237,
+      "failure": null
+    },
+    {
+      "episode_id": 193,
+      "pose": [
+        0.17621,
+        0.51514,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 101,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 20237,
+      "end_row": 20338,
+      "failure": null
+    },
+    {
+      "episode_id": 194,
+      "pose": [
+        0.20466,
+        0.51432,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 103,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 20338,
+      "end_row": 20441,
+      "failure": null
+    },
+    {
+      "episode_id": 195,
+      "pose": [
+        0.21252,
+        0.49562,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 98,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 20441,
+      "end_row": 20539,
+      "failure": null
+    },
+    {
+      "episode_id": 196,
+      "pose": [
+        0.16925,
+        0.47557,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 107,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 20539,
+      "end_row": 20646,
+      "failure": null
+    },
+    {
+      "episode_id": 197,
+      "pose": [
+        0.19082,
+        0.50374,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 97,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 20646,
+      "end_row": 20743,
+      "failure": null
+    },
+    {
+      "episode_id": 198,
+      "pose": [
+        0.16594,
+        0.47614,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 108,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 20743,
+      "end_row": 20851,
+      "failure": null
+    },
+    {
+      "episode_id": 199,
+      "pose": [
+        0.23399,
+        0.51695,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "steps": 107,
+      "success": true,
+      "expert_placement": "placed",
+      "start_row": 20851,
+      "end_row": 20958,
+      "failure": null
+    }
+  ],
+  "attempted_episodes": 200,
+  "successful_episodes": 200,
+  "placed_episodes": 200,
+  "collection_transitions": 20958,
+  "wall_seconds": 17.118307716678828,
+  "training_validation_reset_pose_overlap": false,
+  "pose_exclusion_atol": 1e-07,
+  "validation_path": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/results/controlled-comparisons-20261117T172139354359Z/entropy-branch0/eval_set.json",
+  "validation_sha256": "ea682c3be94335abbdab9c9cafda040ddcf3c99ed5a7a33a6ee98b840d40a6ad",
+  "dataset_sha256": "d40ce22d0ebd53eb85998236dbc5c4cd71cbd41958874f66fbe371e82f09e006",
+  "source_config_path": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/project-files/configs/bc_stack4cm.yaml",
+  "config_sha256": "495fbc77387481e83e8eb52303eb4687a7ab2856c9b5b2c6db6913b71f57d743",
+  "saved_config_sha256": "40b26f052b39bb5f823a154c85778a96f526c6012e3367fa099f583adb30daad",
+  "versions": {
+    "python": "3.11.3",
+    "platform": "Linux-5.14.0-687.58.1.20260609.el9.x86_64-x86_64-with-glibc2.34",
+    "hostname": "l33c20n1",
+    "numpy": "1.25.1",
+    "gymnasium": "1.0.0",
+    "mujoco": "3.8.1",
+    "cpus_available": 1,
+    "slurm_job_id": "62740340",
+    "slurm_partition": "batch",
+    "git_commit": "8c0af284e5b713858b42308240b443353e850149 (uncommitted changes)",
+    "dm-control": "1.0.41",
+    "gym-aloha": "0.1.5",
+    "PyYAML": "6.0",
+    "tensorboard": "2.15.1",
+    "imageio": "2.38.2",
+    "gym_aloha_commit": "6203fac50be47065056b69094e44308972202258",
+    "torch": "2.1.2",
+    "stable_baselines3": "2.4.1"
+  },
+  "expert_source_sha256": "c17fe55cc5bf11c04545f4efc7b6e5bef176ade3cb1538de23cbf6359624738b",
+  "student_input_warning": "Phase strings are diagnostic labels ONLY, not student observations.",
+  "filtering": "No episodes filtered; all attempted interactions count. BC must reject failed expert corpus."
+}
