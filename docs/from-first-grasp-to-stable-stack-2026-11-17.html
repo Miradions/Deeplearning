@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>From First Grasp to Stable Stack — Project Handover</title><style>body{margin:0;background:#eef2f6;color:#233046;font:16px/1.65 Segoe UI,Arial,sans-serif}main{max-width:1100px;margin:40px auto;padding:55px 64px;background:white;border-top:8px solid #147d80;box-shadow:0 8px 30px #16334a12}h1{font-size:42px;line-height:1.15;color:#12374b;margin-bottom:12px}h2{color:#125d68;margin-top:48px;border-bottom:1px solid #dce6ec;padding-bottom:9px}h3{color:#23445a;margin-top:28px}table{border-collapse:collapse;width:100%;font-size:14px;margin:20px 0;display:block;overflow-x:auto}th,td{border:1px solid #d8e1e8;padding:10px 12px;vertical-align:top;text-align:left}th{background:#eaf4f3}tr:nth-child(even){background:#f8fafc}code{font-family:Consolas,monospace;font-size:.88em;background:#edf2f6;padding:2px 4px;overflow-wrap:anywhere}pre{background:#172c3a;color:#eff8ff;padding:18px;overflow-x:auto;border-radius:5px}pre code{background:none;padding:0;color:inherit}a{color:#126f8c}strong{color:#143c52}@media(max-width:800px){main{margin:0;padding:25px}h1{font-size:32px}}@media print{body{background:white;font-size:10pt}main{margin:0;padding:0;box-shadow:none;max-width:none}h2,h3{break-after:avoid}tr,pre{break-inside:avoid}table{display:table;font-size:8pt}a{color:inherit}}</style></head><body><main><h1 id="from-first-grasp-to-stable-stack">From First Grasp to Stable Stack</h1>
 <h2 id="experiment-journal-failure-analysis-and-project-handover">Experiment journal, failure analysis and project handover</h2>
 <p><strong>Project:</strong> PPO block stacking with Gym-ALOHA, MuJoCo and VSC wICE<br />
-<strong>Status date:</strong> 17 November 2026, through the approximately 19:28 CET submissions<br />
+<strong>Status date:</strong> 17 November 2026, including completed continuation job 62738758<br />
 <strong>Repository:</strong> https://github.com/Miradions/Deeplearning — branch <code>lito</code><br />
 <strong>Local workspace:</strong> <code>C:\Deeplearning</code><br />
 <strong>VSC workspace:</strong> <code>/data/leuven/394/vsc39402/deep_learning/project</code><br />
@@ -9,7 +9,7 @@
 <p>This is a consolidated record, not a transcript or a claim that every course requirement is complete. Logged results are separated from visual observations and hypotheses. Missing results are explicitly marked. The attached plan is a team working document summarizing course expectations, not an independently verified copy of the professor's original rubric. It is a source of context, not authorization to perform every action listed in it.</p>
 <blockquote>
 <p><strong>Code-level review added (17 November 2026):</strong> <a href="#12-code-level-review-likely-causes-and-proposed-fixes">Section 12</a> gives likely causes for the open problems in sections 5 and 7, a quick check for each and proposed fixes. They are hypotheses until the checks are run. Nothing in section 12 has been run on VSC yet, and no project code has been changed.</p>
-<p><strong>Latest evidence and plan:</strong> <a href="#16-authoritative-update-flatness-comparison-hpc-evidence-and-next-decisions">Section 16</a> records the subsequent VSC tests and supersedes earlier prospective recommendations where they conflict. Sections 12–15 are preserved as the historical review and investigation record. The coach meeting was <strong>cancelled</strong>, as reported by the user; no next action depends on that meeting.</p>
+<p><strong>Latest evidence and plan:</strong> <a href="#17-completed-continuation-and-decision-to-test-expert-imitation">Section 17</a> records the completed longer-training attempt and the decision to prepare a separate expert-imitation baseline. Section 16 contains the flatness and HPC results. Sections 12–16 are preserved as the historical review and investigation record. The coach meeting was <strong>cancelled</strong>, as reported by the user; no next action depends on that meeting.</p>
 </blockquote>
 <h2 id="1-current-position-in-one-page">1. Current position in one page</h2>
 <p>We have a functioning simulation, reproducible PPO training on VSC, validated scripted stacking and learned stacking policies. The most successful policies stack across small position variations with a fixed top-down gripper orientation. They do not yet generalize reliably to the original broad position-and-rotation validation distribution.</p>
@@ -26,7 +26,7 @@
 <li>At ±4 cm, the strongest reported validation scores across the original and KL-threshold runs are 66% for seed 0 and 94% for seed 2. These are checkpoint-selection validation scores, not untouched test results.</li>
 <li>The best ±3 cm policies scored 1/20 and 4/20 on the wide combined validation set. Earlier ±2 cm final policies scored 0/20 each. Checkpoint selection differs, so this is not a clean causal comparison.</li>
 </ul>
-<p><strong>Current activity:</strong> CPU continuation array <strong>62738758</strong> was submitted to resume the original-reward ±4 cm controls for seeds 0 and 2, adding 2,048,000 transitions each with the same four-worker settings. A100 comparison <strong>62738661</strong> was last observed pending for <code>Priority</code>; its results are not yet known. Flatness shaping has been evaluated on the reserved 200-pose set and showed no consistent benefit. Original reward, entropy 0.01 and 1 cm movement increments remain the working defaults. See section 16 for complete evidence, job status limits and the conditional next plan.</p>
+<p><strong>Current activity:</strong> CPU continuation array <strong>62738758</strong> completed successfully. After another 2,048,000 transitions per policy, final ±4 cm validation was <strong>70% and 84%</strong>, versus source finals of 72% and 92%. Histories fluctuate rather than establishing sustained final improvement. No further pure-PPO budget extension is planned at this point. The next method to prepare is a separately declared, fresh three-seed expert-imitation baseline, evaluated closed-loop before any PPO fine-tuning. No VSC imitation result or submission is claimed here. A100 comparison <strong>62738661</strong> was last observed pending for <code>Priority</code>; its result remains unknown. See section 17.</p>
 <p><strong>Immediate blockers:</strong> unreliable placement/release at ±4 cm, uneven results across seeds, unstable or inefficient PPO updates, weak broad-position generalization, no trained rotation curriculum, and an incomplete evaluation/reporting and controlled-comparison package.</p>
 <h2 id="2-goal-scope-and-course-context">2. Goal, scope and course context</h2>
 <h3 id="finished-baseline-versus-aspirational-target">Finished baseline versus aspirational target</h3>
@@ -1750,4 +1750,107 @@ trial:   weight = 0.5
 <li><strong>Complete the reportable evidence while jobs run.</strong> Preserve negative branches, selected successes and failed seed 1; consolidate learning curves, uncertainty, per-pose failures, videos, complete interaction accounting, resource measurements and scope limitations. Sparse-versus-shaped and direct-versus-curriculum comparisons remain unfinished; entropy/precision/flatness ablations do not replace them.</li>
 <li><strong>Reserve final testing for a locked method.</strong> The 200-pose flatness set has been examined. Use a new independently generated test set only after final protocol and selection rules are fixed; subsequent tuning invalidates its untouched status for that later design.</li>
 </ol>
-<p><strong>Immediate target:</strong> repeatable ±4 cm stacking across declared runs and sources. <strong>Broader development target:</strong> ±5 cm X, ±10 cm Y, approximately ±45° yaw, with the original ready pose assessed separately. Those numeric ranges are the team's evaluation target, not an independently verified professor-mandated success threshold. A functioning learned two-cube stack with rigorous negative-result analysis is already a genuine milestone; it is not a reason to claim general robustness or to tune indefinitely at the expense of final deliverables.</p></main></body></html>
+<p><strong>Immediate target:</strong> repeatable ±4 cm stacking across declared runs and sources. <strong>Broader development target:</strong> ±5 cm X, ±10 cm Y, approximately ±45° yaw, with the original ready pose assessed separately. Those numeric ranges are the team's evaluation target, not an independently verified professor-mandated success threshold. A functioning learned two-cube stack with rigorous negative-result analysis is already a genuine milestone; it is not a reason to claim general robustness or to tune indefinitely at the expense of final deliverables.</p>
+<h2 id="17-completed-continuation-and-decision-to-test-expert-imitation">17. Completed continuation and decision to test expert imitation</h2>
+<p><strong>Evidence update: 17 November 2026, after the user supplied completed job 62738758 results.</strong> The recorded summaries and histories were inspected from <code>results/continuation-62738758/branch0/</code> and <code>branch1/</code> on the fetched <code>lito</code> revision. This section resolves the continuation decision left open in section 16.8. Historical results and negative experiments remain part of the project; a new method must not replace them retrospectively.</p>
+<h3 id="171-longer-original-reward-training-completed-without-sustained-final-improvement">17.1 Longer original-reward training completed, without sustained final improvement</h3>
+<p>Both continuation branches completed successfully with exit <strong>0:0</strong>. They resumed the original entropy-comparison control finals: source seed 0 at 72% and source seed 2 at 92% on the fixed 50-pose ±4 cm validation set. Each restored optimizer, seed and normalization and kept the original reward, entropy 0.01, 1 cm action increment, target KL 0.02, four workers, zero spawn yaw, easy ready pose and existing horizon/validation set.</p>
+<table>
+<thead>
+<tr>
+<th>Array branch / original seed</th>
+<th style="text-align: right;">Initial model counter</th>
+<th style="text-align: right;">Added transitions</th>
+<th style="text-align: right;">Final counter</th>
+<th style="text-align: right;">Recorded run wall time</th>
+<th style="text-align: right;">Source final success</th>
+<th style="text-align: right;">Continuation final success</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 / seed 0</td>
+<td style="text-align: right;">1,024,000</td>
+<td style="text-align: right;">2,048,000</td>
+<td style="text-align: right;">3,072,000</td>
+<td style="text-align: right;">1,474.81 s (24 min 34.81 s)</td>
+<td style="text-align: right;">36/50 (72%)</td>
+<td style="text-align: right;"><strong>35/50 (70%)</strong></td>
+</tr>
+<tr>
+<td>1 / seed 2</td>
+<td style="text-align: right;">1,024,000</td>
+<td style="text-align: right;">2,048,000</td>
+<td style="text-align: right;">3,072,000</td>
+<td style="text-align: right;">1,239.69 s (20 min 39.69 s)</td>
+<td style="text-align: right;">46/50 (92%)</td>
+<td style="text-align: right;"><strong>42/50 (84%)</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The model counters do not include all ancestral curriculum interactions. Run wall times are the trainer's recorded timing, not a separately verified accounting of total charged allocation time. Recorded evaluation time was about <strong>286.41 s</strong> for branch 0 and <strong>154.99 s</strong> for branch 1.</p>
+<p>The final differences are one fewer successful pose for seed 0 and four fewer for seed 2. These finite-set differences are not, by themselves, proof of statistically established regression across training randomness. They do show that the added budget did not produce a higher final score in these two continuations.</p>
+<h3 id="172-entire-validation-history-matters-more-than-its-single-maximum">17.2 Entire validation history matters more than its single maximum</h3>
+<p>Each continuation recorded <strong>41 evaluations</strong> during the added budget. Reading all rows rather than just the last terminal table gives:</p>
+<table>
+<thead>
+<tr>
+<th>Original seed</th>
+<th>Observed validation range</th>
+<th>Best recorded score and model counter</th>
+<th style="text-align: right;">Final</th>
+<th style="text-align: right;">Mean of last ten evaluations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>48–78%</td>
+<td><strong>78% at 2,824,000</strong></td>
+<td style="text-align: right;">70%</td>
+<td style="text-align: right;"><strong>69.6%</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>76–96%</td>
+<td><strong>96% at 2,074,000</strong></td>
+<td style="text-align: right;">84%</td>
+<td style="text-align: right;"><strong>87.2%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The maxima are useful checkpoints to preserve, not evidence of stable convergence or untouched test performance. These same validation poses were used repeatedly for monitoring and selection. In particular, the 96% checkpoint does not establish that extending training reliably solved the weaker-source or broad-generalization problem.</p>
+<p><strong>Interpretation:</strong> continued PPO can reach good individual checkpoints but fluctuates substantially. The new histories do not support further automatic budget extensions as the immediate strategy. Preserve the final and best pairs, their matching normalizers, all histories and source lineage. Do not rewrite the original 72%/92% controls as if the continuation always improved them.</p>
+<h3 id="173-decision-pause-further-pure-ppo-extensions-and-prepare-a-separate-imitation-baseline">17.3 Decision: pause further pure-PPO extensions and prepare a separate imitation baseline</h3>
+<p>The prior plan explicitly called for a method decision if the longer attempt failed to establish sustained improvement. That condition is now met for planning purposes. We will <strong>not</strong> automatically submit another pure-PPO continuation, enlarge the range, relax success thresholds or bundle optimizer/reward changes.</p>
+<p>The next method to prepare is <strong>behavior cloning from the scripted expert</strong>, with closed-loop evaluation before any PPO fine-tuning. This is a distinct learning method. It must be named, budgeted, evaluated and reported separately from the pure-PPO curriculum. Expert demonstrations can provide centering, graded movement, carry and release examples, but expert feasibility does not guarantee that a student will generalize or recover from its own errors.</p>
+<p>The proposed initial protocol is deliberately narrow:</p>
+<ol>
+<li><strong>Collect a new expert demonstration dataset independently of evaluation episodes.</strong> Use ±4 cm cube XY, zero reset yaw and the existing easy gripper start. Record episode IDs, reset poses/seeds, observed success and action/observation pairs. Keep failed teacher episodes identifiable; do not silently relabel them as successes.</li>
+<li><strong>Use the same deployable student inputs and outputs:</strong> 51 state observations and four end-effector/gripper actions. The student must receive no scripted phase label, waypoint, future state or expert internal memory as an extra input. Teacher internal state may generate target actions, but it must not leak into the student interface.</li>
+<li><strong>Split demonstrations by complete episode</strong>, not shuffled adjacent transitions. Otherwise nearly identical states from one trajectory can appear in training and validation and overstate imitation quality. Declare the split before fitting.</li>
+<li><strong>Train fresh student seeds 0, 1 and 2 under one protocol.</strong> They are not the two selected PPO source policies with new names. Record initialization, dataset hashes, supervised budget, loss, checkpoint rule and dependencies. Fit observation normalization only on the training split; freeze it for validation and policy rollout. Do not reset or update normalization using evaluation poses.</li>
+<li><strong>Evaluate the cloned policy closed-loop before PPO.</strong> Low action-prediction loss alone is insufficient. Measure successful stable released stacks, grasp rate, tilt/offset/release failures, duration and recovery. The student must act on its own evolving simulator observations rather than replay a teacher trajectory.</li>
+<li><strong>Only then decide whether to fine-tune with PPO.</strong> If added, give that phase its own declared interaction budget and evaluate imitation-only versus imitation-plus-PPO. Count expert data collection and PPO interactions explicitly; do not present demonstration assistance as the same sample-cost regime as pure PPO.</li>
+</ol>
+<p>At this journal update, this is a <strong>method preparation/experiment plan</strong>. No completed VSC behavior-cloning collection, student training, closed-loop performance or PPO-after-imitation result has been supplied. Repository implementation and local smoke tests, if prepared subsequently, must be reported separately from VSC research results. No VSC imitation submission is claimed here.</p>
+<h3 id="174-evaluation-discipline-and-scope">17.4 Evaluation discipline and scope</h3>
+<ul>
+<li>Keep the existing pure-PPO results, including seed 1's failed stacking, all negative comparisons and the mixed flatness experiment. They remain the baseline research evidence.</li>
+<li>Use independently generated evaluation episodes for the imitation method. Do not collect its training demonstrations on evaluation resets, choose it using the already inspected 200-pose flatness set and then call that score untouched, or select the best of three students and report only that one.</li>
+<li>Declare the final checkpoint-selection rule before the final test. Reserve a new test set for the locked imitation/PPO protocol; repeated adaptive use turns it into validation for later choices.</li>
+<li>The first imitation scope remains <strong>±4 cm, zero yaw, easy start</strong>. Wider positions, yaw and the original higher/more distant ready pose remain separate extensions after closed-loop competence is measured.</li>
+<li>Three student seeds on a shared fixed teacher dataset assess student-training variability conditional on that dataset. They do not measure all variability of teacher data collection or establish that the entire RL curriculum has converged across three independent original seeds.</li>
+<li>If the cloned policy fails despite low validation loss, inspect distribution shift and compounding action errors before assuming that more supervised epochs or a larger GPU will fix it.</li>
+</ul>
+<h3 id="175-outstanding-hardware-question-and-current-next-actions">17.5 Outstanding hardware question and current next actions</h3>
+<p>The GPU comparison <strong>62738661</strong> remains <strong>unknown beyond its last shown pending <code>Priority</code> state</strong>. No A100 speedup or failure is inferred from the passage of time. The completed CPU benchmarks still support useful parallel speed scaling, with the earlier caveats about trajectory length, GAE, accounting and learned quality. Hardware selection remains separate from the change of learning method.</p>
+<p>Immediate actions are therefore:</p>
+<ol>
+<li>Preserve the completed continuation data and strongest checkpoint pairs; use the full histories in plots and the report.</li>
+<li>Prepare and locally validate independent expert collection, episode-split imitation and closed-loop evaluation with the unchanged student interface.</li>
+<li>Run a small, inspectable VSC method check before a large three-seed student experiment. Keep artifact paths, counts and source hashes explicit.</li>
+<li>Check the existing GPU job separately, without duplicating or assuming completion.</li>
+<li>Update the reproducible protocol and report with the cancelled coach-meeting status, the lack of sustained continuation improvement and the new method's different supervision and data budget.</li>
+</ol>
+<p>The project still has a working learned two-cube-stack milestone. The reason for the method change is evidence that further budget and the tested local interventions have not reliably addressed the remaining seed-dependent precision/generalization failures—not a claim that pure PPO cannot solve the task in principle.</p></main></body></html>

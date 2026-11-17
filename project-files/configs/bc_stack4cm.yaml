@@ -1,0 +1,42 @@
+# Standard PPO-compatible task configuration; BC settings live in separate metadata.
+# No PPO updates are performed by train_bc.py.
+name: bc_stack4cm
+env:
+  task: stack
+  action_mode: ee
+  reward_mode: shaped
+  max_steps: 300
+  ready_pinch_xyz: [0.20, 0.50, 0.08]
+  spawn_xy_jitter: [0.04, 0.04]
+  spawn_yaw_jitter: 0.0
+  carry_flatness_weight: 0.0
+ppo:
+  learning_rate: 0.0003
+  n_steps: 512
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.01
+  target_kl: 0.02
+  policy_kwargs:
+    net_arch: [64, 64]
+train:
+  seeds: [0, 1, 2]
+  total_timesteps: 1024000
+  n_envs: 4
+  vec_env: subproc
+  torch_threads: 1
+  device: cpu
+  checkpoint_freq: 50000
+  output_dir: runs
+normalize:
+  norm_obs: true
+  norm_reward: false
+  clip_obs: 10.0
+eval:
+  # Exact already-used 4 cm development set, committed in the experiment archive.
+  path: results/controlled-comparisons-20261117T172139354359Z/entropy-branch0/eval_set.json
+  episodes: 50
+  freq: 50000
