@@ -118,6 +118,8 @@ class StackConfig:
     hover_clearance: float = 0.03
     hover_radius: float = 0.05
     open_weight: float = 0.2
+    carry_flatness_weight: float = 0.0  # optional experiment; zero retains original reward
+    carry_flatness_scale_deg: float = 20.0
     failure_penalty: float = 100.0      # cap on the cost of ending an episode by failure
     cube_bounds_margin: float = 0.08    # cube further than this outside the workspace = lost
 
@@ -134,6 +136,10 @@ class StackConfig:
             raise ValueError("reward_mode must be 'shaped' or 'sparse'")
         if self.max_steps <= 0 or self.settling_seconds <= 0:
             raise ValueError('max_steps and settling_seconds must be positive')
+        if not np.isfinite(self.carry_flatness_weight) or not 0 <= self.carry_flatness_weight <= 1:
+            raise ValueError('carry_flatness_weight must be finite and in [0, 1]')
+        if not np.isfinite(self.carry_flatness_scale_deg) or self.carry_flatness_scale_deg <= 0:
+            raise ValueError('carry_flatness_scale_deg must be finite and positive')
 
 
 class StackingTask(BimanualViperXTask):
@@ -548,12 +554,15 @@ class StackingEnv(gym.Env):
                 released=status['released'],
                 flat=status['tilt_deg'] <= cfg.max_tilt_deg,
                 success=bool(success),
+                tilt_deg=status['tilt_deg'],
             ),
             cube_edge=cfg.cube_edge, lift_success_height=cfg.lift_success_height,
             xy_tolerance=cfg.xy_tolerance, release_aperture=cfg.release_aperture,
             reach_scale=cfg.reach_scale, align_scale=cfg.align_scale,
             hover_clearance=cfg.hover_clearance, hover_radius=cfg.hover_radius,
             open_weight=cfg.open_weight,
+            carry_flatness_weight=cfg.carry_flatness_weight,
+            carry_flatness_scale_deg=cfg.carry_flatness_scale_deg,
         )
         if cfg.reward_mode == 'sparse':
             reward = float(success)

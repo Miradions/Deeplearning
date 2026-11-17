@@ -53,12 +53,14 @@ class RewardState:
     released: bool            # gripper open and no robot geom touching the cube
     flat: bool                # cube tilt within tolerance
     success: bool             # task success held for the settling interval
+    tilt_deg: float = 0.0      # nearest-face tilt; used only by optional carry shaping
 
 
 def staged_reward(task: str, s: RewardState, *, cube_edge: float, lift_success_height: float,
                   xy_tolerance: float, release_aperture: float, reach_scale: float,
                   align_scale: float, hover_clearance: float, hover_radius: float,
-                  open_weight: float) -> tuple[dict, int, float]:
+                  open_weight: float, carry_flatness_weight: float = 0.0,
+                  carry_flatness_scale_deg: float = 20.0) -> tuple[dict, int, float]:
     """Return (terms, stage, score). ``score`` is on the scale of ``MAX_SCORE[task]``."""
     # --- five terms, each in [0, 1], computed regardless of the current stage ---------
     reach = 1.0 - np.tanh(reach_scale * s.pinch_to_cube)
@@ -79,6 +81,16 @@ def staged_reward(task: str, s: RewardState, *, cube_edge: float, lift_success_h
     place_distance = float(np.hypot(s.xy_error, s.z_above_goal - desired_z_above_goal))
     stacking = task == 'stack'      # the lift task has no target, so no align/stable
     align = (1.0 - np.tanh(align_scale * place_distance)) if stacking and lifted_clear else 0.0
+
+    # Optional experiment: discount only within-stage lift/align credit smoothly.
+    # Stage bases, transitions, physics and success criteria are unchanged.
+    # Weight zero preserves the original reward exactly. At weight .5 the
+    # discount never removes more than half the shaping credit, even at high tilt.
+    if stacking and carry_flatness_weight:
+        factor = 1.0 - carry_flatness_weight * (1.0 - np.exp(
+            -(s.tilt_deg / carry_flatness_scale_deg) ** 2))
+        lift *= factor
+        align *= factor
 
     stable = 0.0
     if stacking and s.on_target:
