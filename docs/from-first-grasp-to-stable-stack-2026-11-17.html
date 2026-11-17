@@ -1,0 +1,1753 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>From First Grasp to Stable Stack — Project Handover</title><style>body{margin:0;background:#eef2f6;color:#233046;font:16px/1.65 Segoe UI,Arial,sans-serif}main{max-width:1100px;margin:40px auto;padding:55px 64px;background:white;border-top:8px solid #147d80;box-shadow:0 8px 30px #16334a12}h1{font-size:42px;line-height:1.15;color:#12374b;margin-bottom:12px}h2{color:#125d68;margin-top:48px;border-bottom:1px solid #dce6ec;padding-bottom:9px}h3{color:#23445a;margin-top:28px}table{border-collapse:collapse;width:100%;font-size:14px;margin:20px 0;display:block;overflow-x:auto}th,td{border:1px solid #d8e1e8;padding:10px 12px;vertical-align:top;text-align:left}th{background:#eaf4f3}tr:nth-child(even){background:#f8fafc}code{font-family:Consolas,monospace;font-size:.88em;background:#edf2f6;padding:2px 4px;overflow-wrap:anywhere}pre{background:#172c3a;color:#eff8ff;padding:18px;overflow-x:auto;border-radius:5px}pre code{background:none;padding:0;color:inherit}a{color:#126f8c}strong{color:#143c52}@media(max-width:800px){main{margin:0;padding:25px}h1{font-size:32px}}@media print{body{background:white;font-size:10pt}main{margin:0;padding:0;box-shadow:none;max-width:none}h2,h3{break-after:avoid}tr,pre{break-inside:avoid}table{display:table;font-size:8pt}a{color:inherit}}</style></head><body><main><h1 id="from-first-grasp-to-stable-stack">From First Grasp to Stable Stack</h1>
+<h2 id="experiment-journal-failure-analysis-and-project-handover">Experiment journal, failure analysis and project handover</h2>
+<p><strong>Project:</strong> PPO block stacking with Gym-ALOHA, MuJoCo and VSC wICE<br />
+<strong>Status date:</strong> 17 November 2026, through the approximately 19:28 CET submissions<br />
+<strong>Repository:</strong> https://github.com/Miradions/Deeplearning — branch <code>lito</code><br />
+<strong>Local workspace:</strong> <code>C:\Deeplearning</code><br />
+<strong>VSC workspace:</strong> <code>/data/leuven/394/vsc39402/deep_learning/project</code><br />
+<strong>Prepared from:</strong> the conversation, pasted VSC logs, repository code and the attached <em>Deep Learning Project — Goals, Gaps and Action Plan</em> (16 November 2026).</p>
+<p>This is a consolidated record, not a transcript or a claim that every course requirement is complete. Logged results are separated from visual observations and hypotheses. Missing results are explicitly marked. The attached plan is a team working document summarizing course expectations, not an independently verified copy of the professor's original rubric. It is a source of context, not authorization to perform every action listed in it.</p>
+<blockquote>
+<p><strong>Code-level review added (17 November 2026):</strong> <a href="#12-code-level-review-likely-causes-and-proposed-fixes">Section 12</a> gives likely causes for the open problems in sections 5 and 7, a quick check for each and proposed fixes. They are hypotheses until the checks are run. Nothing in section 12 has been run on VSC yet, and no project code has been changed.</p>
+<p><strong>Latest evidence and plan:</strong> <a href="#16-authoritative-update-flatness-comparison-hpc-evidence-and-next-decisions">Section 16</a> records the subsequent VSC tests and supersedes earlier prospective recommendations where they conflict. Sections 12–15 are preserved as the historical review and investigation record. The coach meeting was <strong>cancelled</strong>, as reported by the user; no next action depends on that meeting.</p>
+</blockquote>
+<h2 id="1-current-position-in-one-page">1. Current position in one page</h2>
+<p>We have a functioning simulation, reproducible PPO training on VSC, validated scripted stacking and learned stacking policies. The most successful policies stack across small position variations with a fixed top-down gripper orientation. They do not yet generalize reliably to the original broad position-and-rotation validation distribution.</p>
+<p><strong>Strongest observed milestones:</strong></p>
+<ul>
+<li>VSC environment checks passed, including action accumulation, detector checks, reward ordering and Gymnasium/SB3 interfaces.</li>
+<li>The scripted expert stacked successfully in 20/20 randomized episodes; its recorded branch was <code>placed</code> in all 20, <code>dropped</code> in zero.</li>
+<li>All three easier-start lifting seeds succeeded on the nominal pose.</li>
+<li>All three lifted successfully on 50/50 poses within ±1 cm and subsequently on 50/50 within ±2 cm.</li>
+<li>Fixed-position learned stacking appeared in seed 2 and was visually confirmed: grasp, lift, carry, place, release and retreat.</li>
+<li>At ±1 cm, final stacking success was 86%, 0%, 98% for seeds 0, 1, 2 respectively.</li>
+<li>Selected seeds 0 and 2 subsequently achieved 50/50 stacking success each at ±2 cm after longer training.</li>
+<li>At ±3 cm, final success was 88% and 98%; best checkpoints reached 90% and 98%.</li>
+<li>At ±4 cm, the strongest reported validation scores across the original and KL-threshold runs are 66% for seed 0 and 94% for seed 2. These are checkpoint-selection validation scores, not untouched test results.</li>
+<li>The best ±3 cm policies scored 1/20 and 4/20 on the wide combined validation set. Earlier ±2 cm final policies scored 0/20 each. Checkpoint selection differs, so this is not a clean causal comparison.</li>
+</ul>
+<p><strong>Current activity:</strong> CPU continuation array <strong>62738758</strong> was submitted to resume the original-reward ±4 cm controls for seeds 0 and 2, adding 2,048,000 transitions each with the same four-worker settings. A100 comparison <strong>62738661</strong> was last observed pending for <code>Priority</code>; its results are not yet known. Flatness shaping has been evaluated on the reserved 200-pose set and showed no consistent benefit. Original reward, entropy 0.01 and 1 cm movement increments remain the working defaults. See section 16 for complete evidence, job status limits and the conditional next plan.</p>
+<p><strong>Immediate blockers:</strong> unreliable placement/release at ±4 cm, uneven results across seeds, unstable or inefficient PPO updates, weak broad-position generalization, no trained rotation curriculum, and an incomplete evaluation/reporting and controlled-comparison package.</p>
+<h2 id="2-goal-scope-and-course-context">2. Goal, scope and course context</h2>
+<h3 id="finished-baseline-versus-aspirational-target">Finished baseline versus aspirational target</h3>
+<p>The baseline is one simulated ALOHA arm lifting one movable red cube and placing it on one stationary blue cube, releasing it and leaving a stable stack. A successful scripted controller alone does not satisfy learned control; PPO must produce the actions.</p>
+<p>The project originally pitched construction under wind and rain. It was narrowed to contact-rich robotic manipulation. This scope change needs an explicit explanation to the coach. The plan prioritizes a finished, honestly analyzed baseline over incomplete multi-cube or weather extensions.</p>
+<p>The existing wide-validation target is <strong>±5 cm X, ±10 cm Y and approximately ±45° cube yaw</strong>. This is a project evaluation target, not a verified professor-mandated numeric threshold. Mass/friction changes, external pushes and more cubes are later extensions.</p>
+<h3 id="course-expectations-reported-in-the-attached-plan">Course expectations reported in the attached plan</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Current evidence</th>
+<th>Remaining work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PyTorch implementation</td>
+<td>SB3 PPO uses PyTorch; VSC PyTorch 2.1.2 verified</td>
+<td>Explain model, objective and design choices</td>
+</tr>
+<tr>
+<td>Model training on the supercomputer</td>
+<td>Numerous real SLURM training jobs on wICE</td>
+<td>Summarize allocations, throughput and actual credit/resource use</td>
+</tr>
+<tr>
+<td>Substantially beyond the labs</td>
+<td>Custom state-based robotics task, detector validation, IK, rewards, curriculum</td>
+<td>Demonstrate understanding and substantiate contribution</td>
+</tr>
+<tr>
+<td>Correctness</td>
+<td>Environment checks, scripted placement, matching model/normalizer pairs</td>
+<td>Continue failure analysis; avoid overstating broad robustness</td>
+</tr>
+<tr>
+<td>Mastery</td>
+<td>Per-term logs, failed experiments, video analysis</td>
+<td>Prepare coach explanation and defensible comparisons</td>
+</tr>
+<tr>
+<td>Ambition</td>
+<td>Contact-rich manipulation and generalization</td>
+<td>Ambition alone does not establish completion</td>
+</tr>
+<tr>
+<td>Novelty</td>
+<td>Custom environment/control/reward/evaluation work</td>
+<td>Distinguish original engineering from standard PPO and upstream assets</td>
+</tr>
+<tr>
+<td>Multiple seeds</td>
+<td>Original runs used seeds 0, 1, 2</td>
+<td>Later curriculum selected 0 and 2; report selection and seed-1 failure</td>
+</tr>
+<tr>
+<td>Sparse vs shaped, equal budget</td>
+<td>Configurations exist</td>
+<td>Actual controlled experiment still pending</td>
+</tr>
+<tr>
+<td>Direct vs curriculum, equal budget</td>
+<td>Methodology documented</td>
+<td>Actual controlled experiment still pending</td>
+</tr>
+<tr>
+<td>Learning curves and uncertainty</td>
+<td>CSV logs and plotting tools exist</td>
+<td>Consolidate stage histories and produce figures</td>
+</tr>
+<tr>
+<td>Untouched final test</td>
+<td>Not established in this conversation</td>
+<td>Reserve a new distribution/sample before final claims</td>
+</tr>
+</tbody>
+</table>
+<p>The plan says other-course results must not be reused. This conversation does not establish an independent audit of that requirement.</p>
+<h3 id="deliverables-and-dates-from-the-plan">Deliverables and dates from the plan</h3>
+<table>
+<thead>
+<tr>
+<th>Deliverable</th>
+<th>Date</th>
+<th>Status known here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One-page proposal</td>
+<td>16 October 2026</td>
+<td>Reported submitted in plan</td>
+</tr>
+<tr>
+<td>Intermediary update</td>
+<td>13 November 2026</td>
+<td>Reported submitted in plan</td>
+</tr>
+<tr>
+<td>Coach discussion</td>
+<td><strong>18 November 2026</strong></td>
+<td>Prepare evidence and focused questions now</td>
+</tr>
+<tr>
+<td>Practical poster printing target</td>
+<td><strong>11 December 2026</strong></td>
+<td>Plan recommendation for lead time</td>
+</tr>
+<tr>
+<td>Poster submission, A1</td>
+<td><strong>15 December 2026</strong></td>
+<td>Pending</td>
+</tr>
+<tr>
+<td>Poster session</td>
+<td><strong>16 December 2026</strong></td>
+<td>Pending; record feedback</td>
+</tr>
+<tr>
+<td>Report and rebuttal, max five pages</td>
+<td><strong>4 January 2027</strong></td>
+<td>Pending; explicitly address poster feedback</td>
+</tr>
+</tbody>
+</table>
+<p>These dates and requirements come from the supplied team plan; confirm against official course materials when preparing final submissions.</p>
+<h2 id="3-what-the-robot-and-learning-system-actually-do">3. What the robot and learning system actually do</h2>
+<ul>
+<li><strong>Simulator:</strong> MuJoCo through Gym-ALOHA, with custom state-based stacking environment.</li>
+<li><strong>Learning:</strong> Stable-Baselines3 PPO, MLP <code>[64, 64]</code>, PyTorch.</li>
+<li><strong>Observation:</strong> 51 simulator-state values; this is not camera-only learning.</li>
+<li><strong>Action:</strong> four continuous values: XYZ end-effector increments and gripper opening. Environment-provided top-down IK converts motion to arm targets. PPO is not learning inverse kinematics from scratch.</li>
+<li><strong>Other arm:</strong> remains in the model and is held; this is not dual-arm cooperation.</li>
+<li><strong>Control constraints:</strong> accumulated targets, joint/workspace limits and command lead limits.</li>
+<li><strong>Normalization:</strong> observation normalization; evaluation freezes statistics. Rewards remain unnormalized by default.</li>
+<li><strong>Training workers:</strong> four subprocess environments, one Torch thread, CPU device.</li>
+<li><strong>Default PPO:</strong> learning rate 0.0003; rollout 512 steps per worker; batch 256; ten epochs; gamma 0.99; GAE 0.95; clip 0.2; entropy coefficient 0.01.</li>
+<li><strong>Lift episode limit:</strong> 150 control steps; <strong>stack:</strong> 300. These are simulation steps, not minutes.</li>
+<li><strong>Success:</strong> lift requires grasp, sufficient height and sustained holding; stack requires support, release, alignment, low motion, acceptable tilt and settling. Stack success is stage 4; lift success is stage 2.</li>
+<li><strong>Reward:</strong> staged reach/grasp/lift/align/stability score mapped to a per-step cost. The exact state-dependent implementation is in <code>project-files/environments/rewards.py</code>.</li>
+</ul>
+<h3 id="workspace-is-not-training-variation">Workspace is not training variation</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Commanded gripper workspace</td>
+<td>X 0–0.32 m, Y 0.32–0.68 m, Z 0.018–0.25 m</td>
+</tr>
+<tr>
+<td>Nominal cube center</td>
+<td><code>(0.20, 0.50, 0.02)</code> m</td>
+</tr>
+<tr>
+<td>Original ready pinch position</td>
+<td><code>(0.14, 0.50, 0.18)</code> m</td>
+</tr>
+<tr>
+<td>Easier ready pinch position used in successful curriculum</td>
+<td><code>(0.20, 0.50, 0.08)</code> m</td>
+</tr>
+<tr>
+<td>±3 cm training</td>
+<td>Cube X 17–23 cm, Y 47–53 cm; a 6×6 cm region</td>
+</tr>
+<tr>
+<td>±4 cm training</td>
+<td>Cube X 16–24 cm, Y 46–54 cm; an 8×8 cm region</td>
+</tr>
+<tr>
+<td>Broad validation</td>
+<td>X half-range 5 cm, Y half-range 10 cm; yaw half-range 0.785 rad</td>
+</tr>
+</tbody>
+</table>
+<p>These workspace bounds are configured limits, <strong>not a measurement of the arm's maximum physical reach or a guarantee that every point is reachable with the required orientation</strong>. Failure at a reachable position can be a policy-generalization failure. Near the broad distribution's left side, cube positions can also approach the target; geometry and valid spawn separation should be audited rather than assumed harmless.</p>
+<h2 id="4-experiment-ledger">4. Experiment ledger</h2>
+<p>All scores below describe the stated distribution and checkpoint. A seed is a reproducible random-run label; seed <strong>0</strong> is not a zero score. A 0% result means no evaluated episode met the full success condition.</p>
+<table>
+<thead>
+<tr>
+<th>Stage / jobs</th>
+<th>Budget and setup</th>
+<th>Observed result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Smoke <code>62724701_0</code></td>
+<td>256 transitions</td>
+<td>COMPLETED 0:0, 33 s job; pipeline artifacts saved; 0% expected</td>
+</tr>
+<tr>
+<td>Environment/scripted checks <code>62724712</code></td>
+<td>20 scripted episodes with X ±5 cm, Y ±10 cm, yaw ±0.785</td>
+<td>All checks pass; 20/20 placed, zero dropped; 18 s</td>
+</tr>
+<tr>
+<td>Original lift <code>62724715</code>, seeds 0/1/2</td>
+<td>512,000 each, original ready pose, fixed cube training</td>
+<td>Final wide lift 15%/0%/0%; nominal success only seed 0. Seed-0 best wide score 20% at 350k</td>
+</tr>
+<tr>
+<td>Extended original lift <code>62724748_0</code>, <code>62724749_1</code>, <code>62724750_2</code></td>
+<td>+1,536,000 each; total 2,048,000 per seed</td>
+<td>Final wide lift 15%/0%/0%; no resolution. Durations 23:49, 18:01, 19:34</td>
+</tr>
+<tr>
+<td>Entropy-zero lift <code>62724850</code>, all three seeds</td>
+<td>Fresh 512,000 each, entropy 0</td>
+<td>Final wide and nominal lift success 0% for all. Disabling entropy alone did not solve acquisition</td>
+</tr>
+<tr>
+<td>Easier-start lift <code>62724915</code>, all three seeds</td>
+<td>Fresh 512,000 each, pinch <code>(0.20,0.50,0.08)</code></td>
+<td>Nominal lift success all three; wide lift 0/20 all three; recent training success 99–100%</td>
+</tr>
+<tr>
+<td>±1 cm lift <code>62724955_0</code>, <code>62724956_1</code>, <code>62724957_2</code></td>
+<td>Transfer, +512,000 each</td>
+<td>Nominal success all; wide 0/20 all. Separate small-set evaluation <code>62725025</code>: 50/50 each</td>
+</tr>
+<tr>
+<td>±2 cm lift <code>62725058_0</code>, <code>62725059_1</code>, <code>62725060_2</code></td>
+<td>Transfer final snapshots, +512,000 each</td>
+<td>All 50/50 on ±2 cm validation; about 18.8–21 steps to lift</td>
+</tr>
+<tr>
+<td>Fixed stack <code>62725135_0</code>, <code>62725136_1</code>, <code>62725137_2</code></td>
+<td>Transfer lift, +1,024,000 each</td>
+<td>Nominal stages 3/3/4; full success only seed 2; wide 0/20 all</td>
+</tr>
+<tr>
+<td>Small-set stack evaluation <code>62725174</code></td>
+<td>50 ±1 cm poses, final policies</td>
+<td>0%, 0%, 70% for seeds 0/1/2; all grasp 100%</td>
+</tr>
+<tr>
+<td>±1 cm stack <code>62725490_0</code>, <code>62725491_1</code>, <code>62725492_2</code></td>
+<td>Transfer final snapshots, +1,024,000 each</td>
+<td>Final 43/50 (86%), 0/50, 49/50 (98%); nominal fail only seed 1</td>
+</tr>
+<tr>
+<td>Overnight ±2 cm stack <code>62725537_0</code>, <code>62725538_2</code></td>
+<td>Selected seeds, transfer final snapshots, +4,096,000 each</td>
+<td>Both final 50/50, zero failures; nominal success. Mean steps 32.8/31.4. Job duration 52:54/46:03</td>
+</tr>
+<tr>
+<td>Wide overnight evaluation <code>62730144</code></td>
+<td>20 original combined poses, final policies</td>
+<td>Both 0/20; grasp 25%/35%; one failure each</td>
+</tr>
+<tr>
+<td>Position/rotation isolation <code>62730508</code></td>
+<td>50 poses per condition, final overnight policies</td>
+<td>Position only: 10%/10%. Rotation only: 44%/54%</td>
+</tr>
+<tr>
+<td>±3 cm stack <code>62730753_0</code>, <code>62730754_2</code></td>
+<td>Transfer final snapshots, +1,024,000 each</td>
+<td>Final 88%/98%; best 90% at 550k / 98% at 1,024k</td>
+</tr>
+<tr>
+<td>Wide ±3 cm evaluation <code>62731905</code></td>
+<td>Best checkpoints on original combined 20 poses</td>
+<td>5%/20%, i.e. 1/20 and 4/20; grasp 25%/35%</td>
+</tr>
+<tr>
+<td>±4 cm stack <code>62732028_0</code>, <code>62732030_2</code></td>
+<td>Transfer best ±3 cm, +1,024,000 each</td>
+<td>Final 52%/82%; best 60% at 200k / 94% at 850k; final KL 0.29/2.39</td>
+</tr>
+<tr>
+<td>±4 cm KL-threshold <code>62733307_0</code>, <code>62733308_2</code></td>
+<td>Transfer best ±4 cm, +1,024,000 each; target KL 0.02</td>
+<td>Final 58%/88%; best 66% at 900k / 92% at 800k; final KL ~0.015/~0.0115</td>
+</tr>
+<tr>
+<td>Diagnostic video <code>62734182_0</code></td>
+<td>Best KL-threshold seed 0, first ten saved ±4 cm poses</td>
+<td>Completed 0:0 in 1:15; 6/10 successes; failures visually inspected (see 13.1)</td>
+</tr>
+</tbody>
+</table>
+<p>The isolated position set used ±5 cm X and ±10 cm Y, no yaw. The rotation-only set used nominal XY with ±0.785 rad yaw. They contain different samples from the original combined set; exact percentage differences are descriptive, not a paired causal estimate.</p>
+<h3 id="budget-accounting-cautions">Budget accounting cautions</h3>
+<ul>
+<li><code>total_timesteps</code> is aggregate transitions across workers, not steps per worker.</li>
+<li><code>--resume</code> adds a budget and restores optimizer/counter; the original lift extension reached 2,048,000 total.</li>
+<li><code>--init-from</code> transfers weights and normalization, creates a new optimizer and restarts the run counter. A later model showing 1,024,000 or 4,096,000 saved steps does <strong>not</strong> include all ancestor interactions.</li>
+<li>Transfer normally picks <code>best_model.zip</code> when it exists. Several stages deliberately used final-only snapshot directories to select the final policy instead.</li>
+<li>Ancestors may themselves be best checkpoints before the end of a source run. Report both full experiment compute and the precise selected-checkpoint lineage; do not infer exact ancestor interactions by summing requested budgets alone.</li>
+<li>The successful selected-seed route includes easier-start lift, small-jitter lift stages and multiple stacking stages. It is much more expensive than its final run's counter suggests.</li>
+<li>The longer original-lift failures, entropy-zero experiments and seed-1 failures are part of the research record and compute expenditure even when they are not ancestors of the selected policies.</li>
+</ul>
+<h2 id="5-video-and-diagnostic-findings">5. Video and diagnostic findings</h2>
+<h3 id="failed-entropy-zero-lift">Failed entropy-zero lift</h3>
+<p>Video initially suggested premature closing and pressing the cube. Numerical diagnostics refined that interpretation: both pads did contact the cube, the detector often reported grasp, but the policy continued commanding strongly downward motion (typically Z action −1). Cube height stayed near or below the resting height. Grasp detection should not be declared wrong solely from the video.</p>
+<p>The scripted comparison opened before descent, closed around the cube, switched to upward motion and reached about 7.8 cm lift height with success at step 47. This supports a failed grasp-to-lift transition in that policy, but does not by itself establish the reward or optimizer as the cause.</p>
+<h3 id="learned-fixed-position-stack">Learned fixed-position stack</h3>
+<p><code>diagnostics/stack-seed2.mp4</code> was retrieved and inspected locally. It visibly shows grasp, lift, carry, placement, opening and withdrawal. The red cube remains on the blue cube through the short clip; logged success additionally checks the configured settling interval. This is one trajectory, not evidence of arbitrary long-term stability.</p>
+<h3 id="wide-failure-videos">Wide failure videos</h3>
+<p><code>diagnostics/wide-failures-seed0.mp4</code> and <code>diagnostics/wide-failures-seed2.mp4</code> each contain the first three original wide-validation episodes (300 steps each). Observations from extracted frames:</p>
+<table>
+<thead>
+<tr>
+<th>Episode</th>
+<th>Seed 0</th>
+<th>Seed 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Carries cube toward target; leaves it visibly tilted</td>
+<td>Attempts placement; cube falls away</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Knocks cube sideways and does not recover</td>
+<td>Cube ends near target but offset, not a successful stack</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Repeatedly misses displaced cube</td>
+<td>Tips/pushes cube and fails to recover</td>
+</tr>
+</tbody>
+</table>
+<p>These explain examples, not all 40 failed evaluation episodes. The hypotheses are weak position/rotation generalization, poor grasp alignment, placement sensitivity and poor recovery. The separate evaluations indicate broad position variation is the larger measured weakness at that stage. Rotation remains a separate real weakness.</p>
+<h3 id="current-4-cm-investigation">Current ±4 cm investigation</h3>
+<p>Seed 0 is the weaker policy. Latest best validation is 66%; final is 58%. The current export uses <strong>best</strong>, not final, with the run's saved ±4 cm set. The exported ten-episode subset succeeded in episodes 0, 1, 6, 7, 8 and 9. Episode 2 tipped/pushed the cube away after contact (maximum recorded stage 1). Episodes 3 and 4 reached lift stage 2 but visibly carried a tilted cube and left it tilted on the target. Episode 5 briefly moved/tossed the cube upward, yet never registered a valid grasp (maximum stage 0), then failed to recover. Visual motion is not proof of detector-qualified grasp. These examples implicate grasp quality, maintaining orientation through transport, placement and recovery, not just failure to open the gripper. Confirm contact/tilt trajectories before deciding on a reward or action-interface change. Do not relax success criteria to accept the tilted stacks.</p>
+<h2 id="6-errors-encountered-and-how-they-were-handled">6. Errors encountered and how they were handled</h2>
+<table>
+<thead>
+<tr>
+<th>Error / misunderstanding</th>
+<th>What happened</th>
+<th>Fix / present lesson</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where to run commands</td>
+<td>User initially had tunnel server output open in browser</td>
+<td>Use VS Code → Terminal → New Terminal in the remote project; leave tunnel process alone</td>
+</tr>
+<tr>
+<td>VSC environment missing</td>
+<td><code>.venv-aloha</code> did not exist on remote account</td>
+<td>Load compatible modules; create Linux venv with system site packages; activate; install VSC requirements</td>
+</tr>
+<tr>
+<td>Waiting during setup</td>
+<td>Submodule finished but command block had not returned a prompt</td>
+<td>Wait for command completion and <code>$</code>; PyTorch subsequently printed 2.1.2</td>
+</tr>
+<tr>
+<td>Different account/path</td>
+<td>Historical docs used vsc39425; actual user is vsc39402</td>
+<td>Use current <code>pwd</code> and actual project path, not old hard-coded account paths</td>
+</tr>
+<tr>
+<td>pip conflict output</td>
+<td>Installation mentioned module-provided protobuf/grpc/tensorboard conflicts; immediate <code>pip check</code> passed</td>
+<td>Training imports and smoke job worked. Record environment; do not call the warning proof of a runtime fault or proof of full compatibility</td>
+</tr>
+<tr>
+<td>Nested <code>srun</code> waited</td>
+<td>Requested four cores inside an existing one-core tunnel allocation</td>
+<td>Interrupt waiting step, use separate <code>sbatch</code> allocation</td>
+</tr>
+<tr>
+<td>Module load failed in <code>--wrap</code></td>
+<td>Job 62724709 could not load PyTorch in its shell environment</td>
+<td>Use <code>#!/bin/bash -l</code> script matching the successful launcher; 62724712 passed</td>
+</tr>
+<tr>
+<td>Reused launcher shifts <code>$1</code></td>
+<td>Video command referenced <code>$1</code> after launcher consumed it as <code>config_path</code></td>
+<td>Use <code>"$config_path"</code>; failed attempts 62724869/62724872 did not produce valid diagnosis</td>
+</tr>
+<tr>
+<td>First sed replacement ineffective</td>
+<td><code>$1</code> remained and triggered unbound variable</td>
+<td>Recreate launcher tail explicitly, inspect last lines, then submit</td>
+</tr>
+<tr>
+<td>Generator could not import NumPy</td>
+<td>New terminal did not have modules/venv active; 2 cm set was not created</td>
+<td>Cancel submitted dependent jobs 62725044/45/46; activate environment; generate set; resubmit as 62725058/59/60</td>
+</tr>
+<tr>
+<td>DISPLAY warning</td>
+<td>Headless pose generation printed GLFW DISPLAY warning</td>
+<td>Pose set still wrote successfully; headless jobs use OSMesa variables</td>
+</tr>
+<tr>
+<td>MP4 ignored by Git</td>
+<td><code>git add</code> refused diagnostic video</td>
+<td><code>git add -f</code> for the explicitly intended MP4; do not force-add venv or all checkpoints</td>
+</tr>
+<tr>
+<td>Git identity notice</td>
+<td>VSC inferred committer identity</td>
+<td>Commit and push succeeded; notice does not invalidate artifacts. Use proper identity for future work if needed</td>
+</tr>
+<tr>
+<td>Local fetch denied</td>
+<td>Local <code>.git/FETCH_HEAD</code> was protected</td>
+<td>Approved tool escalation fetched requested branch/video; no user data was deleted</td>
+</tr>
+<tr>
+<td>PDF reader unavailable</td>
+<td>Initial environment lacked PDF parser and network install failed</td>
+<td>Later installed reader in ignored local folder with approved access, then read PDF. Early status answers had not checked its contents</td>
+</tr>
+<tr>
+<td>Viewer selected wrong pose set</td>
+<td>First 'wide' export used the saved ±2 cm set; all six episodes succeeded</td>
+<td>Added/tested/pushed <code>watch_policy.py --eval-set</code>; export explicitly names original set and prints path</td>
+</tr>
+<tr>
+<td>Missing script file</td>
+<td>User pasted pull and submission without file-creation block</td>
+<td>Provide complete heredoc block; create script before sbatch</td>
+</tr>
+<tr>
+<td>Duplicate/corrupted paste</td>
+<td>Two jobs got run path with duplicated text or trailing <code>z</code></td>
+<td>Both failed before evaluation; recreate in guarded subshell, check config/model files; job 62734182 uses checked path</td>
+</tr>
+<tr>
+<td>Interactive queue limit</td>
+<td><code>QOSMaxNodePerUserLimit</code> with tunnel active</td>
+<td>Cancel only pending evaluation 62731876; submit to batch as 62731905; keep editor allocation</td>
+</tr>
+<tr>
+<td>Batch pending</td>
+<td>Replacement job waited briefly before scheduling</td>
+<td>Read <code>squeue</code> reason; it subsequently ran. Pending is not a code failure</td>
+</tr>
+<tr>
+<td>Logs absent while pending</td>
+<td><code>tail</code> reported missing output/error files</td>
+<td>Files appear after start; check status first; don't duplicate submissions</td>
+</tr>
+<tr>
+<td>Early stopping messages</td>
+<td>Target-KL guard ended optimization epochs</td>
+<td>Expected optimizer behavior, not SLURM job termination or a failed run</td>
+</tr>
+<tr>
+<td>20 episodes vs 20 minutes</td>
+<td>Scripted test requested 20 episodes</td>
+<td>Episode count is not wall time; the successful check finished in 18 s</td>
+</tr>
+<tr>
+<td>Tunnel countdown confused with credits</td>
+<td>User saw ~7 hours remaining and assumed free training quota</td>
+<td>Tunnel lifetime, individual batch time limits and project credits are separate</td>
+</tr>
+</tbody>
+</table>
+<p>Assistant-generated command errors are part of this record: the initial nested-allocation suggestion, non-login wrap, shifted argument, wrong video pose source and abbreviated missing-file instructions all caused avoidable friction and were corrected. Future commands should be short, checked, complete and use explicit datasets/artifact paths.</p>
+<p>The attached plan also documented earlier historical environment defects: reset-based action commands, sparse rewards, pinch-point/orientation errors, uncertain release geometry lookup and scripted fallback-drop branches. Current code and successful checks address those reported gaps; do not present the old PDF's 'no training code' status as current.</p>
+<h2 id="7-current-concerns-and-unresolved-questions">7. Current concerns and unresolved questions</h2>
+<h3 id="learning-and-control">Learning and control</h3>
+<ol>
+<li><strong>Seed dependence:</strong> seed 1 never achieved stacking in the observed final evaluations. Later improvements select only seeds 0 and 2; this is an exploratory success-selection pathway, not three-seed robustness. See <a href="#126-checkpoint-selection-and-the-seed-1-lineage">12.6</a>.</li>
+<li><strong>Training-region dependence:</strong> excellent small-region scores coexist with poor broad scores. Cube pose information exists in observations, but that does not guarantee the policy uses it robustly.</li>
+<li><strong>Easier robot start:</strong> successful results depend on a lower ready pose directly over the nominal cube. The original more distant start must be tested/trained separately before claiming full original-scope mastery.</li>
+<li><strong>No rotation training yet:</strong> yaw remained zero through the current curriculum; rotation-only evaluation is partially successful but insufficient. <a href="#122-rotation-failure-is-probably-an-input-problem">12.2</a> explains why this may be mostly an input-normalization effect, with a check.</li>
+<li><strong>No learned wrist yaw action:</strong> actions are XYZ and opening with fixed top-down orientation. Whether this interface is adequate for broad cube-yaw variation is an open design question; the scripted expert's earlier randomized success is relevant evidence, not proof PPO will learn it efficiently. The expert never reads the cube orientation; see <a href="#122-rotation-failure-is-probably-an-input-problem">12.2</a> before adding a yaw action.</li>
+<li><strong>Recovery:</strong> policies often do not recover after tipping, nudging or missing the cube.</li>
+<li><strong>Large stochastic action spread:</strong> logged std rose as high as ~4.9 in seed 2 at ±4 cm. This is a policy-distribution statistic, not direct gripper travel. Action clipping and sampled versus deterministic behavior need inspection before causal claims. Likely mechanism and check: <a href="#124-action-noise-growth-and-kl-instability">12.4</a>.</li>
+<li><strong>KL behavior:</strong> large approximate-KL estimates and high clipping fractions motivated a threshold. The threshold improved final update statistics but did not remove performance fluctuations. Final snapshots do not characterize the full update history. See <a href="#124-action-noise-growth-and-kl-instability">12.4</a>.</li>
+<li><strong>Optimization under threshold:</strong> frequent 'early stopping at step 0' and low update counts could mean little optimization is occurring after very early minibatches; investigate logs before simply tightening the threshold further. In SB3, 'step 0' is the epoch number: the stop happened inside the first of ten epochs, so at most 7 of the 80 planned minibatch updates ran for that rollout (<a href="#124-action-noise-growth-and-kl-instability">12.4</a>).</li>
+<li><strong>Detector validity:</strong> retain strict support, release and tilt checks. Visually near-target or tilted cubes are not successful stacks. No evidence here authorizes relaxing the definition to improve percentages.</li>
+</ol>
+<h3 id="experimental-design">Experimental design</h3>
+<ul>
+<li>Fixed validation sets are repeatedly used for checkpoint selection and adaptive curriculum decisions. They are <strong>not untouched final tests</strong>.</li>
+<li>Success on 50 poses means 50 observed successes, not proven 100% probability across all possible poses.</li>
+<li>Best-checkpoint versus final-checkpoint comparisons must be labeled; harder distribution scores cannot be interpreted as regression without testing the same conditions.</li>
+<li>Additional training, optimizer restart, source checkpoint and configuration changes confound causal attribution to a KL threshold or curriculum stage.</li>
+<li>Position-only, rotation-only and combined evaluations use different finite samples. Report distributions and sample sizes.</li>
+<li>Source run configuration hashes, environment freeze, code revision and actual ancestor checkpoints need a consolidated manifest. Final-only snapshot directories keep config/model/normalizer but do not fully record lineage automatically.</li>
+<li>Some stage transitions chose 'best' using a distribution different from the intended easy-start competence. Earlier lift transfers may therefore have selected a checkpoint that was not the strongest nominal lift. This needs a provenance audit, not retrospective rewriting. The selection rule that causes this is confirmed in code; see <a href="#126-checkpoint-selection-and-the-seed-1-lineage">12.6</a>.</li>
+<li>The two successful overnight policies should not replace the failed third seed in a reported average. Controlled comparisons should restart/define a reproducible complete protocol for all declared seeds.</li>
+<li>Total interaction and compute budget must include curriculum pretraining and discarded exploratory experiments as appropriate to the claim.</li>
+</ul>
+<h3 id="engineering-and-delivery">Engineering and delivery</h3>
+<ul>
+<li>No measured 1/4/16-worker VSC scaling study has been supplied. PPO-reported fps and job duration are useful operational measurements, not a controlled environment-throughput benchmark.</li>
+<li>CPU-versus-GPU efficiency has not been established by a measured comparison; do not claim a definitive hardware conclusion from small-MLP intuition alone.</li>
+<li>Credits actually consumed have not been checked. Tunnel countdown is not the credit balance.</li>
+<li>Latest remote scripts, pose sets, models and results are not all in the local workspace or GitHub. Preserve VSC storage and deliberately export important artifacts.</li>
+<li>The README remains partly historical. Replace top-level claims with current evidence rather than making a reader reconcile old 'missing' sections with new implementation.</li>
+<li>Do not spend the entire remaining schedule on wider spawn ranges at the expense of controlled comparisons, coach discussion, poster and report.</li>
+</ul>
+<h2 id="8-gradual-route-to-the-finished-goal">8. Gradual route to the finished goal</h2>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Purpose</th>
+<th>Status / evidence gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. Correct simulation and detector</td>
+<td>Establish solvability and valid metrics</td>
+<td>Passed VSC environment and scripted tests</td>
+</tr>
+<tr>
+<td>B. Lift from original start</td>
+<td>Baseline exploration challenge</td>
+<td>Only one original seed succeeded nominally; extended training did not resolve others</td>
+</tr>
+<tr>
+<td>C. Easier-start lifting</td>
+<td>Discover grasp-to-lift transition</td>
+<td>All three nominal successes</td>
+</tr>
+<tr>
+<td>D. ±1 then ±2 cm lift</td>
+<td>Learn small positional generalization</td>
+<td>50/50 each seed at both reported stages</td>
+</tr>
+<tr>
+<td>E. Fixed-position stacking</td>
+<td>Add carry/place/release</td>
+<td>Seed 2 success, seeds 0/1 incomplete</td>
+</tr>
+<tr>
+<td>F. ±1 then ±2 cm stacking</td>
+<td>Generalize locally</td>
+<td>Seeds 0/2 strong; seed 1 unresolved</td>
+</tr>
+<tr>
+<td>G. ±3 cm stacking</td>
+<td>Broaden positions</td>
+<td>Best 90%/98%; broad combined 5%/20%</td>
+</tr>
+<tr>
+<td>H. ±4 cm stacking</td>
+<td>Broaden further and stabilize training</td>
+<td>Best observed 66%/94%; current video diagnosis</td>
+</tr>
+<tr>
+<td>I. Close ±4 cm failure modes</td>
+<td>Inspect grasp/placement/release/recovery; choose intervention from evidence</td>
+<td><strong>Immediate next task</strong>, no automatic increase</td>
+</tr>
+<tr>
+<td>J. Broader positional ladder</td>
+<td>Potentially ±5 cm, then extend Y toward ±10 cm</td>
+<td>Only progress after adequate performance on current distribution; do not exceed geometry/workspace blindly</td>
+</tr>
+<tr>
+<td>K. Orientation ladder</td>
+<td>Gradually add yaw variation, monitor grasp and tilt failures</td>
+<td>Not trained yet; separate difficulty from positional expansion</td>
+</tr>
+<tr>
+<td>L. Original robot start</td>
+<td>Move ready pose toward original setup or train varied approaches</td>
+<td>Not completed</td>
+</tr>
+<tr>
+<td>M. Independent evaluation</td>
+<td>New untouched poses and conditions, multiple declared seeds</td>
+<td>Pending; distinguish validation from test</td>
+</tr>
+<tr>
+<td>N. Controlled methods comparison</td>
+<td>Sparse/shaped, direct/curriculum, equal total interactions</td>
+<td>Pending</td>
+</tr>
+<tr>
+<td>O. Course completion</td>
+<td>HPC study, plots, report/poster, explicit feedback response</td>
+<td>Pending</td>
+</tr>
+</tbody>
+</table>
+<p>The broad positional/yaw target is an extension goal within the team plan. The minimum defensible deliverable is the working learned two-cube baseline plus honest analysis; do not promise every extension before evidence supports it.</p>
+<p>Potential evidence-led interventions after the current video include a better placement/release curriculum, smaller learning rate, targeted optimizer analysis, or demonstration-based pretraining. None should be claimed necessary or implemented merely because it appears in this list. Demonstrations/behavior cloning would be a distinct method and must be disclosed. No demonstration-based learning has been used in the runs recorded here.</p>
+<h2 id="9-immediate-next-actions">9. Immediate next actions</h2>
+<p>A reviewed order that runs quick checks before more training is in <a href="#129-recommended-order">12.9</a>.</p>
+<ol>
+<li>Completed: job <strong>62734182</strong> and its diagnostic video were checked successfully.</li>
+<li>Next: trace contact flags, gripper/cube relative pose, cube tilt and height on failed episodes 2?5 using the exact best checkpoint and saved pose set. Compare with a successful episode and the scripted expert; avoid classifying episode 5 as a valid grasp from video alone.</li>
+<li>Preserve strongest model/normalizer pairs: seed 0 best KL-threshold 66%; seed 2 previous ±4 cm best 94%, as well as latest 92%. Do not overwrite any source run.</li>
+<li>Consolidate lightweight results for all stages, including seed 1 and negative experiments, rather than only the two successful overnight paths.</li>
+<li>Prepare coach summary: scope, actual learned actions, small-versus-wide results, diagnosis, planned comparison and questions.</li>
+<li>Run the prepared VSC benchmark when allocated; report startup separately from simulation timing and compare 1/4/16 workers.</li>
+<li>Define a reproducible comparison protocol before spending another large interaction budget.</li>
+</ol>
+<h3 id="coach-questions-worth-asking">Coach questions worth asking</h3>
+<ul>
+<li>Is the narrower robotic-manipulation scope acceptable relative to the original construction/weather proposal?</li>
+<li>Is end-effector action with internal IK an appropriate disclosed design choice?</li>
+<li>Which comparison should be prioritized: reward shaping, curriculum, or a demonstration-based fallback?</li>
+<li>What level of generalization and HPC evidence is expected for this project?</li>
+<li>How should negative seed outcomes and the exploratory curriculum search be presented within the report limit?</li>
+</ul>
+<h2 id="10-operations-and-artifact-map">10. Operations and artifact map</h2>
+<h3 id="vsc-software-and-launch-conventions">VSC software and launch conventions</h3>
+<pre><code class="language-bash">module load PyTorch-bundle/2.1.2-foss-2023a-CUDA-12.1.1
+module load Mesa/23.1.4-GCCcore-12.3.0
+source .venv-aloha/bin/activate
+export MUJOCO_GL=osmesa
+export PYOPENGL_PLATFORM=osmesa
+</code></pre>
+<p>Verified remote Python: 3.11.3; PyTorch: 2.1.2. Account used by launcher: <code>lp_deeplearning_gt_2026b</code>. Submit from project root. Use a login-shell SLURM script; shell/environment details matter.</p>
+<p><code>train.slurm</code> defaults to batch, four CPUs, one trainer with four simulation workers, two-hour maximum and seeds 0–2. A single array index chooses the corresponding seed. The launcher consumes its first argument into <code>config_path</code>; appended commands must use that variable rather than <code>$1</code>.</p>
+<h3 id="current-diagnostic-status-commands">Current diagnostic status commands</h3>
+<pre><code class="language-bash">sacct -M wice -j 62734182 --format=JobID,State,Elapsed,ExitCode
+tail -n 25 slurm-aloha-ppo-62734182_0.out
+tail -n 20 slurm-aloha-ppo-62734182_0.err
+</code></pre>
+<p>Expected video: <code>best-4cm-validation.mp4</code> under the run identified by the <code>RUN_DIR=</code> line of <code>slurm-aloha-ppo-62733307_0.out</code>.</p>
+<h3 id="what-is-stored-in-a-run">What is stored in a run</h3>
+<ul>
+<li><code>config.yaml</code>, <code>metadata.json</code>, <code>eval_set.json</code>: configuration, provenance and copied validation set.</li>
+<li><code>progress.csv</code>, monitor logs, TensorBoard events: training and episode measurements.</li>
+<li><code>eval_log.csv</code>, <code>best_eval.json</code>: validation history and selected score.</li>
+<li><code>best_model.zip</code> + <code>best_vecnormalize.pkl</code>: matching selected checkpoint pair.</li>
+<li><code>final_model.zip</code> + <code>vecnormalize.pkl</code>: matching final pair.</li>
+<li><code>checkpoints/</code>: periodic matching policy/statistics pairs.</li>
+<li><code>summary.json</code>: status, interaction counts and elapsed time.</li>
+<li>Explicit extra evaluations and exported videos when requested.</li>
+</ul>
+<p>Never use a model with unrelated normalization statistics. <code>watch_policy.py</code> and <code>evaluate.py</code> now support explicit <code>--eval-set</code>. Without it they use the saved run set; a filename containing 'wide' does not change the distribution. <code>--nominal</code> overrides pose choice to the nominal pose. <code>--best</code> selects best rather than final. Viewers refuse to overwrite existing video output.</p>
+<h3 id="runtime-and-persistence">Runtime and persistence</h3>
+<p><code>PENDING</code> means not allocated; inspect reason with <code>squeue</code>. <code>RUNNING</code> means executing. <code>COMPLETED</code> with exit <code>0:0</code> confirms job completion, not successful learning. <code>TIMEOUT</code> or <code>FAILED</code> require log inspection; useful periodic checkpoints may still exist.</p>
+<p>Closing the PC or expiring/canceling the separately allocated VS Code tunnel does not by itself cancel separately submitted batch jobs. Individual job limits, resource/credit restrictions and cluster failures still apply. Batch training does not require leaving a browser terminal connected.</p>
+<p>Tunnel allocation lifetime, per-job wall time and project credits are distinct. No evidence here establishes a seven-hour free-compute balance. A four-core job consumes a different amount of resources from a one-core tunnel; actual accounting must be checked on VSC.</p>
+<h3 id="git-synchronization-history-and-limits">Git synchronization history and limits</h3>
+<table>
+<thead>
+<tr>
+<th>Commit reported</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bdb5f50</code></td>
+<td>Initial latest project tools baseline</td>
+</tr>
+<tr>
+<td><code>05bc330</code></td>
+<td>Failed lift video</td>
+</tr>
+<tr>
+<td><code>afc24d5</code></td>
+<td>Policy-versus-scripted grasp diagnostic</td>
+</tr>
+<tr>
+<td><code>15e90cf</code></td>
+<td>Explicit evaluation-set option for evaluation</td>
+</tr>
+<tr>
+<td><code>07fb284</code></td>
+<td>Learned seed-2 stacking video</td>
+</tr>
+<tr>
+<td><code>b220b79</code></td>
+<td>VSC launchers, small evaluation sets and some stack-check logs</td>
+</tr>
+<tr>
+<td><code>e058c44</code></td>
+<td>Explicit evaluation-set option for video export</td>
+</tr>
+<tr>
+<td><code>4a56a52</code></td>
+<td>Wide failure videos</td>
+</tr>
+<tr>
+<td><code>c32dc97</code></td>
+<td>Overnight generalization metrics/configuration and evaluation sets</td>
+</tr>
+</tbody>
+</table>
+<p><code>21ffe96</code> is the latest remote push reported by the user at this update; it adds the ?4 cm diagnostic video after <code>c32dc97</code>. Local fetch state may lag it. This document does not imply all subsequent remote files are synchronized.</p>
+<p>Git ignores <code>runs/</code>, model archives, virtual environments, most training outputs and MP4 files. Explicitly force-added videos were pushed; other files remain on VSC unless deliberately exported. Some <code>stack-check-*.out</code> files were tracked because their names did not match the <code>slurm-*.out</code> ignore rule. Do not say all logs were excluded or all results were pushed.</p>
+<p>Existing committed metrics location: <code>results/generalization-20261117/seed0</code> and <code>seed2</code> on <code>lito</code>, reported by the VSC push. It contains selected overnight generalization outputs, not the entire multi-stage research history.</p>
+<p>Key code:</p>
+<ul>
+<li><code>project-files/environments/stacking_env.py</code>: state, actions, contacts, success and episodes.</li>
+<li><code>project-files/environments/rewards.py</code>: staged rewards.</li>
+<li><code>project-files/environments/scripted_policy.py</code>: scripted expert.</li>
+<li><code>project-files/agents/train_ppo.py</code>: training, transfer, resume and checkpoint selection.</li>
+<li><code>project-files/agents/callbacks.py</code>: validation/checkpoint-selection logic.</li>
+<li><code>project-files/agents/evaluate.py</code>: saved-policy evaluation, optional external pose set.</li>
+<li><code>project-files/agents/watch_policy.py</code>: viewer/video, optional external pose set.</li>
+<li><code>project-files/agents/diagnose_grasp.py</code>: nominal policy-versus-expert contact/action trace.</li>
+<li><code>project-files/scripts/make_eval_set.py</code>: immutable named pose-set generation.</li>
+<li><code>project-files/scripts/plot_results.py</code>: plotting/report tools; consolidate inputs before final reporting.</li>
+<li><code>train.slurm</code>, <code>benchmark.slurm</code>: cluster training and planned scaling study.</li>
+</ul>
+<h3 id="evaluation-sets-used-in-this-conversation">Evaluation sets used in this conversation</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th style="text-align: right;">Samples</th>
+<th>Distribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eval_set_v1.json</code></td>
+<td style="text-align: right;">20</td>
+<td>X ±5 cm, Y ±10 cm, yaw ±0.785 rad; original wide validation</td>
+</tr>
+<tr>
+<td><code>lift_check_1cm_v1.json</code></td>
+<td style="text-align: right;">50</td>
+<td>XY ±1 cm, zero yaw; used for lift and stack</td>
+</tr>
+<tr>
+<td><code>lift_check_2cm_v1.json</code></td>
+<td style="text-align: right;">50</td>
+<td>XY ±2 cm, zero yaw; used for lift and stack</td>
+</tr>
+<tr>
+<td><code>position_only_v1.json</code></td>
+<td style="text-align: right;">50</td>
+<td>X ±5 cm, Y ±10 cm, zero yaw</td>
+</tr>
+<tr>
+<td><code>rotation_only_v1.json</code></td>
+<td style="text-align: right;">50</td>
+<td>Nominal XY, yaw ±0.785 rad</td>
+</tr>
+<tr>
+<td><code>stack_check_3cm_v1.json</code></td>
+<td style="text-align: right;">50</td>
+<td>XY ±3 cm, zero yaw</td>
+</tr>
+<tr>
+<td><code>stack_check_4cm_v1.json</code></td>
+<td style="text-align: right;">50</td>
+<td>XY ±4 cm, zero yaw</td>
+</tr>
+</tbody>
+</table>
+<p>New pose-set generation refuses to overwrite an existing name. A 'lift' filename contains geometry/poses and is not itself a lift-only task definition; the run configuration determines the task. Pose files are validation assets used adaptively here, not final tests.</p>
+<h2 id="11-claims-we-can-and-cannot-make-today">11. Claims we can and cannot make today</h2>
+<p><strong>Supported:</strong> a custom state-based ALOHA stacking task works on VSC; a scripted expert places cubes; PPO learned the full stack with disclosed IK assistance and easier starting conditions; selected policies are strong on small position distributions; widening positions and adding unseen rotations expose substantial failures; checkpoint quality fluctuates; the current diagnostic is intended to explain remaining ±4 cm failures.</p>
+<p><strong>Not supported:</strong> universal 100% stacking, robust three-seed convergence, camera-only control, learned IK, full dual-arm control, reaching every point in the configured workspace, broad ±10 cm generalization, robustness to physical parameter changes, superiority over sparse rewards or direct training, optimal hyperparameters, a measured GPU speed advantage/disadvantage, known compute-credit consumption, or completion of every professor requirement.</p>
+<p>The project now has a real learned-control milestone and useful negative results. The immediate need is to turn that evidence into an explained, reproducible experiment package while resolving the current placement/generalization bottlenecks.</p>
+<h2 id="12-code-level-review-likely-causes-and-proposed-fixes">12. Code-level review: likely causes and proposed fixes</h2>
+<p><em>Added 17 November 2026 after reading the repository code (branch <code>lito</code> up to <code>c32dc97</code>), the pushed results in <code>results/generalization-20261117/</code> and this journal. No project code has been changed and nothing here has been run on VSC yet. The two check scripts in 12.10 were tested locally on a smoke run only.</em></p>
+<p>Each item separates what is <strong>confirmed in the code</strong> from what is a <strong>hypothesis</strong>, gives a <strong>check</strong> that takes minutes, and proposes a <strong>fix</strong>. Run the check before applying the fix. Several fixes change the method and must be reported as such.</p>
+<h3 id="121-overview">12.1 Overview</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Symptom in this journal</th>
+<th>Most likely cause</th>
+<th>Status</th>
+<th>Fix in short</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Rotation-only 44%/54% although the scripted expert handles ±45°</td>
+<td>Unseen cube-orientation inputs are blown up to the ±10 clip by observation normalization</td>
+<td>Mechanism confirmed in code; size of effect not yet measured</td>
+<td>Hide-the-orientation test; reset normalization statistics when yaw training starts</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Slow adaptation to wider ranges</td>
+<td>Normalization statistics never forget earlier narrow stages</td>
+<td>Confirmed in code</td>
+<td>Cap the statistics count after transfer, or use fixed scaling</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Std up to ~4.9, KL 0.29/2.39, early stopping at epoch 0</td>
+<td>Entropy bonus plus clipped Gaussian lets σ grow on some action dimensions while others stay small; σ is inherited through every transfer</td>
+<td>Mechanism confirmed in code; per-dimension values not yet checked</td>
+<td>No entropy bonus for fine-tuning, clamp σ after transfer, lower learning rate, larger rollouts</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Fixed-stack seeds 0/1 end in stage 3; seed 1 0/50 at ±1 cm; ±4 cm release failures</td>
+<td>Stage 3 pays for opening even while the hand still touches or presses the cube; moving away is not rewarded</td>
+<td>Hypothesis consistent with the reward code</td>
+<td>Automatic failure labels first; reweight stage-3 reward only if confirmed</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Seed 1 never recovers; unclear lineage</td>
+<td>Early "best" checkpoints were chosen on the wide set where every check scored 0%, i.e. by mean return alone</td>
+<td>Selection rule confirmed in code; link to seed 1 unverified</td>
+<td>Select on the stage's own range; transfer <code>final</code>; rerun all seeds under one protocol</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Best scores 66%/94%</td>
+<td>Maximum over ~20 noisy checks on the same 50 poses</td>
+<td>Statistical fact</td>
+<td>Report final checkpoints with intervals; untouched test set</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Most errors in section 6</td>
+<td>Manual multi-stage chain with pasted commands and copied launchers</td>
+<td>Observed</td>
+<td>One curriculum driver per seed with an automatic manifest; fix launchers</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Position-only 10%</td>
+<td>The gripper always starts above the nominal cube; the policy never had to reach</td>
+<td>Confirmed by the configs</td>
+<td>Widen positions and the start pose; no input trick fixes this</td>
+</tr>
+</tbody>
+</table>
+<h3 id="122-rotation-failure-is-probably-an-input-problem">12.2 Rotation failure is probably an input problem</h3>
+<p><strong>Confirmed in code.</strong> The observation contains the cube quaternion at indices 19–22 (<code>OBS_LAYOUT['cube_quat']</code>). <code>VecNormalize</code> computes <code>(x − mean) / sqrt(var + 1e-8)</code> per input and clips to ±10 (<code>clip_obs: 10</code>). All stages so far trained with zero yaw, so the quaternion hardly varies and its standard deviation is tiny. A cube turned by 45° has <code>qz = sin(22.5°) ≈ 0.38</code>, which lands at or near the +10 clip, far outside anything the network saw. Illustration: in the local smoke run (trained without yaw) the <code>qz</code> standard deviation is 0.0006, so a 45° cube maps to 607 standard deviations before clipping. The real runs will have a larger spread from carrying, but the mechanism is the same.</p>
+<p>The scripted expert <strong>never reads the cube orientation</strong> (<code>scripted_policy.py</code> uses only positions, opening, contacts and joint speed) and still stacked 20/20 with ±45° yaw. With this gripper, orientation information is not needed to succeed.</p>
+<p><strong>Hypothesis.</strong> Much of the rotation-only failure is the network reacting to saturated orientation inputs, not rotated cubes being physically hard to grasp.</p>
+<p><strong>Check.</strong></p>
+<ol>
+<li>Print the normalization statistics with script A (12.10). Expect a <code>cube_quat</code> standard deviation far below 0.38.</li>
+<li>Re-run the rotation-only set with the orientation input replaced by the identity <code>(1, 0, 0, 0)</code> using script B. If success rises clearly toward the ±2 cm level, the hypothesis holds. Hiding the quaternion also hides tilt during carrying, but the policy was trained with near-identity values, so this effect is small.</li>
+</ol>
+<p><strong>Fix.</strong></p>
+<ul>
+<li>When the yaw ladder (stage K) starts, do not reuse the old <code>cube_quat</code> statistics. Reset those entries to suit the new yaw range, or re-estimate all statistics from a short rollout at the new distribution before training.</li>
+<li>Longer term, and only in a fresh run because the input size changes: replace the quaternion with features that respect the cube's 90° symmetry, for example <code>cos 4ψ</code>, <code>sin 4ψ</code> and a tilt measure. At the moment +45° and −45° are the same physical cube but very different inputs.</li>
+<li>Do <strong>not</strong> add a wrist-yaw action before running the check: the expert shows it is not required, and changing the action size breaks transfer.</li>
+</ul>
+<h3 id="123-normalization-statistics-stop-adapting-across-stages">12.3 Normalization statistics stop adapting across stages</h3>
+<p><strong>Confirmed in code.</strong> SB3's <code>RunningMeanStd</code> keeps a running count with no forgetting. <code>--init-from</code> loads the previous stage's <code>VecNormalize</code>, including that count. After several million samples from narrow ranges, a 1M-step stage at a wider range only partly moves the mean and variance. Positions at the edge of the new range are therefore mapped to larger normalized values than fresh statistics would give, and that mapping keeps drifting throughout the stage.</p>
+<p><strong>Fix.</strong> After loading statistics for a transfer (<code>train_ppo.py</code>, right after <code>VecNormalize.load</code>), cap the count, for example <code>vec.obs_rms.count = min(vec.obs_rms.count, 50_000)</code>, so the statistics adapt early in the stage. Alternatively, replace running statistics for position and orientation inputs with fixed scaling from known bounds (the environment already defines <code>_OBS_BOUND</code>). Record which option was used; it is part of the method.</p>
+<h3 id="124-action-noise-growth-and-kl-instability">12.4 Action-noise growth and KL instability</h3>
+<p><strong>Confirmed in code (SB3 2.4.1 as installed).</strong></p>
+<ul>
+<li><code>train/std</code> is the <strong>mean over the four action dimensions</strong> of <code>exp(log_std)</code>. A value of 4.9 could be one dimension near 19 and three near 0.1.</li>
+<li>Sampled actions are clipped to [−1, 1] before they reach the environment, but the unclipped sample is stored and trained on.</li>
+<li>The entropy bonus (<code>ent_coef: 0.01</code>) pushes every <code>log σ</code> upward by a constant amount. SB3 does not bound <code>log σ</code> for PPO.</li>
+<li><code>--init-from</code> copies <code>log_std</code> with the weights, so whatever σ reached in one stage is where the next stage starts.</li>
+<li>The <code>target_kl</code> check runs <strong>before</strong> each minibatch update. "Early stopping at step 0" means it stopped inside the first epoch. With 4 workers × 512 steps and batch 256, that is at most 7 of the 80 planned updates for that rollout.</li>
+</ul>
+<p><strong>Hypothesis.</strong> On a dimension where clipping makes the size of σ irrelevant (an action the policy always wants at ±1, plausibly the gripper), nothing resists the entropy push, so σ keeps growing. Dimensions that need precision (x/y/z near placement) may have small σ. There, one optimizer step moves the mean by a large fraction of σ, which produces very large KL values (0.29, 2.39) and the immediate early stops. Separately, with σ ≈ 5 on a dimension, about 84% of sampled actions on it are saturated. Training then sees bang-bang noise while deterministic evaluation uses the mean. That makes the training signal for fine placement noisy and helps explain why checkpoint quality fluctuates.</p>
+<p><strong>Check.</strong></p>
+<ol>
+<li>Per-dimension σ of the saved models (script A).</li>
+<li>In each run, compare <code>rollout/success_rate</code> in <code>progress.csv</code> (stochastic actions) with the deterministic validation success in <code>eval_log.csv</code>. A large gap supports this explanation.</li>
+<li>Count how many updates stopped early.</li>
+</ol>
+<p><strong>Fix.</strong> Apply one controlled change set to both seeds at ±4 cm with the same budget, then compare final checkpoints with the current finals (58%/88%):</p>
+<ul>
+<li><code>ent_coef: 0.0</code> for fine-tuning stages. Keep 0.01 only for learning from scratch, where the entropy-zero lift experiment showed exploration is needed.</li>
+<li>After loading transferred weights, clamp every action σ into a sensible band (code below).</li>
+<li>Learning rate <code>1e-4</code>, or a linear decay, for fine-tuning.</li>
+<li>Larger, less noisy updates: 16 workers × <code>n_steps: 512</code> = 8,192 transitions per update, <code>batch_size: 1024</code>, <code>n_epochs: 5</code>. Keep <code>target_kl</code> around 0.03 only as a safety net.</li>
+<li>If PPO stays unstable: SAC squashes actions with tanh and avoids this particular problem. It is a different method and must be presented as one.</li>
+</ul>
+<p>The σ clamp goes in <code>train_ppo.py</code>, in the <code>init_from</code> block right after <code>load_state_dict</code> (around lines 207–210):</p>
+<pre><code class="language-python">with torch.no_grad():
+    model.policy.log_std.clamp_(math.log(0.1), math.log(1.0))
+</code></pre>
+<h3 id="125-stage-3-trap-cube-on-target-but-never-released">12.5 Stage-3 trap: cube on target but never "released"</h3>
+<p><strong>Confirmed in code.</strong> Success requires all of the following for 10 consecutive steps: support contact, xy error ≤ 1.5 cm, z error ≤ 0.9 cm, tilt ≤ 5°, low linear and angular speed, gripper opening ≥ 0.65 <strong>and no robot part touching the cube</strong>. In stage 3 (cube supported and aligned) the <code>stable</code> term pays 0.5 for opening, 0.25 for being released and 0.25 for flatness. The end-effector target may lead the hand by up to 3 cm. A policy that keeps commanding downward therefore presses on the cube, and after opening the fingers or palm can still touch it. Open-but-touching earns about −0.21 per step (−0.29 if still closed), versus 0 for success. That is a weak incentive for a hard exploratory step: open <strong>and</strong> move up. The scripted expert takes exactly this extra step. It pulls its target back onto the arm before opening and then retreats. The deterministic gripper action must also be roughly +0.3 or more to reach the 0.65 opening threshold.</p>
+<p><strong>Hypothesis.</strong> This would explain why fixed-stack seeds 0/1 ended in stage 3 without success, why seed 1 scored 0/50 at ±1 cm, and some ±4 cm placement or release failures.</p>
+<p><strong>Check.</strong> Automatic failure labels (12.7) on the ±4 cm validation episodes and on seed 1's stack runs. If "on target, open, still touching" or "on target, not opened enough" dominates, the hypothesis holds.</p>
+<p><strong>Fix, only if confirmed.</strong> Keep the detector strict. Change the stage-3 reward, for example <code>stable = 0.25·open + 0.5·released + 0.25·flat</code>, and/or add a small capped term for raising the pinch point after release. A reward change is a new experiment: give it a new config name and report it.</p>
+<h3 id="126-checkpoint-selection-and-the-seed-1-lineage">12.6 Checkpoint selection and the seed-1 lineage</h3>
+<p><strong>Confirmed in code.</strong> <code>HeldOutEvalCallback</code> (<code>callbacks.py</code>) keeps the checkpoint with the best <code>(success_rate, mean_return)</code>. If every check scores 0%, "best" is decided by mean return alone, on poses the policy was not trained for. That was the case for the easier-start lift stage, which was validated on the wide set (0/20 for all seeds). <code>--init-from</code> then uses <code>best_model.zip</code> by default, so the ±1 cm lift stage may have started from an essentially arbitrary checkpoint. This is the provenance concern in section 7.</p>
+<p><strong>Fix.</strong></p>
+<ul>
+<li>In every curriculum stage, set <code>eval.path</code> to a pose set from that stage's own training range. Transfer <code>final</code> unless a different choice is declared in advance.</li>
+<li>Do not drop seed 1. Rerun the final protocol for all declared seeds (ideally five) and report each one, including failures.</li>
+</ul>
+<h3 id="127-automatic-failure-labels-instead-of-video-only-diagnosis">12.7 Automatic failure labels instead of video-only diagnosis</h3>
+<p>Section 5 asks whether the remaining ±4 cm failures are grasp, carry, release, tilt or settling problems. Video answers that for a few episodes. The environment already computes the answer for every episode. Proposed change: in <code>rollout()</code> (<code>project-files/agents/common.py</code>), label each episode from its step infos. This needs gripper opening and robot contact added to <code>info['stack']</code> in <code>stacking_env.py</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Label</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>no_grasp</code></td>
+<td>Highest stage 0</td>
+</tr>
+<tr>
+<td><code>lost_in_lift</code></td>
+<td>Highest stage 1</td>
+</tr>
+<tr>
+<td><code>carry_or_align</code></td>
+<td>Highest stage 2; also report the final xy error</td>
+</tr>
+<tr>
+<td><code>not_opened</code></td>
+<td>Reached stage 3; opening mostly below 0.65 there</td>
+</tr>
+<tr>
+<td><code>still_touching</code></td>
+<td>Reached stage 3; open but robot contact</td>
+</tr>
+<tr>
+<td><code>tilted</code> / <code>not_settled</code></td>
+<td>Reached stage 3; tilt above 5° or speed limits exceeded</td>
+</tr>
+<tr>
+<td><code>knocked_away</code></td>
+<td>Failure flag <code>cube_out_of_reach</code></td>
+</tr>
+</tbody>
+</table>
+<p>Report the label counts next to the success rate in every evaluation JSON. This turns "watch ten videos" into a table for all 50 episodes, per seed and checkpoint, and videos then only need to illustrate the dominant label.</p>
+<h3 id="128-reporting-reproducibility-and-operations">12.8 Reporting, reproducibility and operations</h3>
+<p><strong>Uncertainty.</strong> With 50 poses, 95% Wilson intervals are wide:</p>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>33/50 (66%)</td>
+<td>52–78%</td>
+</tr>
+<tr>
+<td>29/50 (58%)</td>
+<td>44–71%</td>
+</tr>
+<tr>
+<td>47/50 (94%)</td>
+<td>84–98%</td>
+</tr>
+<tr>
+<td>44/50 (88%)</td>
+<td>76–94%</td>
+</tr>
+<tr>
+<td>50/50 (100%)</td>
+<td>93–100%</td>
+</tr>
+<tr>
+<td>Rotation-only 22/50 vs 27/50</td>
+<td>31–58% vs 40–67% (overlapping)</td>
+</tr>
+<tr>
+<td>Wide 1/20 and 4/20</td>
+<td>1–24% and 8–42%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Best versus final.</strong> "Best" is the maximum over ~20 noisy checks on the same poses, so it is biased upward. Seed 0's 66% best and 58% final are within each other's intervals. Report final checkpoints, and score any selected checkpoint on a fresh, larger untouched set (for example 200 poses from a new seed, never used for selection).</li>
+<li><strong>Reproducibility.</strong> The stage configs (for example <code>stack_overnight_jitter2cm</code>) and the 3 cm/4 cm pose sets exist only on VSC, in <code>results/</code> copies or in chat history, and the transfer commands were typed by hand. The "reproducible PPO training" claim in section 1 needs every stage config, pose set and command committed to Git.</li>
+<li><strong>Curriculum driver.</strong> Most errors in section 6 come from chaining stages by hand. There are two options:<ul>
+<li>(a) A small driver that runs a declared list of stages for one seed in one job and writes a manifest: parent run, checkpoint used, budget and pose-set hash.</li>
+<li>(b) Better for the final protocol: a single run in which a callback widens the spawn range whenever rolling training success passes a threshold. With one counter, "total interactions" is exact, and "direct versus curriculum at equal budget" becomes a clean comparison. Option (b) needs a small environment method to change spawn ranges at reset, because <code>StackConfig</code> is frozen.</li>
+</ul>
+</li>
+<li><strong>Launchers.</strong> <code>evaluate-small.slurm</code>, <code>evaluate-stack-small.slurm</code>, <code>inspect-policy.slurm</code> and <code>diagnose-grasp.slurm</code> were copied from <code>train.slurm</code> and still contain <code>#SBATCH --array=0-2</code>. Each therefore runs three identical copies that write the same outputs or fail on "refusing to overwrite". <code>evaluate-small.slurm</code> also runs <code>make_eval_set.py</code>, which exits with code 1 when the set already exists, and that stops the job under <code>set -e</code>. Remove the array line and give each launcher its own job name. Check whether job 62734182 also ran <code>_1</code>/<code>_2</code> copies.</li>
+<li><strong>Compute.</strong> All training used 4 CPUs and 4 workers (about 46–53 minutes per 4.1M steps). Run the prepared <code>benchmark.slurm</code>. If it scales, move to 16 workers: training gets faster, and you get the larger rollouts recommended in 12.4.</li>
+<li><strong>Reward constant.</strong> <code>failure_penalty: 100</code> equals 1/(1 − γ) only for γ = 0.99. If γ is raised, knocking the cube away becomes cheaper than playing on, so change the cap together with γ.</li>
+<li><strong>Start pose.</strong> The position-only failures (10%) are expected because the gripper always starts directly above the nominal cube. Treat the start pose as its own ladder (stage L): randomize it gradually or move it back toward <code>(0.14, 0.50, 0.18)</code>.</li>
+</ul>
+<h3 id="129-recommended-order">12.9 Recommended order</h3>
+<ol>
+<li><strong>Before the coach meeting, without training:</strong> run scripts A and B on the current final and best models. Add the failure labels and re-evaluate both seeds' ±4 cm finals. This answers concerns 4 and 7–9 in section 7 and the open question in section 5 with numbers.</li>
+<li><strong>One controlled fix at ±4 cm:</strong> apply the change set from 12.4 to both seeds with an equal budget and compare final checkpoints.</li>
+<li><strong>Housekeeping:</strong> commit the stage configs and pose sets, fix the launchers, build the curriculum driver and reserve an untouched test set.</li>
+<li><strong>Full protocol rerun for all declared seeds,</strong> including seed 1. This is the source of the report numbers.</li>
+<li><strong>Then</strong> the yaw ladder (with the normalization fix from 12.2/12.3) and the start-pose ladder.</li>
+</ol>
+<p>Additional coach question: <em>Is starting the gripper directly above the cube an acceptable curriculum stage, if it is disclosed and the original start is reported separately?</em></p>
+<h3 id="1210-check-scripts">12.10 Check scripts</h3>
+<p>Run these from the repository root with the project environment active, passing a run directory as the first argument. Both only read files. Script B simulates the 50 rotation-only poses twice, which takes one to a few minutes on a CPU. Both were tested locally on a smoke run.</p>
+<p><strong>A. Action noise per dimension and normalization statistics</strong></p>
+<pre><code class="language-python">import pickle, sys
+from pathlib import Path
+import numpy as np
+from stable_baselines3 import PPO
+
+run = Path(sys.argv[1])
+model = PPO.load(str(run / 'final_model.zip'), device='cpu')
+print('action std (dx, dy, dz, grip):', model.policy.log_std.exp().detach().numpy().round(3))
+with open(run / 'vecnormalize.pkl', 'rb') as handle:
+    stats = pickle.load(handle)
+mean, std = stats.obs_rms.mean, np.sqrt(stats.obs_rms.var + stats.epsilon)
+print('statistics sample count:', int(stats.obs_rms.count))
+print('cube_pos std [m]:', std[16:19].round(4))
+print('cube_quat std:', std[19:23].round(4))
+print('45 deg yaw -&gt; normalised qz:', round(float((0.383 - mean[22]) / std[22]), 1), '(clip at 10)')
+</code></pre>
+<p><strong>B. Rotation-only evaluation with the orientation input hidden</strong></p>
+<pre><code class="language-python">import sys
+from pathlib import Path
+sys.path.insert(0, 'project-files')
+from stable_baselines3 import PPO
+from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
+from agents.common import (OBS_LAYOUT, evaluate_on_poses, load_config, load_eval_set,
+                           make_env_fn, make_stack_config, sb3_actor)
+
+run = Path(sys.argv[1])
+cfg = make_stack_config(load_config(run / 'config.yaml')['env'])
+stats = VecNormalize.load(str(run / 'vecnormalize.pkl'), DummyVecEnv([make_env_fn(cfg)]))
+stats.training = stats.norm_reward = False
+actor = sb3_actor(PPO.load(str(run / 'final_model.zip'), device='cpu'), stats)
+
+def hide_orientation(obs):
+    obs = obs.copy()
+    obs[OBS_LAYOUT['cube_quat']] = (1.0, 0.0, 0.0, 0.0)
+    return actor(obs)
+
+poses = load_eval_set('project-files/evaluation/rotation_only_v1.json')['poses']
+env = make_env_fn(cfg)()
+for label, act in (('as trained', actor), ('orientation hidden', hide_orientation)):
+    summary, _ = evaluate_on_poses(env, act, poses)
+    print(label, 'success', summary['success_rate'], 'grasp', summary['grasp_rate'])
+env.close()
+stats.close()
+</code></pre>
+<p>For a best checkpoint, replace <code>final_model.zip</code>/<code>vecnormalize.pkl</code> with <code>best_model.zip</code>/<code>best_vecnormalize.pkl</code>. Never mix a model with another run's statistics.</p>
+<h2 id="13-measured-checkpoint-audit-what-the-proposed-explanations-got-right-and-wrong">13. Measured checkpoint audit: what the proposed explanations got right and wrong</h2>
+<p><strong>Evidence update: 17 November 2026, approximately 16:45–16:46 CET.</strong> Section 12 is retained as a historical code review and hypothesis list. The measurements here supersede its stronger unverified claims; its proposed fixes are not all implemented or recommended.</p>
+<h3 id="131-completed-4-cm-video-diagnosis">13.1 Completed ±4 cm video diagnosis</h3>
+<p>Job <strong>62734182</strong> completed in <strong>1 minute 15 seconds</strong>, exit <strong>0:0</strong>. It exported the first ten saved ±4 cm validation poses using seed 0's best KL-threshold model at <strong>900,000 steps</strong>. Episodes 0, 1, 6, 7, 8 and 9 succeeded; episodes 2–5 failed. The subset score is <strong>6/10</strong>; the checkpoint's full validation score is <strong>33/50 (66%)</strong>.</p>
+<p>The video was pushed to <code>lito</code> in commit <strong>21ffe96</strong> as <code>diagnostics/stack-4cm-seed0-best.mp4</code>, retrieved and inspected:</p>
+<table>
+<thead>
+<tr>
+<th>Episode</th>
+<th style="text-align: right;">Recorded maximum stage</th>
+<th>Observed behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td style="text-align: right;">1</td>
+<td>Tips/pushes cube away after contact; fails to recover</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right;">2</td>
+<td>Lifts a tilted cube and leaves it tilted near/on the target</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align: right;">2</td>
+<td>Carries a tilted cube; resulting placement does not satisfy success</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align: right;">0</td>
+<td>Briefly knocks cube upward without registering a valid grasp; fails to recover</td>
+</tr>
+</tbody>
+</table>
+<p>This is not simply a policy that refuses to open. Grasp quality, orientation during transport, placement accuracy and recovery all matter. Retain strict detector thresholds; accepting the visibly tilted results would change the task rather than solve it.</p>
+<h3 id="132-diagnostic-implementation-and-provenance">13.2 Diagnostic implementation and provenance</h3>
+<p>Added <code>project-files/agents/audit_policy.py</code>, <code>audit-policies.slurm</code> and <code>docs/policy-audit.md</code>, pushed as <strong>de73ac7</strong>. Local engineering verification exercised the four control/masking conditions, two trace episodes and 80 step rows on a smoke model. That local performance is not research evidence.</p>
+<p>VSC job <strong>62735204</strong> completed in <strong>1 minute 10 seconds</strong>, exit <strong>0:0</strong>. It audited matching <strong>best</strong> policy/normalizer pairs from:</p>
+<ul>
+<li>Seed 0: source job <strong>62733307</strong>, selected ±4 cm success 66%.</li>
+<li>Seed 2: source job <strong>62733308</strong>, selected ±4 cm success 92%. This is not seed 2's older 94% checkpoint from job 62732030.</li>
+</ul>
+<p>The tool made no training updates or source-file changes. It froze normalization and asserted that count, mean and variance did not change. It saved checkpoint, normalizer, configuration and dataset hashes, per-episode outcomes and all-step contact/tilt/alignment/release traces.</p>
+<p>Reports were pushed as <strong>bbecb91</strong>:</p>
+<ul>
+<li><code>results/policy-audit-20261117/seed0.json</code></li>
+<li><code>results/policy-audit-20261117/seed2.json</code></li>
+</ul>
+<p>The large <code>traces.csv</code> files remain under the VSC audit directories unless separately exported. Reports include event summaries and final trace states, not every intermediate CSV row.</p>
+<h3 id="133-action-noise-is-uneven-across-movement-dimensions">13.3 Action noise is uneven across movement dimensions</h3>
+<table>
+<thead>
+<tr>
+<th>Best checkpoint</th>
+<th style="text-align: right;">X std</th>
+<th style="text-align: right;">Y std</th>
+<th style="text-align: right;">Z std</th>
+<th style="text-align: right;">Gripper std</th>
+<th style="text-align: right;">Normalization count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Seed 0</td>
+<td style="text-align: right;">0.0818</td>
+<td style="text-align: right;">2.5397</td>
+<td style="text-align: right;">2.1361</td>
+<td style="text-align: right;">0.2943</td>
+<td style="text-align: right;">9,268,036</td>
+</tr>
+<tr>
+<td>Seed 2</td>
+<td style="text-align: right;">6.3481</td>
+<td style="text-align: right;">9.8766</td>
+<td style="text-align: right;">0.1099</td>
+<td style="text-align: right;">0.0768</td>
+<td style="text-align: right;">10,042,036</td>
+</tr>
+</tbody>
+</table>
+<p>These are standard deviations of the learned action distribution before action clipping. They are not measured hand displacements. The mean logged <code>train/std</code> concealed large differences across dimensions. In particular, the hypothesis that gripper noise explained seed 2's large average is contradicted: its large noise is in <strong>X and Y</strong>, while gripper noise is small.</p>
+<p>Large noise affects stochastic rollout collection, but deterministic evaluation uses the policy mean. The noise statistics alone do not prove why deterministic stacking fails. The entropy comparison in section 14 tests one proposed intervention and did not support it.</p>
+<h3 id="134-actual-quaternion-inputs-did-not-hit-the-initial-clip">13.4 Actual quaternion inputs did not hit the initial clip</h3>
+<p>The actual checkpoints differ sharply from the smoke-model example in section 12:</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th style="text-align: right;">Seed 0</th>
+<th style="text-align: right;">Seed 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cube quaternion qz standard deviation</td>
+<td style="text-align: right;">0.06775</td>
+<td style="text-align: right;">0.08066</td>
+</tr>
+<tr>
+<td>Largest absolute normalized initial quaternion component on rotated set</td>
+<td style="text-align: right;">5.249</td>
+<td style="text-align: right;">4.427</td>
+</tr>
+<tr>
+<td>Fraction of initial quaternion components beyond ±10 clip</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">0%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Correction:</strong> the actual rotation-only initial quaternion inputs were <strong>not clipped</strong>. The smoke model's approximately 607-standard-deviation example did not represent these trained policies. During training, grasping, carrying and failed manipulation generated orientation variation even though reset yaw was fixed.</p>
+<p>Inputs several standard deviations away can still affect behavior, and these measurements cover episode initialization rather than every trajectory step. Nevertheless, the specific initial-clipping explanation is not supported here. Do not reset normalization on the strength of the smoke result. The inherited count confirms a long history, not that this history is harmful; no controlled statistics-reset/count-capping experiment has been performed.</p>
+<h3 id="135-paired-orientation-masking-with-unrotated-control">13.5 Paired orientation masking, with unrotated control</h3>
+<p>The physical rotated set has 50 poses at nominal XY with varied yaw. Its paired physical unrotated control uses exactly the same XYZ/order but identity reset quaternion. For each, evaluate the same checkpoint and frozen normalizer with either normal observation or identity quaternion substituted into the policy input <strong>at every step</strong>. Physics is never changed by observation masking.</p>
+<table>
+<thead>
+<tr>
+<th>Seed</th>
+<th style="text-align: right;">Rotated, normal input</th>
+<th style="text-align: right;">Rotated, masked input</th>
+<th style="text-align: right;">Unrotated, normal</th>
+<th style="text-align: right;">Unrotated, masked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">32/50 (64%)</td>
+<td style="text-align: right;">34/50 (68%)</td>
+<td style="text-align: right;">50/50</td>
+<td style="text-align: right;">50/50</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">28/50 (56%)</td>
+<td style="text-align: right;">40/50 (80%)</td>
+<td style="text-align: right;">50/50</td>
+<td style="text-align: right;">50/50</td>
+</tr>
+</tbody>
+</table>
+<p>All four conditions for both seeds reported <strong>100% grasp rate</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Paired changes under masking</th>
+<th style="text-align: right;">Seed 0</th>
+<th style="text-align: right;">Seed 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal failed, masked succeeded</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr>
+<td>Normal succeeded, masked failed</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>Net additional successes</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">12</td>
+</tr>
+</tbody>
+</table>
+<p>Seed 2 shows a substantial descriptive improvement under this input ablation; seed 0 has mixed episode-level changes and a small net gain. This supports <strong>orientation-input sensitivity for seed 2</strong>, not a universal normalization-clipping explanation or a deployable masking fix. Masking also hides tilt during transport, and the control's 50/50 result can conceal more subtle behavioral changes. These are adaptive diagnostics, not untouched final-test results.</p>
+<h3 id="136-failure-events-across-all-50-4-cm-poses">13.6 Failure events across all 50 ±4 cm poses</h3>
+<p>The original best scores were reproduced: <strong>33 successes for seed 0, 46 for seed 2</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Observed event among failed episodes only</th>
+<th style="text-align: right;">Seed 0: 17 failures</th>
+<th style="text-align: right;">Seed 2: 4 failures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ever registered grasp</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>Ever lifted while grasped</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>Ever supported and XY-aligned</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>Ever open but still touching while supported/aligned</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Ever tilted while supported/aligned</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>Lost grasp after lift while not contacting target</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+<p>Flags overlap; they are observations, not mutually exclusive causal failure labels. A brief open-touching event can occur during normal release, and losing grasp may be intentional. Conversely, <code>ever_tilted_on_target</code> requires XY alignment, so it misses visibly tilted placements outside the alignment threshold.</p>
+<p>The seed-0 failures include missed acquisition, failed lift, offset supported placements and tilted placements. For example, episodes 3 and 4 finish released and supported but tilted by about <strong>25.8° and 39.8°</strong>, with XY errors <strong>2.23 cm and 2.74 cm</strong> (tolerance 1.5 cm). Seed 2's failures likewise include tilt, loss during transport/placement and acquisition failure.</p>
+<p><strong>Decision:</strong> a release-only reward change is not justified as the dominant fix. Do not relax alignment, tilt or release success thresholds.</p>
+<h3 id="137-corrections-to-the-earlier-code-review-recommendations">13.7 Corrections to the earlier code-review recommendations</h3>
+<ul>
+<li>Statistics never forget, but they <strong>continue adapting</strong>. Whether adaptation is too slow is an untested causal hypothesis. Capping/re-estimating changes the input mapping seen by inherited weights and may harm competence.</li>
+<li>The scripted expert succeeding without reading quaternion proves orientation input is unnecessary for that controller on those tested episodes, not that rotated grasps are mechanically identical or that PPO must have an input-only problem.</li>
+<li>Earlier entropy-zero lift failures do not prove entropy 0.01 is necessary or optimal.</li>
+<li>Diagnostic launchers inherit array directives, but explicit submissions with <code>--array=0</code> override them. The observed submitted diagnostic jobs did not automatically run three copies merely because the copied file contained <code>--array=0-2</code>.</li>
+<li>A zero-success best checkpoint may still encode reaching/grasping; calling it essentially random is unsupported. Seed-1 lineage needs provenance inspection.</li>
+<li>Wilson intervals are useful descriptive uncertainty, but overlap is not a formal equivalence/no-regression test. Reused validation poses also warrant paired outcomes and checkpoint-selection caveats.</li>
+<li>Changing entropy, learning rate, noise clamps, normalization and worker counts together would prevent attributing an effect to one change. We instead implemented the entropy-only comparison below.</li>
+</ul>
+<h2 id="14-controlled-entropy-fine-tuning-comparison-negative-result">14. Controlled entropy fine-tuning comparison: negative result</h2>
+<h3 id="141-question-and-protocol">14.1 Question and protocol</h3>
+<p><strong>Question:</strong> does removing the entropy bonus improve precision and final stacking success when fine-tuning these selected ±4 cm policies?</p>
+<p>Prepared and locally configuration-checked <code>compare-entropy.slurm</code> and <code>docs/entropy-comparison.md</code>, pushed as <strong>d70395b</strong>. Submitted once as array job <strong>62735412</strong>. Each seed's two branches inherited its exact same source <strong>best</strong> checkpoint, matching normalizer and configuration; each started a fresh optimizer. Source artifact and validation-set hashes were printed in the job logs.</p>
+<table>
+<thead>
+<tr>
+<th>Index</th>
+<th style="text-align: right;">Seed</th>
+<th>Source best checkpoint</th>
+<th style="text-align: right;">Entropy coefficient</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td>62733307, 66% selected validation</td>
+<td style="text-align: right;">0.01 control</td>
+</tr>
+<tr>
+<td>1</td>
+<td style="text-align: right;">0</td>
+<td>Same as index 0</td>
+<td style="text-align: right;">0.00 trial</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">2</td>
+<td>62733308, 92% selected validation</td>
+<td style="text-align: right;">0.01 control</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right;">2</td>
+<td>Same as index 2</td>
+<td style="text-align: right;">0.00 trial</td>
+</tr>
+</tbody>
+</table>
+<p>Both branches used <strong>1,024,000 additional aggregate transitions</strong>, four workers, learning rate 0.0003, target KL 0.02, identical reward, easy ready pose, XY ±4 cm, zero yaw and the same 50-pose validation set. Inherited action noise was <strong>not</strong> clamped or reset. Normalization was <strong>not</strong> reset. Within each pair, only entropy coefficient differed among learning settings; experiment names differed for bookkeeping. Identical seeds do not keep trajectories identical after policies diverge.</p>
+<p>This is a controlled diagnostic conditional on selected seeds 0 and 2 and their current histories, not a fresh unbiased three-seed comparison of complete methods. Seed 1 remains an unsuccessful earlier run and must not disappear from the report.</p>
+<h3 id="142-completed-jobs-and-final-outcomes">14.2 Completed jobs and final outcomes</h3>
+<p>All four completed with exit <strong>0:0</strong>. Results were supplied approximately <strong>17:08 CET</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Index</th>
+<th>Seed / branch</th>
+<th>Job elapsed</th>
+<th style="text-align: right;">Final stack success</th>
+<th style="text-align: right;">Grasp rate</th>
+<th style="text-align: right;">Mean steps to success</th>
+<th style="text-align: right;">Final mean action std</th>
+<th style="text-align: right;">Final approximate KL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0 / control</td>
+<td>12:13</td>
+<td style="text-align: right;"><strong>36/50 (72%)</strong></td>
+<td style="text-align: right;">92%</td>
+<td style="text-align: right;">44.2</td>
+<td style="text-align: right;">1.38</td>
+<td style="text-align: right;">0.03706</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0 / entropy zero</td>
+<td>16:10</td>
+<td style="text-align: right;"><strong>24/50 (48%)</strong></td>
+<td style="text-align: right;">96%</td>
+<td style="text-align: right;">70.0</td>
+<td style="text-align: right;">1.20</td>
+<td style="text-align: right;">0.01335</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2 / control</td>
+<td>12:46</td>
+<td style="text-align: right;"><strong>46/50 (92%)</strong></td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">45.8</td>
+<td style="text-align: right;">3.98</td>
+<td style="text-align: right;">0.01647</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2 / entropy zero</td>
+<td>10:55</td>
+<td style="text-align: right;"><strong>40/50 (80%)</strong></td>
+<td style="text-align: right;">98%</td>
+<td style="text-align: right;">35.1</td>
+<td style="text-align: right;">3.86</td>
+<td style="text-align: right;">0.01589</td>
+</tr>
+</tbody>
+</table>
+<p>All nominal evaluations succeeded; no final evaluation failure flags were reported. Failure flags are separate from unsuccessful time-limited stacking episodes. Mean return was approximately −78, −113, −41.3 and −53.8 for indices 0–3 respectively. Final mean maximum stages were 3.28, 2.90, 3.84 and 3.58.</p>
+<p>For seed 0, entropy zero was <strong>24 percentage points worse</strong> than control (12 fewer successful poses). For seed 2, it was <strong>12 percentage points worse</strong> (six fewer). These are final-checkpoint validation results; we have not yet collected the branch-level paired pose identities or an independent test. Do not label the effect statistically established across general training randomness from two selected pairs alone.</p>
+<p>The shorter mean successful-episode length of seed-2 entropy zero does not make it the better policy: fewer episodes succeeded, so this duration is conditional on a changed successful subset.</p>
+<h3 id="143-interpretation-and-decision">14.3 Interpretation and decision</h3>
+<p><strong>Observed:</strong> disabling the entropy bonus reduced average action standard deviation slightly but lowered final stacking success in both matched pairs. The control coefficients performed better under this budget and setup.</p>
+<p><strong>Decision:</strong> retain <strong>entropy coefficient 0.01</strong> for this configuration. Do <strong>not</strong> adopt entropy zero as the proposed precision fix, and do not combine it with multiple untested changes to rescue the hypothesis. Preserve both trial and control artifacts as a useful negative result.</p>
+<p>The finding does not establish that 0.01 is universally optimal, that all action-noise interventions are harmful, or that large directional standard deviations are benign. It specifically fails to support <strong>removing the entropy bonus alone</strong> in this inherited-policy fine-tuning setup. Deterministic mean-policy behavior, clipped stochastic training actions, inherited variance and optimization interact; a large std by itself is not a complete diagnosis.</p>
+<p>Large KL/early-stop messages remain expected possible optimizer behavior. The target check is not a hard upper bound on reported KL. <code>n_updates</code> counts SB3 epoch iterations, not a direct count of minibatch optimizer steps; early stopping affects the relationship.</p>
+<h3 id="144-current-blockers-and-next-priorities-after-this-result">14.4 Current blockers and next priorities after this result</h3>
+<ol>
+<li><strong>Performance remains seed-dependent:</strong> the stronger current control is 92%, the weaker 72% at ±4 cm; earlier seed 1 remains unsuccessful.</li>
+<li><strong>Broad generalization is still incomplete:</strong> none of this experiment establishes ±5 cm X / ±10 cm Y / yaw robustness.</li>
+<li><strong>Orientation sensitivity is real for seed 2, but initial clipping is not its demonstrated cause.</strong> Do not reset statistics based on the smoke example.</li>
+<li><strong>Grasp quality, tilt, placement offset and recovery remain relevant.</strong> The numeric and video evidence does not identify release-only reward shaping as the principal intervention.</li>
+<li><strong>The next useful work is consolidation and analysis:</strong> export all four resolved configs, summaries, validation histories and selected final per-pose evaluations; draw learning curves; prepare the coach explanation and resource/throughput study.</li>
+<li>Preserve stronger checkpoints. Seed 0's new control final 72% exceeds its earlier selected 66% on the reused validation set; seed 2's older selected 94% remains distinct from the new control final 92%. These are different selection regimes and histories, not an independent ranking.</li>
+<li>Before claiming a fix, predeclare another single targeted intervention from evidence, compare matched sources/budgets and evaluate independently. Do not immediately expand range merely to continue submitting jobs.</li>
+</ol>
+<h3 id="145-files-synchronization-and-current-status">14.5 Files, synchronization and current status</h3>
+<p>Tools and launchers are on <code>lito</code>; audit JSONs were committed as <code>bbecb91</code>. The entropy-comparison final results above currently come from user-supplied SLURM output in the conversation. No subsequent push of all four branch result files has been confirmed. Their models, normalizers and detailed histories remain on VSC under the <code>RUN_DIR=</code> paths in:</p>
+<pre><code class="language-text">entropy-compare-62735412_0.out
+entropy-compare-62735412_1.out
+entropy-compare-62735412_2.out
+entropy-compare-62735412_3.out
+</code></pre>
+<p><strong>Current state:</strong> audit complete; entropy-only comparison complete; no new training submitted after it in this conversation. The journal is now being updated to preserve these findings. Earlier sections retain chronological recommendations; where they conflict, sections 13–14 and the current summary take precedence.</p>
+<h2 id="15-precision-audit-movement-increment-comparison-and-current-diagnosis">15. Precision audit, movement-increment comparison and current diagnosis</h2>
+<p><strong>Evidence update: 17 November 2026, evening.</strong> This section records the precision audit and the second negative fine-tuning comparison. It then states the current best diagnosis and proposal. Where it conflicts with sections 12–14, this section takes precedence. Items are labelled <strong>measured</strong> (VSC policy results), <strong>local simulation</strong> (scripted controllers on the local machine, not learned policies) or <strong>hypothesis</strong>.</p>
+<h3 id="151-precision-audit-measured">15.1 Precision audit (measured)</h3>
+<p>The extended <code>audit_policy.py</code> (commit <strong>6172866</strong>, job <strong>62736305</strong>, exit 0:0, 37 s) traced the same best checkpoints on the 50 saved ±4 cm poses. It reproduced the earlier scores (33/50 and 46/50). Median absolute world-Y offset between gripper pinch point and cube just before the first measured gripper-closing event:</p>
+<table>
+<thead>
+<tr>
+<th>Seed</th>
+<th style="text-align: right;">Successful episodes</th>
+<th style="text-align: right;">Failed episodes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">3.21 mm (33)</td>
+<td style="text-align: right;">12.61 mm (17)</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">1.86 mm (46)</td>
+<td style="text-align: right;">10.18 mm (4)</td>
+</tr>
+</tbody>
+</table>
+<p>World Y is the finger-closing direction in the top-down pose. Y actions were saturated (|action| ≥ 0.999) in roughly 95–100% of steps in many approach, carry and placement stages. These are step-weighted fractions, so long stalled failures contribute more rows. The offsets are descriptive: harder start poses may cause both a larger offset and the failure.</p>
+<p>Earlier pose-level breakdown of the same audit (section 13 data):</p>
+<ul>
+<li>Seed 0 succeeds in 95% of episodes with |Y offset| &lt; 1.9 cm, 73% between 1.9 and 3 cm, and 20% above 3 cm. X offset matters much less.</li>
+<li>On the rotation-only set, both seeds succeed in 93–100% of episodes below 15° yaw, but only 12% (seed 0) and 6% (seed 2) between 30° and 45°.</li>
+</ul>
+<h3 id="152-physical-feasibility-and-clearance-local-simulation">15.2 Physical feasibility and clearance (local simulation)</h3>
+<p>These checks used scripted controllers, not learned policies:</p>
+<ul>
+<li>The scripted expert succeeded on <strong>all 50</strong> rotation-only poses, including <strong>17/17 between 30° and 45°</strong>, using the same gripper, four-value action interface and easy ready pose. Rotated cubes are graspable with this interface. The learned failures are behavioural, not a hardware limit.</li>
+<li>Open finger gap ≈ 6.9 cm. Clearance per side between finger pad and cube: 1.46 cm at 0° yaw, 1.01 cm at 15°, 0.73 cm at 30°, 0.63 cm at 45°. Centring requirements tighten as yaw grows, matching the yaw-dependent success drop.</li>
+<li>Steady-state centring error over the cube at 1 cm maximum increment: about 1.4 cm mean (3.0 cm max) for ±1 control on the measured pinch, 0.4 cm (0.75 cm max) for ±1 control on the commanded target, and 0.13 cm for graded control like the expert's.</li>
+</ul>
+<h3 id="153-movement-increment-comparison-negative-result-measured">15.3 Movement-increment comparison: negative result (measured)</h3>
+<p>Protocol (commit <strong>1f4be4b</strong>, <code>compare-precision.slurm</code>, <code>docs/precision-comparison.md</code>): per seed, two transfers from the same best checkpoint and normalizer. They used fresh optimizers, 1,024,000 new transitions each and otherwise identical settings. Only <code>env.ee_delta_limit</code> differed: 0.01 m (control) versus 0.005 m (trial).</p>
+<table>
+<thead>
+<tr>
+<th>Seed</th>
+<th style="text-align: right;">Control, 1 cm</th>
+<th style="text-align: right;">Trial, 0.5 cm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">36/50 (72%)</td>
+<td style="text-align: right;">30/50 (60%)</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">46/50 (92%)</td>
+<td style="text-align: right;">31/50 (62%)</td>
+</tr>
+</tbody>
+</table>
+<p>The controls reproduced the entropy-comparison controls exactly (36/50 and 46/50), which supports run reproducibility. Successful trial episodes took roughly twice as many steps. Seed 0's grasp rate improved under the trial but full stacking declined. Seed 2's grasp rate also declined.</p>
+<p><strong>Decision:</strong> keep the 1 cm increment. This does not show that precision is irrelevant. Halving the increment changes the transition dynamics that the inherited policy was trained on, so the trial measures disruption plus 1M steps of re-adaptation, not the value of finer control. The source checkpoints were not evaluated at 0.5 cm without training, so the immediate disruption was not separated from learning.</p>
+<h3 id="154-current-diagnosis">15.4 Current diagnosis</h3>
+<p><strong>Most likely problem (supported by several measurements, causal link not yet proven):</strong> the policies place the gripper imprecisely relative to the cube before closing, especially along the closing (Y) direction. They do this with mostly saturated, full-speed actions. Off-centre closing pushes or tips the cube. The visible consequences are the failure types already recorded: failed acquisition, tilted cubes in the hand, tilted or offset placements (2–3 cm), and loss during transport. This explains in one mechanism:</p>
+<ul>
+<li>the Y-offset dependence of seed 0;</li>
+<li>the yaw dependence, because clearance shrinks from 1.46 to 0.63 cm;</li>
+<li>why the expert, which centres to within 4 mm and moves with graded actions, succeeds where the policies fail.</li>
+</ul>
+<p><strong>Why the reward does not fix this (confirmed in code).</strong></p>
+<ol>
+<li><strong>Centring pays almost nothing.</strong> The stage-0 reach term is <code>1 − tanh(5·distance)</code>. Moving from a 12.6 mm offset (median failure) to 3.2 mm (median success) raises it from 0.937 to 0.984, worth about <strong>0.008 per step</strong>. Registering any grasp, centred or not, raises the per-step reward by at least <strong>0.167</strong>, about 21 times more. The reward therefore says "close as soon as a grasp registers", not "centre first". The 100% grasp rates alongside many failures fit this.</li>
+<li><strong>Tilt is ignored until the very end.</strong> Lift and align credit (stages 1–2) are independent of cube tilt. Tilt enters only in stage 3, as 0.25 of the stable term, once the cube already rests on the target. Carrying a 30°-tilted cube earns the same as carrying a flat one.</li>
+</ol>
+<p><strong>Why the two fine-tuning knobs failed (hypothesis).</strong> Entropy removal and the smaller increment both changed how the inherited policies explore or move, without changing what they are rewarded for. Both disrupted competent, saturated policies, and neither gave a stronger signal for precise centring or flat grasps.</p>
+<h3 id="155-proposal">15.5 Proposal</h3>
+<p><strong>Now (agreed): pause parameter changes.</strong></p>
+<ol>
+<li>Preserve both negative comparisons (entropy and increment) with all eight branch configs, summaries, validation histories and per-pose final outcomes. Push the lightweight files; keep models on VSC.</li>
+<li>Consolidate learning curves (all seeds and stages, including seed 1 and failed branches) and the failure evidence in sections 13–15.</li>
+<li>Prepare the coach discussion around this story:</li>
+<li>A learned stack works at ±4 cm (final 72% and 92% on the two continued seeds).</li>
+<li>Failures are precision failures (off-centre closing, then tilt or offset).</li>
+<li>Two single-factor fine-tuning interventions were tested and did not help.</li>
+<li>The expert proves the task is feasible, including 30–45° yaw.</li>
+<li>The reward currently pays almost nothing for the precision that matters.</li>
+</ol>
+<p><strong>After the coach meeting: one experiment, chosen together with the coach.</strong></p>
+<ul>
+<li><strong>Option A (pure RL, recommended first): make precision pay in the reward.</strong> Change one thing: scale stage 1–2 credit by cube flatness. For example, multiply the lift and align terms by <code>clip(1 − tilt/15°, 0, 1)</code>, so a tilted carried cube earns less than a flat one. Stage ordering stays intact. Unlike the two failed trials, this leaves the environment dynamics and action meaning unchanged, so the inherited policy initially behaves exactly as before and only the learning signal changes. A sharper centring term before closing (for example a second reach term on the closing-axis offset with a millimetre-scale slope) is the alternative. Run one of the two, not both.</li>
+<li><strong>Setup:</strong> the same matched design as before, but with at least two training seeds per branch, because the two pairs so far cannot separate effect from run-to-run noise.</li>
+<li><strong>Primary outcome:</strong> final success on a <strong>new</strong> ±4 cm set of 200 poses that was never used for selection, paired by pose.</li>
+<li><strong>Secondary outcomes:</strong> closing-axis offset at closing, tilt-in-hand events, and the rotation-only 30–45° bin.</li>
+<li><strong>Disclosure:</strong> report it as a reward-design change.</li>
+<li><strong>Option B (different method): demonstration-initialised PPO.</strong> Behaviour-clone the scripted expert, which is 100% on rotation-only and wide poses and uses graded actions, then fine-tune with PPO. This is the most likely route to broad generalisation in the remaining time. It is a distinct method and must be disclosed and compared against pure PPO, not presented as the same approach.</li>
+</ul>
+<p><strong>Coach questions to add:</strong></p>
+<ul>
+<li>Is a reward change targeting grasp quality an acceptable next step, or should the remaining time go to demonstration-initialised PPO?</li>
+<li>Is the current ±4 cm learned result, with this failure analysis, a sufficient core result for the poster and report?</li>
+</ul>
+<p><strong>Do not:</strong> expand the spawn range, start yaw training, or combine several changes before one of these options has been tested and evaluated on an untouched set.</p>
+<h2 id="16-authoritative-update-flatness-comparison-hpc-evidence-and-next-decisions">16. Authoritative update: flatness comparison, HPC evidence and next decisions</h2>
+<p><strong>Status through approximately 19:28 CET, 17 November 2026.</strong> This section records the completed experiments after section 15 and the two latest outstanding jobs. It supersedes earlier proposed explanations or prospective plans where those conflict with the measured evidence. Sections 12–15 remain intact as a chronological research record. The <strong>coach meeting was cancelled</strong>, as reported by the user; there is no requirement to wait for it before making a method decision. The poster/report obligations described in the team plan remain separate.</p>
+<h3 id="161-what-changed-after-the-precision-hypothesis">16.1 What changed after the precision hypothesis</h3>
+<p>The measured closing offsets and saturated actions justify investigating precision, but they do not establish that the reward is the unique cause of every failure. The section-15 centring-reward arithmetic is an illustrative calculation that treats Y offset as the complete pinch-to-cube distance. It is not a measured reward difference between whole failed and successful trajectories. Likewise, negative entropy and movement-step experiments do not prove that unchanged reward caused those experiments to fail.</p>
+<p>One smooth flatness-shaping experiment was implemented and tested. The physics, action meanings, stage bases and success detector remained unchanged. For stacking only, the existing lift and align shaping terms were multiplied by:</p>
+<pre><code class="language-text">factor = 1 - weight × (1 - exp(-(tilt_degrees / 20)²))
+control: weight = 0
+trial:   weight = 0.5
+</code></pre>
+<p>The trial factor ranges from 0.5 to 1, is smooth and has no hard cutoff. It discounts only within-stage shaping credit. It does not directly reward centring. Original configurations default to zero weight, preserving the original reward. Tests checked stage ordering, bounded discount, unchanged scripted observations/stages/success and pipeline compatibility. No detector criteria were relaxed.</p>
+<h3 id="162-eight-branch-flatness-experiment">16.2 Eight-branch flatness experiment</h3>
+<p>Training array <strong>62737746</strong> compared two source policies (best checkpoints from jobs 62733307 and 62733308) with continuation seeds <strong>100 and 101</strong>. Each continuation seed produced an original-reward control and a flatness-shaped trial. Each branch received <strong>1,024,000 new transitions</strong> and a fresh optimizer; matching source weights and normalization were used within each pair. Entropy 0.01, learning rate 0.0003, target KL 0.02, four workers, 1 cm maximum increment, easy ready pose, ±4 cm XY, zero yaw and the 300-step horizon were unchanged. At most four jobs ran simultaneously.</p>
+<table>
+<thead>
+<tr>
+<th>Source policy seed</th>
+<th style="text-align: right;">Continuation seed</th>
+<th style="text-align: right;">Original reward: final 50-pose validation</th>
+<th style="text-align: right;">Flatness shaping: final 50-pose validation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">60%</td>
+<td style="text-align: right;">60%</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">101</td>
+<td style="text-align: right;">66%</td>
+<td style="text-align: right;">60%</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">84%</td>
+<td style="text-align: right;">80%</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">101</td>
+<td style="text-align: right;">82%</td>
+<td style="text-align: right;">90%</td>
+</tr>
+</tbody>
+</table>
+<p>The reused validation set gave one improved pair, two worse pairs and one tie. No winner was selected from validation. Final checkpoints were then evaluated under the predeclared independent comparison below.</p>
+<h3 id="163-reserved-200-pose-comparison-mixed-result">16.3 Reserved 200-pose comparison: mixed result</h3>
+<p>Evaluation job <strong>62738112</strong> completed with exit <strong>0:0</strong> in <strong>4 minutes 13 seconds</strong>. The predeclared set <code>flatness_final_200_v1.json</code> contains 200 new ±4 cm XY, zero-yaw poses (generator seed 20261124). It was excluded from training callbacks and checkpoint selection. All eight <strong>final</strong> branch checkpoints and both source checkpoints were evaluated on the same poses. The results were pushed as <strong>ee03af9</strong> to <code>results/flatness-final-62737746/</code>, alongside the pose file.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th style="text-align: right;">Continuation</th>
+<th style="text-align: right;">Control</th>
+<th style="text-align: right;">Flatness</th>
+<th style="text-align: right;">Trial minus control</th>
+<th style="text-align: right;">Poses rescued / lost by trial</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">116/200 (58%)</td>
+<td style="text-align: right;">114/200 (57%)</td>
+<td style="text-align: right;">−1 percentage point</td>
+<td style="text-align: right;">18 / 20</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">101</td>
+<td style="text-align: right;">122/200 (61%)</td>
+<td style="text-align: right;">122/200 (61%)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">24 / 24</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">174/200 (87%)</td>
+<td style="text-align: right;">169/200 (84.5%)</td>
+<td style="text-align: right;">−2.5 percentage points</td>
+<td style="text-align: right;">19 / 24</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">101</td>
+<td style="text-align: right;">171/200 (85.5%)</td>
+<td style="text-align: right;">187/200 (93.5%)</td>
+<td style="text-align: right;">+8 percentage points</td>
+<td style="text-align: right;">22 / 6</td>
+</tr>
+</tbody>
+</table>
+<p>Source checkpoints, before these continuations, scored <strong>123/200 (61.5%)</strong> for source 0 and <strong>178/200 (89%)</strong> for source 2. The 93.5% trial is a successful individual result, not evidence of a dependable reward improvement across the four matched pairs. Pairs are nested within two selected ancestral policies; 200 poses do not create 200 independent training runs. Do not average away seed/source dependence or promote one branch by selecting it on this set and then call its score an untouched final estimate.</p>
+<p><strong>Decision:</strong> retain the original reward as the working default. Preserve all branches, including the 93.5% flatness policy, and report the flatness result as mixed. The observed effect does not rule out every possible reward design, but it does not support routinely adopting this one. This 200-pose set has now been examined and must not serve as an untouched test for subsequent adaptive tuning.</p>
+<h3 id="164-archived-comparisons-and-reproducibility">16.4 Archived comparisons and reproducibility</h3>
+<p>Archive job <strong>62737708</strong> completed, with an empty reported error log and <code>ARCHIVE_DIR=.../results/controlled-comparisons-20261117T172139354359Z</code>. It preserved all eight earlier entropy/movement-increment branches: resolved configurations, metadata, summaries, validation histories, training metrics, final per-pose evaluations, SLURM output and learning-curve PNG/SVG files. Sources and model/normalizer hashes are recorded in the manifest. Models remain under their VSC run directories.</p>
+<p>That archive was pushed as <strong>1e285f5</strong>. Its repeated controls reproduced the earlier final results exactly, which supports reproducibility under these tested conditions. Repeated controls are not extra independent seeds. Flatness final outcomes are committed, but a complete analogous archive of all flatness training histories/configurations has not yet been confirmed by the conversation; their VSC run files remain the source for those details.</p>
+<p>The experiments now support three distinct findings:</p>
+<ol>
+<li>Entropy zero worsened both tested matched pairs under the stated inherited-policy protocol.</li>
+<li>A 0.5 cm maximum increment worsened both tested matched pairs under the stated transfer budget and horizon.</li>
+<li>Smooth carry-flatness shaping produced mixed results across four continuations, with no consistent overall benefit.</li>
+</ol>
+<p>These are specific experimental outcomes. They do not prove universal optimality of the original reward, entropy or action scale, nor do they establish a single root cause for generalization failures.</p>
+<h3 id="165-measured-simulation-throughput-scaling">16.5 Measured simulation-throughput scaling</h3>
+<p>Job <strong>62738229</strong> completed in <strong>42 seconds</strong>, exit <strong>0:0</strong>, on CPU node <code>l33c32n3</code>. Three repeats used pregenerated random actions, 1,000 steps per worker and a 100-vector-step warm-up. Rendering was disabled. The timed section excluded startup and neural-network policy computation. One worker used DummyVecEnv; multiple workers used SubprocVecEnv, so the one-versus-many comparison includes a backend change.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Workers</th>
+<th style="text-align: right;">Mean aggregate transitions/second</th>
+<th style="text-align: right;">Speedup versus one worker</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1,545.8</td>
+<td style="text-align: right;">1.00×</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4,839.9</td>
+<td style="text-align: right;">3.13×</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">10,124.6</td>
+<td style="text-align: right;">6.55×</td>
+</tr>
+</tbody>
+</table>
+<p>Sixteen workers were approximately <strong>2.09× faster than four</strong> in this simulation test, using four times as many worker processes. This shows useful parallel scaling with diminishing returns. It does not establish full PPO speed or measured per-job credit efficiency; all cases ran within the same 16-core allocation.</p>
+<p>Artifact: <code>results/hpc/wice-62738229.json</code>, committed and pushed as <strong>887511a</strong>. The earlier “nothing added to commit” message occurred because this file was already committed with identical contents; <code>git ls-files</code>, path-specific log and status confirmed it.</p>
+<h3 id="166-measured-complete-ppo-runtime-scaling">16.6 Measured complete PPO runtime scaling</h3>
+<p>Job <strong>62738393</strong> ran three repeats each with 4 and 16 workers on CPU node <code>l33c27n4</code>. Each timing run started from the same source seed-2 best checkpoint with a fresh optimizer and matching normalizer, used <strong>65,536 aggregate transitions</strong>, a <strong>2,048-transition rollout</strong>, batch size 256, ten epochs and one Torch thread. Ordering reversed on alternating repeats. Four workers used 512 steps per environment; sixteen used 128. Target-KL early stopping was disabled <strong>for this fixed-workload timing test only</strong>, not as a recommended research setting.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Workers</th>
+<th style="text-align: right;">Mean training transitions/second</th>
+<th style="text-align: right;">Mean learning time</th>
+<th style="text-align: right;">Mean collection time</th>
+<th style="text-align: right;">Mean optimization time</th>
+<th style="text-align: right;">Mean setup time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1,903.8</td>
+<td style="text-align: right;">34.42 s</td>
+<td style="text-align: right;">27.39 s</td>
+<td style="text-align: right;">7.03 s</td>
+<td style="text-align: right;">3.91 s</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">3,897.0</td>
+<td style="text-align: right;">16.82 s</td>
+<td style="text-align: right;">9.75 s</td>
+<td style="text-align: right;">7.06 s</td>
+<td style="text-align: right;">4.46 s</td>
+</tr>
+</tbody>
+</table>
+<p>Sixteen workers roughly <strong>doubled learning throughput (2.05×)</strong>. Collection became faster while optimizer time stayed around seven seconds. Collection includes policy inference, interprocess communication, normalization and GAE, not just MuJoCo physics. Evaluation, checkpoint IO and video are outside timed learning. Policies trained for timing are discarded; source research models are untouched.</p>
+<p><strong>Caveats:</strong> holding aggregate rollout size constant changes each worker's trajectory length and GAE bootstrapping boundaries. Runtime does not establish equal sample efficiency or final policy quality. The smaller-worker case still reserved all 16 cores in this allocation, so this experiment does not directly measure billing for a separately requested four-core job. Account credit usage remains unmeasured.</p>
+<p>Artifact: <code>results/hpc/ppo-runtime-62738393.json</code>, committed and pushed as <strong>eeb6481</strong>. The GPU extension later added device labels and synchronized CUDA timing to the benchmark code; that subsequent code change does not retroactively alter this recorded CPU artifact.</p>
+<h3 id="167-outstanding-gpu-benchmark-and-cpu-continuations">16.7 Outstanding GPU benchmark and CPU continuations</h3>
+<table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Purpose</th>
+<th>Latest evidence, not assumed live status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>62738470</td>
+<td>Same-node CPU versus A100 timing on debug partition</td>
+<td>Pending for <code>ReqNodeNotAvail, Reserved for maintenance</code>; cancelled</td>
+</tr>
+<tr>
+<td><strong>62738661</strong></td>
+<td>Replacement same-node CPU versus A100 timing on regular <code>gpu_a100</code></td>
+<td>Submitted, then last shown <strong>pending for <code>Priority</code></strong>; no GPU measurements supplied yet</td>
+</tr>
+<tr>
+<td><strong>62738758</strong></td>
+<td>Two longer original-reward ±4 cm CPU continuations</td>
+<td>Submitted at approximately <strong>19:28 CET</strong>; execution/completion and policy results not supplied yet</td>
+</tr>
+</tbody>
+</table>
+<p>The GPU benchmark requests one A100 and 16 CPU cores with a 20-minute maximum, compares CPU and CUDA on the <strong>same node</strong>, uses explicit CUDA synchronization and rejects silent fallback when CUDA is unavailable. Physics stays on CPU; GPU policy execution is not GPU MuJoCo simulation. Any inference/transfer overhead is part of the timing outcome. Neither faster execution nor access to a stronger GPU is assumed to improve learning. Account permissions, GPU queueing and resource credits are separate matters.</p>
+<p>CPU continuation array <code>62738758</code> resumes the <strong>final original-reward entropy controls</strong> from <code>62735412_0</code> (seed 0, 72% validation) and <code>62735412_2</code> (seed 2, 92% validation). Each restores optimizer state, normalization and original seed, and adds <strong>2,048,000 aggregate transitions</strong> in a new run directory. Its model counter should reach 3,072,000; previous curriculum interactions remain additional. Physics state/partly collected rollouts are not restored, so this is not bitwise uninterrupted training.</p>
+<p>The continuation deliberately retains:</p>
+<ul>
+<li>Original reward, flatness weight zero; entropy <strong>0.01</strong>.</li>
+<li><strong>1 cm</strong> maximum XYZ target increment and target KL <strong>0.02</strong>.</li>
+<li><strong>Four workers</strong>, 512 steps per worker, one Torch thread, CPU.</li>
+<li>Easy ready pose <code>(0.20, 0.50, 0.08)</code> m; XY <strong>±4 cm</strong>, zero spawn yaw.</li>
+<li>300-step episode horizon and the existing 50-pose validation set.</li>
+</ul>
+<p>No larger range, changed worker count, reward modification, normalization reset or noise clamp is bundled. Each job has a two-hour maximum. It is further training of selected policies, not a new controlled hyperparameter comparison or a complete independent three-seed rerun. GPU and CPU jobs are separately scheduled; either may queue under cluster/account limits.</p>
+<h3 id="168-revised-plan-and-explicit-decision-points">16.8 Revised plan and explicit decision points</h3>
+<ol>
+<li><strong>Finish the two outstanding tasks.</strong> Read the continuation's final outcomes and full learning curves, comparing them against their actual sources on the identical validation poses. Read same-node CPU/CUDA timing when available. Keep learning-quality and hardware-runtime decisions separate.</li>
+<li><strong>Make a method decision after this longer-training attempt.</strong> If validation improves sustainably rather than fluctuating around a plateau, freeze the current protocol and advance one difficulty at a time: broaden positions (particularly Y), then yaw, and separately return toward the original higher/more distant ready pose. Define each next stage's distribution, budget and acceptance criterion before running it.</li>
+<li><strong>If the weaker policy remains stuck, stop automatically extending the same setup.</strong> Consider expert imitation followed by PPO as a separately declared method, evaluate imitation alone first, and compare it honestly with pure PPO. The expert demonstrates feasibility; it does not guarantee imitation generalizes. No demonstration-based training has been performed in the recorded experiments.</li>
+<li><strong>Build one reproducible curriculum manifest/driver.</strong> Record distributions, budgets, continuation seeds, source/checkpoint rules, model/normalizer hashes and total ancestor interactions. Rerun the locked chosen protocol for all <strong>three original seeds</strong>, including seed 1. Continuation seeds nested within two selected ancestors do not establish three-seed reliability.</li>
+<li><strong>Use measured hardware deliberately.</strong> Sixteen workers are a demonstrated runtime option, but test learning quality before adopting their changed rollout structure in research comparisons. Adopt CUDA only if same-node measurements show a worthwhile gain and resource cost is understood. Parallel independent jobs remain another route to faster experimental turnaround.</li>
+<li><strong>Complete the reportable evidence while jobs run.</strong> Preserve negative branches, selected successes and failed seed 1; consolidate learning curves, uncertainty, per-pose failures, videos, complete interaction accounting, resource measurements and scope limitations. Sparse-versus-shaped and direct-versus-curriculum comparisons remain unfinished; entropy/precision/flatness ablations do not replace them.</li>
+<li><strong>Reserve final testing for a locked method.</strong> The 200-pose flatness set has been examined. Use a new independently generated test set only after final protocol and selection rules are fixed; subsequent tuning invalidates its untouched status for that later design.</li>
+</ol>
+<p><strong>Immediate target:</strong> repeatable ±4 cm stacking across declared runs and sources. <strong>Broader development target:</strong> ±5 cm X, ±10 cm Y, approximately ±45° yaw, with the original ready pose assessed separately. Those numeric ranges are the team's evaluation target, not an independently verified professor-mandated success threshold. A functioning learned two-cube stack with rigorous negative-result analysis is already a genuine milestone; it is not a reason to claim general robustness or to tune indefinitely at the expense of final deliverables.</p></main></body></html>
