@@ -121,6 +121,33 @@ def load_demonstrations(dataset_dir):
                 train_ids=sorted(int(i) for i in train_ids), val_ids=sorted(int(i) for i in val_ids))
 
 
+# Optional minimum standard deviation per observation group, in physical units.
+# Chosen so only inputs that are (nearly) constant in the flat expert data change;
+# e.g. a 0.02 quaternion-component floor puts the +-10 clip near 23 degrees of tilt
+# instead of under one degree. All other groups keep their fitted statistics.
+PHYSICAL_STD_FLOORS = {
+    'arm_qpos': .01, 'arm_qvel': .05, 'gripper_opening': .02, 'pinch_pos': .002,
+    'cube_pos': .002, 'cube_quat': .02, 'cube_linvel': .01, 'cube_angvel': .1,
+    'target_pos': .002, 'pinch_to_cube': .002, 'cube_to_goal': .002, 'contacts': .05,
+    'joint_lead': .01, 'pinch_lead': .002,
+}
+
+
+def apply_std_floor(obs_rms, floors=PHYSICAL_STD_FLOORS):
+    """Raise per-input variance to at least floor**2; return the changed inputs."""
+    from environments.stacking_env import OBS_LAYOUT
+    if set(floors) != set(OBS_LAYOUT):
+        raise ValueError('Standard-deviation floors must cover every observation group')
+    minimum = np.zeros_like(obs_rms.var)
+    for group, part in OBS_LAYOUT.items():
+        minimum[part] = floors[group]
+    before = np.sqrt(obs_rms.var).copy()
+    obs_rms.var = np.maximum(obs_rms.var, np.square(minimum))
+    changed = np.flatnonzero(before < minimum)
+    return [dict(index=int(i), group=next(g for g, s in OBS_LAYOUT.items() if s.start <= i < s.stop),
+                 fitted_std=float(before[i]), floored_std=float(minimum[i])) for i in changed]
+
+
 def raw_actor_mean(policy, observations):
     """Actor forward pass without clipping, sampling, log_std or critic fitting."""
     features = policy.extract_features(observations)
@@ -166,9 +193,12 @@ def mse_by_action(policy, observations, targets, batch_size=4096):
     return (squared / len(observations)).tolist()
 
 
-def train_bc(dataset_dir, *, seed, epochs=40, batch_size=256, learning_rate=.001, run_dir=None):
+def train_bc(dataset_dir, *, seed, epochs=40, batch_size=256, learning_rate=.001, run_dir=None,
+             obs_std_floor='none'):
     if type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError('seed must be a uint32 integer')
+    if obs_std_floor not in ('none', 'physical'):
+        raise ValueError("obs-std-floor must be 'none' or 'physical'")
     if type(epochs) is not int or epochs <= 0 or type(batch_size) is not int or batch_size <= 0:
         raise ValueError('epochs and batch-size must be positive integers')
     if not np.isfinite(learning_rate) or learning_rate <= 0:
@@ -176,7 +206,7 @@ def train_bc(dataset_dir, *, seed, epochs=40, batch_size=256, learning_rate=.001
     data = load_demonstrations(dataset_dir)
     dataset, env_config = data['dataset'], data['env_config']
     config = copy.deepcopy(data['config'])
-    config['name'] = 'behavior_cloning_expert_4cm'
+    config['name'] = 'behavior_cloning_expert_4cm' + ('_stdfloor' if obs_std_floor == 'physical' else '')
     policy_kwargs = dict(config['ppo'].get('policy_kwargs', {}))
     if policy_kwargs.get('net_arch', [64, 64]) != [64, 64]:
         raise ValueError('Declared BC baseline uses net_arch [64, 64]')
@@ -198,6 +228,8 @@ def train_bc(dataset_dir, *, seed, epochs=40, batch_size=256, learning_rate=.001
                     epochs_requested=epochs, batch_size=batch_size, learning_rate=learning_rate,
                     eval_sha256=file_hash(data['eval_path']),
                     observation_statistics='fresh; fitted once on supervised-training transitions only; frozen afterwards',
+                    observation_std_floor=obs_std_floor,
+                    observation_std_floor_values=(PHYSICAL_STD_FLOORS if obs_std_floor == 'physical' else None),
                     action_objective='MSE of raw Gaussian actor mean against expert actions',
                     variance='log_std frozen at zero (standard deviation one); deterministic evaluation',
                     critic='fresh, untrained and frozen', ppo_environment_interactions=0,
@@ -217,6 +249,11 @@ def train_bc(dataset_dir, *, seed, epochs=40, batch_size=256, learning_rate=.001
         normalized = VecNormalize(DummyVecEnv([make_env_fn(env_config)]),
                                   gamma=config['ppo'].get('gamma', .99), **config['normalize'])
         normalized.obs_rms.update(data['observations'][data['train_mask']])
+        if obs_std_floor == 'physical':
+            floored = apply_std_floor(normalized.obs_rms)
+            metadata['observation_std_floor_changed_inputs'] = floored
+            write_json(output / 'metadata.json', metadata)
+            print('STD_FLOOR_CHANGED=', [(f['index'], f['group']) for f in floored], flush=True)
         normalized.training = False
         normalized.norm_reward = False
         initial_stats = (normalized.obs_rms.mean.copy(), normalized.obs_rms.var.copy(), float(normalized.obs_rms.count))
@@ -308,9 +345,12 @@ if __name__ == '__main__':
     parser.add_argument('--batch-size', type=int, default=256)
     parser.add_argument('--learning-rate', type=float, default=.001)
     parser.add_argument('--run-dir', type=Path)
+    parser.add_argument('--obs-std-floor', choices=('none', 'physical'), default='none',
+                        help="'physical' raises near-constant input spreads (default: unchanged baseline)")
     args = parser.parse_args()
     try:
         train_bc(args.dataset_dir, seed=args.seed, epochs=args.epochs, batch_size=args.batch_size,
-                 learning_rate=args.learning_rate, run_dir=args.run_dir)
+                 learning_rate=args.learning_rate, run_dir=args.run_dir,
+                 obs_std_floor=args.obs_std_floor)
     except (ValueError, KeyError, FileNotFoundError) as error:
         parser.error(str(error))

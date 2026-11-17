@@ -1199,3 +1199,41 @@ A longer fit stays available as a later single-factor comparison.
 **Afterwards, only one at a time:** expert labelling of student-visited states (DAgger-style, needs care because the expert is stateful), PPO fine-tuning from the imitation actor, or a longer fit. Each is a separately declared protocol with its own budget.
 
 Local engineering check of step 1: unit tests pass (`project-files/tests/test_gripper_snap.py`). The full 50-pose run on the untrained local smoke checkpoint reproduced its saved per-pose evaluation and finished in about 30 s. That checks the code path only and is not research evidence.
+
+### 19.8 Gripper-snap result: no meaningful effect (measured)
+
+Job **62741516** completed with exit 0:0 in 2 min 1 s. Every control run reproduced its saved per-pose evaluation.
+
+| Seed | Control | Snapped | Control fail → snapped success | Control success → snapped fail | Exact McNemar p |
+|---|---:|---:|---:|---:|---:|
+| 0 | 1/50 | 3/50 | 3 | 1 | 0.63 |
+| 1 | 6/50 | 7/50 | 5 | 4 | 1.0 |
+| 2 | 6/50 | 7/50 | 4 | 3 | 1.0 |
+| Pooled | 13/150 | 17/150 | 12 | 8 | ≈ 0.50 |
+
+Grasp rate stays 100% and mean maximum stage is unchanged (2.20–2.32).
+
+**Reading:** the rule in 19.7 is literally met, because discordant pairs favour snapping on all three seeds. But the gain is one or two poses per seed, the discordant pairs run both ways almost equally, and success stays at or below 14%. The rule should have required a minimum effect size as well as a direction. Under any sensible threshold, **the weakening gripper command is not the main cause**; it is most likely a symptom of the student being outside its trained input range. Snapping is not adopted. Proceed to step 2.
+
+### 19.9 Step 2 declared: imitation with a physical floor on input spreads
+
+**One change** compared with the baseline students of job 62740395: after the normalizer is fitted on the training episodes, each input's standard deviation is raised to at least a small physical floor, then frozen as before (`train_bc.py --obs-std-floor physical`, launcher `train-bc-stdfloor.slurm`). The floors were chosen so that only near-constant inputs change. On the VSC corpus these are the four cube-quaternion components, two cube angular velocities, the three fixed target-position components, the wrist joint angle and two joint leads (13 of 51 inputs).
+
+- Every other input keeps its fitted statistics, including the centring signals (pinch-to-cube, pinch lead).
+- With the 0.02 quaternion floor, the ±10 clip sits near 23° of tilt instead of under 1°.
+- The actual changed inputs and their fitted spreads are written to each run's `metadata.json`.
+
+**Unchanged:** corpus 62740340, episode split, network 64×64, seeds 0/1/2 (so the same initial weights and minibatch order), Adam 0.001, batch 256, 40 epochs, deterministic final-policy evaluation on the same 50 development poses. No PPO, no checkpoint selection, no teacher correction.
+
+**Comparison:** paired by seed and pose against the baseline students (1/50, 6/50, 6/50). Report per-seed and pooled discordant counts with exact McNemar p-values. Then run `audit-imitation.slurm` on the new job to check whether orientation clipping and mid-carry grasp loss actually fell.
+
+**Pre-declared reading:** count it as an improvement only if pooled successes rise by at least 10 of 150 with favourable discordant pairs on at least 2 of 3 seeds. Anything smaller is "no clear effect". This is still the reused development set; a fresh untouched set is needed for any final claim.
+
+**Local engineering check:** unit tests pass (`test_std_floor.py`, together with `test_gripper_snap.py` and `test_bc.py`). A 2-epoch floored fit on the local 10-episode smoke corpus completed. It raised 12 inputs there (the same groups), and the saved normalizer contains the floored spreads while pinch-to-cube is untouched. That checks the pipeline only and is not research evidence.
+
+**To run on VSC:**
+
+```bash
+git pull origin lito
+sbatch train-bc-stdfloor.slurm runs/demonstrations/stack4cm-62740340
+```
