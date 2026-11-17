@@ -1351,3 +1351,43 @@ The single next experiment should combine them rather than tune either further. 
 - compared with the pure-PPO controls at equal PPO interactions, with the 20,958-transition demonstration cost reported.
 
 Fallback if it does not beat the PPO controls: residual RL on the scripted expert, reported as a separate, explicitly disclosed method.
+
+## 21. Declared experiment: PPO fine-tuning from the imitation students
+
+**Purpose:** combine imitation's sub-millimetre centring with PPO's ability to learn grasp timing and holding from the reward (section 20.4).
+
+**Method** (`project-files/agents/train_ppo_from_bc.py`, launcher `train-ppo-from-bc.slurm`):
+
+| Element | Setting |
+|---|---|
+| Start | actor of baseline imitation student `stack-bc-62740395_<seed>`, seeds 0/1/2 (1/50, 6/50, 6/50 at start) |
+| Input normalization | the student's own statistics, **frozen** throughout (PPO controls update theirs) |
+| Initial action noise | standard deviation 0.3 per action (learned afterwards, as in PPO) |
+| Critic warm-up | first 10 rollouts (20,480 interactions) train only the value network; the run checks that actor and noise are unchanged |
+| Imitation loss | after warm-up each PPO minibatch adds `1.0 × 0.99^k × MSE` on 256 random training-split demonstration transitions; k counts post-warm-up rollouts (half-life about 69 rollouts ≈ 141k interactions; about 0.007 by the end) |
+| PPO | unchanged from the student config, identical to the ±4 cm controls: 4 workers, n_steps 512, batch 256, 10 epochs, lr 3e-4, entropy 0.01, target KL 0.02, clip 0.2 |
+| Task | original reward, ±4 cm, zero yaw, easy ready pose, 300 steps |
+| Budget | 1,024,000 interactions per seed including warm-up, plus the 20,958-transition demonstration corpus |
+| Evaluation | every 50k on the 50 development poses; final checkpoint is primary |
+
+**Built-in check:** before any update the run evaluates its policy and must reproduce the student's per-pose results, otherwise it stops (`INITIAL_SUCCESSES`, `REPRODUCED` in the log).
+
+**Comparison and reading (pre-declared):**
+
+- **vs. its own starting student:** paired per pose, per seed. Any meaningful gain shows RL fixes what imitation could not.
+- **vs. pure-PPO ±4 cm controls:** final 72% (seed 0) and 92% (seed 2) after 1,024,000 interactions on top of a multi-million-step curriculum. PPO-from-imitation counts as **better** if at least 2 of 3 seeds reach ≥ 80% final success with no curriculum. Within 10 points of the controls counts as **comparable**; lower is **worse**.
+- **Mechanism checks:** first-close centring offset stays near 1 mm; grasp loss after lift falls.
+- **Limits:** this is still the development set. A method that looks better is then checked on a fresh, never-used ±4 cm pose set before any claim. Then it is tried on wider ranges, where centring matters most.
+
+**Local engineering check:**
+
+- 1,024- and 1,536-step smoke runs on the 10-episode local corpus, with dummy and subprocess workers.
+- The initial policy reproduced the student. During warm-up, KL ≈ 0 and the noise standard deviation stayed exactly 0.3. The imitation coefficient started at 1.0 and decayed. All artifacts were written.
+- This checks the code path only and is not research evidence.
+
+**To run on VSC:**
+
+```bash
+git pull origin lito
+sbatch train-ppo-from-bc.slurm 62740395
+```
