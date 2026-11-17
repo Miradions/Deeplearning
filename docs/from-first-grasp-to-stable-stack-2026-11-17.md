@@ -1121,3 +1121,81 @@ This list is the **next proposed diagnostic work**, not a claim that additional 
 The learned task remains a two-cube stable released stack, with the initial imitation baseline restricted to easy-start ±4 cm and zero yaw. Wide positions, rotations and the original ready pose remain unresolved; the three-seed cloning result does not improve those claims. The cancelled coach meeting creates no dependency for proceeding, but the report still needs these negative results and the distinct supervision/data costs.
 
 A100 timing job **62738661** remains **unknown beyond the last supplied pending `Priority` state**. No result is inferred from time passing. Student fitting already took only about four seconds per seed; the observed failure is not evidence that larger hardware or more parallel jobs would by itself solve behavior quality. Hardware benchmarking and method diagnosis remain separate.
+
+## 19. Imitation trajectory audit: precise centring, then the cube slips during carry
+
+Audit job **62740635** (archive `results/imitation-62740395-audit-62740635/`, commit `82d59e1`) re-ran the three final imitation students on the same 50 development poses with frozen statistics and reproduced their saved per-pose results exactly (1/50, 6/50, 6/50). The numbers below come from its `teacher-action-errors.json`, `policy-audit/report.json` and `policy-audit/traces.csv`. Where a value is my reconstruction from the per-step traces rather than a field the audit wrote, it is labelled as such.
+
+### 19.1 Centring is solved by imitation
+
+At the first close command the median offset along the finger-closing axis is **0.6–0.9 mm** in successes and failures alike (seed 0: 0.84 / 0.57 mm; seed 1: 0.69 / 0.87 mm; seed 2: 0.64 / 0.59 mm). The PPO policies in section 15.1 were 1.9–3.2 mm in successes and 10–13 mm in failures. Imitation fixed the PPO weakness, so the imitation failures are a different problem.
+
+### 19.2 Failures happen after lift, mostly mid-carry with an almost flat cube
+
+| Seed | Successes | Failed episodes that lifted | Lost grasp after lift (audit flag) | Median step lost* | Tilt when lost* | Cube height when lost* | Distance to goal when lost* |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 1/50 | 49/49 | 48 | 83 | 1.2° | 5.8 cm | 7.5 cm |
+| 1 | 6/50 | 38/44 | 36 | 55 | 0.7° | 4.0 cm | 9.5 cm |
+| 2 | 6/50 | 39/44 | 38 | 106 | 0.8° | 12.5 cm | 9.7 cm |
+
+\*My reconstruction from `traces.csv`: the first step after lift at which the cube is neither grasped nor supported. Medians over failed episodes.
+
+The cube is lost in the air, several centimetres from the target and almost flat. It is dropping out of the hand, not being tipped over or mis-placed. Placement and release (`ever_supported_aligned` 10/11/2 failures) are rarely reached at all.
+
+### 19.3 Teacher-data errors: the gripper sign is always right, the vertical command around close/lift is not
+
+- Gripper sign agreement with the expert is perfect: 0 wrong-sign predictions on 16,759 training and 4,199 held-out transitions (one each in two seed-2 phases).
+- The largest error is the vertical command (dz) in the **lift** phase (MSE 0.035–0.039, 95th-percentile absolute error 0.61–0.65) and the **close** phase (MSE about 0.021–0.022). The close-phase dz bias is positive (+0.02 to +0.07): the students start moving up while the expert is still waiting with the gripper closing.
+- Reconstruction from traces: the students begin moving up a median **2–6 steps** after their first close command. The expert's close phase requires at least 8 steps with both pad contacts. That wait is driven by a step counter the memoryless student cannot observe (section 18.4, "stateful teacher ambiguity").
+
+### 19.4 After lift the gripper command drifts away from fully closed
+
+Reconstruction from traces, failed episodes, median raw gripper command aligned on the lift step (expert: −1 throughout carry):
+
+| Seed | lift | +20 | +40 | +60 | +80 |
+|---|---:|---:|---:|---:|---:|
+| 0 | −1.00 | −0.90 | −0.89 | −0.86 | −0.80 |
+| 1 | −0.67 | −0.95 | −0.86 | −0.58 | −0.12 |
+| 2 | −1.00 | −0.94 | −0.99 | −0.75 | −0.67 |
+
+The command maps to a finger-opening target (opening = (a + 1)/2), so a weaker command means a smaller squeeze on the 4 cm cube. Every failed episode that lifted rose above −0.5 at some point after lift, a median of 21 / 9 / 53 steps after lifting. Successful episodes also cross −0.5, but mostly about 45 steps after lifting, at their intended release. This is consistent with weakening grip causing the slips, but does not prove it.
+
+### 19.5 Observation scaling makes a tiny tilt look extreme
+
+The students' normalizer was estimated from expert data only (section 18.2). The expert keeps the cube perfectly flat, so the cube-orientation inputs barely vary there: quaternion standard deviations 1.7×10⁻⁴ (w) and 6.5×10⁻⁴ (x). About **0.75° of roll** already reaches the ±10 normalization clip. Clipped inputs on student rollouts compared with expert data:
+
+| Input | Expert data (rows clipped) | Student seed 0 | Seed 1 | Seed 2 |
+|---|---:|---:|---:|---:|
+| cube quaternion w / x / y / z | 0–0.4% | 36 / 28 / 28 / 15% | 21 / 26 / 12 / 5% | 20 / 26 / 8 / 3% |
+| cube angular velocity x | 0% | 15% | 15% | 14% |
+| wrist joint angle (arm_qpos[3]) | 0.1% | 12% | 15% | 24% |
+
+Order of events (reconstruction, medians): lift at step 34–41, first tilt > 1° at step 50–53, grasp lost at step 55–106. A slightly tilted cube therefore puts the student into inputs pinned at ±10 that never occurred in training, and its later commands, gripper included, are unconstrained there. This is the plausible mechanism, but correlation in these traces is not proof of cause. Note that the same check on the PPO policies (section 13) did not find this: their normalizer was estimated from their own exploratory, tilted experience.
+
+### 19.6 Why not simply train longer
+
+Losses were still falling at epoch 40, so a longer fit was considered. It is not the first test, because:
+
+- training error is already low (about 0.004) while closed-loop success is 2–12%;
+- the failure occurs in states the expert data does not contain, and more epochs on the same data add none of them;
+- section 18.4 already warns that more epochs alone may not fix a closed-loop failure.
+
+A longer fit stays available as a later single-factor comparison.
+
+### 19.7 Next experiment: one paired evaluation-time diagnostic, then one training change
+
+**Step 1, no training (ready to submit):** `sbatch evaluate-gripper-snap.slurm 62740395`
+
+- Same three final students, same frozen normalizers, same 50 poses, deterministic actor mean.
+- Two conditions per pose: **control** (unchanged output; must reproduce `evaluation.json` per pose or the job stops) and **snapped** (gripper command replaced by +1 if ≥ 0, else −1; dx, dy, dz untouched).
+- Records per-pose results, discordant counts and exact McNemar p-values, the fraction of steps with weak raw gripper commands, and SHA-256 hashes. Writes `results/imitation-62740395-gripper-snap-JOB/seed{0,1,2}.json` and never overwrites. One CPU, about 1–2 minutes per seed.
+- **Pre-declared reading:**
+    - If snapped beats control with favourable discordant pairs on at least 2 of 3 seeds, the weakening grip is a contributing cause. The fix then belongs in training, for example treating the gripper as a binary output, and is declared as a new method version. Snapping at evaluation time is not reported as the method.
+    - If there is no improvement, the gripper drift is a symptom. Go to step 2.
+- This is evaluation-time post-processing on the already-used development set. It is a diagnostic, not a new policy or an untouched test.
+
+**Step 2, one training change:** refit the three students with a **minimum standard deviation per input** in the frozen normalizer, or orientation inputs in physical units, so that a 1° tilt stays within the trained input range. Keep corpus, split, network, 40 epochs and evaluation identical. Each fit takes about 4 seconds.
+
+**Afterwards, only one at a time:** expert labelling of student-visited states (DAgger-style, needs care because the expert is stateful), PPO fine-tuning from the imitation actor, or a longer fit. Each is a separately declared protocol with its own budget.
+
+Local engineering check of step 1: unit tests pass (`project-files/tests/test_gripper_snap.py`). The full 50-pose run on the untrained local smoke checkpoint reproduced its saved per-pose evaluation and finished in about 30 s. That checks the code path only and is not research evidence.
