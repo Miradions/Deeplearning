@@ -2315,4 +2315,86 @@ sbatch train-bc-stdfloor.slurm runs/demonstrations/stack4cm-62740340
 <li><strong>B. Make the teacher observable, then relabel (DAgger-style).</strong> Rewrite the expert's phase decisions so they depend only on what the student observes, for example lift when both pads touch and the fingers have stopped closing, instead of after 8 steps. Re-verify it on 200 poses, then let it label the states the student actually visits.</li>
 <li><strong>C. Stop here</strong> and report imitation as a diagnosed negative baseline beside the pure-PPO results.</li>
 </ul>
+
+<h2 id="20-why-13-cm-was-easy-and-4-cm-is-not-the-gripper-did-the-centring">20. Why ±1–3 cm was easy and ±4 cm is not: the gripper did the centring</h2>
+<h3 id="201-measured-how-far-off-centre-a-blind-grasp-still-works">20.1 Measured: how far off-centre a blind grasp still works</h3>
+<p>Local test (<code>blind_grasp.py</code>, same environment and config as the ±4 cm runs). The hand descends straight down from the ready pose, which sits above the nominal cube position. It makes <strong>no sideways correction at all</strong>, then closes for 8 steps and lifts 6 cm. Only the cube's starting offset changes.</p>
+<table>
+<thead>
+<tr>
+<th>Cube offset</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Y (finger-closing axis) 0–1.5 cm</td>
+<td>grasped, lifted, flat (tilt ≤ 0.3°); the closing fingers push the cube to the centre</td>
+</tr>
+<tr>
+<td>Y 1.8 cm</td>
+<td>lifted but tilted 37°</td>
+</tr>
+<tr>
+<td>Y ≥ 2.0 cm</td>
+<td>missed: a finger lands on the cube</td>
+</tr>
+<tr>
+<td>X (along the fingers) 0–3 cm</td>
+<td>grasped and lifted flat; the cube just sits off-centre along the finger</td>
+</tr>
+<tr>
+<td>X 4 cm</td>
+<td>missed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Consequence for the curriculum:</strong></p>
+<ul>
+<li><strong>±1 cm:</strong> every pose can be stacked without any lateral correction.</li>
+<li><strong>±2 cm:</strong> needs at most about 0.5 cm of Y correction.</li>
+<li><strong>±3 cm:</strong> needs at most about 1.5 cm.</li>
+<li><strong>±4 cm:</strong> needs up to 2.5 cm of accurate Y correction, and X correction matters for the first time.</li>
+</ul>
+<p>The parallel gripper's self-centring hides imprecision up to about ±1.5 cm in Y and ±3 cm in X. Each earlier stage therefore needed only a little more correction than the last, and coarse, saturated (bang-bang) motion was enough. At ±4 cm the policy has to <strong>actually centre</strong> before closing.</p>
+<p>This matches the measured success pattern: seed 0 succeeds 95% for |Y| &lt; 1.9 cm, 73% for 1.9–3 cm and 20% above 3 cm (15.1). It also matches the precision audit (15.1, 15.4) and the near-zero reward for centring (15.4). The broad target (±10 cm Y, ±45° yaw, where clearance falls to 0.63 cm) needs centring even more. The current curriculum never forced the policy to learn it.</p>
+<h3 id="202-source-code-check">20.2 Source-code check</h3>
+<p>No bug was found that explains the ±4 cm wall:</p>
+<ul>
+<li>the environment, kinematics and reward behave as designed;</li>
+<li>the scripted expert stacks 50/50 on the same poses;</li>
+<li>the blind-grasp test agrees with the gripper geometry (6.9 cm open gap, 4 cm cube).</li>
+</ul>
+<p>Three smaller issues were confirmed:</p>
+<ol>
+<li><strong>Failure cost cap.</strong> A failure termination costs <code>min(remaining steps + 1, 100)</code>. With more than about 120 steps left at stage-0/1 rewards (−0.6 to −0.85 per step), pushing the cube out of reach is <em>cheaper</em> than playing on. This contradicts the comment in <code>stacking_env.py</code>. It is not exploited in practice: 0–2 failure terminations per 50-pose evaluation, because the 8 cm margin is hard to reach. Fix before longer or wider training: penalty = remaining steps (no cap).</li>
+<li><strong>Checkpoint selection on the evaluation poses.</strong> "Best" checkpoints are chosen on the same 50 poses they are scored on, so best scores are optimistic. Final-checkpoint and reserved-set results are the honest numbers (already the convention since section 16).</li>
+<li><strong>Reward does not pay for centring.</strong> Centring is worth about 0.008 per step against at least 0.167 for any grasp (15.4). This is a design gap, not a bug, and it is the main reason PPO has no pressure to learn what ±4 cm newly requires.</li>
+</ol>
+<h3 id="203-what-comparable-work-does">20.3 What comparable work does</h3>
+<ul>
+<li><strong>Residual RL on a scripted controller</strong> (Silver et al. 2018; Johannink et al. 2019): learn a correction added to a good but imperfect hand-designed controller. It reliably improves on the controller in MuJoCo manipulation tasks, with far fewer samples than learning from scratch.</li>
+<li><strong>RL with demonstrations</strong> (Nair et al. 2018, six-block stacking; Rajeswaran et al. 2018, DAPG):<ul>
+<li>initialise from imitation;</li>
+<li>keep an imitation loss on the demonstrations during RL, decaying over time, so fine-tuning does not erase the demonstrated skill;</li>
+<li>optionally start training episodes from states along the demonstrations.</li>
+</ul>
+</li>
+<li><strong>Reverse curricula from demonstration states</strong> (Florensa et al. 2017; RFCL 2024): begin episodes near success, for example with the cube already centred between the fingers, then move the start back.</li>
+<li><strong>Imitation that survives drift:</strong> DART (Laskey et al. 2017) records demonstrations while noise perturbs the expert, so the data contains recoveries. ACT, the ALOHA policy (Zhao et al. 2023), predicts chunks of future actions, which handles timing that depends on history, like the expert's 8-step wait.</li>
+</ul>
+<h3 id="204-decision">20.4 Decision</h3>
+<p>The two methods fail in complementary places:</p>
+<ul>
+<li>pure PPO reaches and holds the cube but <strong>does not centre</strong> (10–13 mm off in failures);</li>
+<li>imitation <strong>centres to under 1 mm</strong> but does not hold the cube through the carry.</li>
+</ul>
+<p>The single next experiment should combine them rather than tune either further. <strong>Imitation-initialised PPO with a retained imitation loss</strong> (DAPG-style):</p>
+<ul>
+<li>start from the baseline imitation students (62740395);</li>
+<li>small initial action noise, a short critic warm-up, and a decaying behaviour-cloning term on the demonstrations;</li>
+<li>±4 cm, original reward;</li>
+<li>compared with the pure-PPO controls at equal PPO interactions, with the 20,958-transition demonstration cost reported.</li>
+</ul>
+<p>Fallback if it does not beat the PPO controls: residual RL on the scripted expert, reported as a separate, explicitly disclosed method.</p>
 </main></body></html>
