@@ -21,13 +21,14 @@ from agents.common import (  # noqa: E402
 from agents.train_ppo import repo_path, source_files  # noqa: E402
 
 
-def evaluate_run(run_dir: Path, *, best=False, episodes=None, output=None) -> dict:
+def evaluate_run(run_dir: Path, *, best=False, episodes=None, output=None, eval_set=None) -> dict:
     run_dir = repo_path(run_dir)
     config = load_config(run_dir / 'config.yaml')
     cfg = make_stack_config(config['env'])
     torch.set_num_threads(config['train'].get('torch_threads', 1))
     model_path, stats_path = source_files(run_dir, transfer=best, checkpoint_steps=None)
-    data = load_eval_set(run_dir / 'eval_set.json')
+    eval_path = repo_path(eval_set) if eval_set is not None else run_dir / 'eval_set.json'
+    data = load_eval_set(eval_path)
     if episodes is not None and not 1 <= episodes <= len(data['poses']):
         raise ValueError('episodes must be between 1 and the evaluation dataset size')
     vec = DummyVecEnv([make_env_fn(cfg)])
@@ -41,6 +42,7 @@ def evaluate_run(run_dir: Path, *, best=False, episodes=None, output=None) -> di
         summary, records = evaluate_on_poses(env, actor, data['poses'][:episodes])
         nominal, _ = evaluate_on_poses(env, actor, [data['nominal_pose']])
         payload = {'model': str(model_path), 'normalization': str(stats_path),
+                   'eval_set': str(eval_path),
                    'summary': summary, 'nominal': nominal, 'episodes': records}
         if output is not None:
             write_json(repo_path(output), payload)
@@ -58,9 +60,11 @@ def main(argv=None) -> int:
     parser.add_argument('--best', action='store_true')
     parser.add_argument('--episodes', type=int, help='omit to evaluate all 20 poses')
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--eval-set', type=Path, help='evaluate another pose set without modifying the run')
     args = parser.parse_args(argv)
     try:
-        evaluate_run(args.run_dir, best=args.best, episodes=args.episodes, output=args.output)
+        evaluate_run(args.run_dir, best=args.best, episodes=args.episodes, output=args.output,
+                     eval_set=args.eval_set)
     except (ValueError, FileNotFoundError) as exc:
         parser.error(str(exc))
     return 0
