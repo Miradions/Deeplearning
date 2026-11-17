@@ -1,0 +1,88 @@
+{
+  "source": "User-supplied VSC console excerpt; full artifacts remain on VSC pending audit/archive.",
+  "training_job": 62740395,
+  "collection_job": 62740340,
+  "teacher_successes": 200,
+  "teacher_placed_episodes": 200,
+  "teacher_collection_transitions": 20958,
+  "method": "behavior_cloning_only",
+  "epochs": 40,
+  "scope": "easy-ready-start XY +/-4 cm, zero reset yaw, reused development50; not untouched test",
+  "seeds": [
+    {
+      "seed": 0,
+      "last_reported_supervised_epoch": {
+        "epoch": 40,
+        "optimizer_updates": 2640,
+        "train_mse": 0.0037632075021300938,
+        "heldout_episode_mse": 0.004136659426756148,
+        "elapsed_seconds": 3.752762265969068
+      },
+      "policy_validation_summary": {
+        "episodes": 50,
+        "success_rate": 0.02,
+        "mean_return": -209.69445293379403,
+        "mean_max_stage": 2.24,
+        "grasp_rate": 1.0,
+        "mean_steps_to_success": 90.0,
+        "failures": 1,
+        "success_stage": 4,
+        "mean_reach": 0.8154540003405935,
+        "mean_grasp": 0.4045231015187849,
+        "mean_lift": 0.3431533028164894,
+        "mean_align": 0.1856940681396404,
+        "mean_stable": 0.005404174627893155
+      }
+    },
+    {
+      "seed": 1,
+      "last_reported_supervised_epoch": {
+        "epoch": 40,
+        "optimizer_updates": 2640,
+        "train_mse": 0.004018551417442443,
+        "heldout_episode_mse": 0.004270360601263462,
+        "elapsed_seconds": 3.693749190773815
+      },
+      "policy_validation_summary": {
+        "episodes": 50,
+        "success_rate": 0.12,
+        "mean_return": -201.31459525930075,
+        "mean_max_stage": 2.34,
+        "grasp_rate": 1.0,
+        "mean_steps_to_success": 110.16666666666667,
+        "failures": 1,
+        "success_stage": 4,
+        "mean_reach": 0.8200870466107477,
+        "mean_grasp": 0.34545590081464467,
+        "mean_lift": 0.2877405413641676,
+        "mean_align": 0.17758225216267273,
+        "mean_stable": 0.02680967572045926
+      }
+    },
+    {
+      "seed": 2,
+      "last_reported_supervised_epoch": {
+        "epoch": 40,
+        "optimizer_updates": 2640,
+        "train_mse": 0.00391735313715304,
+        "heldout_episode_mse": 0.004360678792709565,
+        "elapsed_seconds": 3.8688308587297797
+      },
+      "policy_validation_summary": {
+        "episodes": 50,
+        "success_rate": 0.12,
+        "mean_return": -199.12015713088564,
+        "mean_max_stage": 2.18,
+        "grasp_rate": 1.0,
+        "mean_steps_to_success": 111.33333333333333,
+        "failures": 0,
+        "success_stage": 4,
+        "mean_reach": 0.8471160243190983,
+        "mean_grasp": 0.41445939243460017,
+        "mean_lift": 0.28887283831412186,
+        "mean_align": 0.15326646687411033,
+        "mean_stable": 0.016228082119606923
+      }
+    }
+  ]
+}

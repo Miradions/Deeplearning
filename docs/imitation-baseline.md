@@ -2,8 +2,9 @@
 
 This is a distinct method, not another pure-PPO continuation. Its first question is
 whether a fresh policy trained to imitate successful scripted actions can stack
-in closed loop on development poses. No demonstration-assisted performance has
-been established yet. Do not combine BC with PPO before assessing imitation alone.
+in closed loop on development poses. The first completed baseline scored
+**2%, 12% and 12%**, so imitation alone is not yet a reliable stacking method.
+Do not combine BC with PPO before assessing imitation's failures.
 
 ## Why this next experiment
 
@@ -95,3 +96,48 @@ features, all of which would change the method.
 
 Scope remains easy-start ±4 cm, zero-yaw. No evidence at this stage establishes
 wide positions, rotation, original-start robustness or superiority over pure PPO.
+
+## First VSC outcome and diagnostic gate
+
+Collection **62740340** completed with exit 0:0 in 33 seconds: **200/200 verified
+placed successes**, **20,958 expert transitions**. Student array **62740395** then
+completed all three fixed 40-epoch fits with exit 0:0 (46/40/38 seconds scheduled
+elapsed). Each used 2,640 actor optimizer updates; no PPO updates were performed.
+
+| Student seed | Training action MSE | Held-out episode action MSE | Stack success on 50 development poses | Grasp rate | Mean maximum stage |
+|---|---:|---:|---:|---:|---:|
+| 0 | 0.003763 | 0.004137 | 1/50 (2%) | 100% | 2.24 |
+| 1 | 0.004019 | 0.004270 | 6/50 (12%) | 100% | 2.34 |
+| 2 | 0.003917 | 0.004361 | 6/50 (12%) | 100% | 2.18 |
+
+The fits took about 3.7–3.9 seconds; job elapsed time includes setup and evaluation.
+These are development results from the supplied console logs, not an untouched
+test or a complete artifact archive. All policies reached a grasp in every episode;
+that metric does not mean the grasp was secure or that the later placement worked.
+Low teacher-data MSE is compatible with poor closed-loop performance. Accumulated
+errors, unseen student states, phase transition errors and expert memory are
+possibilities, not identified causes from these aggregate scores.
+
+The next job preserves full histories/configs/per-pose outcomes and runs read-only
+diagnostics on the existing final policies:
+
+```bash
+sbatch audit-imitation.slurm 62740395
+```
+
+It measures teacher-data action errors by phase and action dimension separately
+for supervised training/held-out episodes, and traces contacts, tilt, alignment,
+opening and achieved stages on all 50 original development poses. Phase is a
+diagnostic label only, recorded before `expert.act()`; the call may switch its
+internal phase. No phase label is fed to a student. No optimizer runs, checkpoint
+selection, teacher correction, or normalization updates happen in the audit.
+Event flags can overlap and do not establish causal failure categories.
+It also compares pre-clipping observation magnitudes on teacher data and student
+trajectories using the same frozen normalizer. Clipping alone does not establish
+why an episode failed or justify changing the normalization statistics.
+
+The new archive is `results/imitation-62740395-audit-AUDIT_JOB/`; models and the
+raw demonstration NPZ remain at their original VSC paths, with hashes/provenance
+saved in the evidence. A rerun creates a new archive. Inspect the diagnostics
+before choosing one further experiment, rather than extending epochs or starting
+PPO automatically. Preserve these failed imitation-only seeds as the baseline.

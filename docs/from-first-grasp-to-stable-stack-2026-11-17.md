@@ -2,7 +2,7 @@
 ## Experiment journal, failure analysis and project handover
 
 **Project:** PPO block stacking with Gym-ALOHA, MuJoCo and VSC wICE  
-**Status date:** 17 November 2026, including completed continuation job 62738758
+**Status date:** 17 November 2026, including completed behavior-cloning baseline 62740395
 **Repository:** https://github.com/Miradions/Deeplearning — branch `lito`  
 **Local workspace:** `C:\Deeplearning`  
 **VSC workspace:** `/data/leuven/394/vsc39402/deep_learning/project`  
@@ -12,7 +12,7 @@ This is a consolidated record, not a transcript or a claim that every course req
 
 > **Code-level review added (17 November 2026):** [Section 12](#12-code-level-review-likely-causes-and-proposed-fixes) gives likely causes for the open problems in sections 5 and 7, a quick check for each and proposed fixes. They are hypotheses until the checks are run. Nothing in section 12 has been run on VSC yet, and no project code has been changed.
 
-> **Latest evidence and plan:** [Section 17](#17-completed-continuation-and-decision-to-test-expert-imitation) records the completed longer-training attempt and the decision to prepare a separate expert-imitation baseline. Section 16 contains the flatness and HPC results. Sections 12–16 are preserved as the historical review and investigation record. The coach meeting was **cancelled**, as reported by the user; no next action depends on that meeting.
+> **Latest evidence and plan:** [Section 18](#18-vsc-behavior-cloning-baseline-expert-success-did-not-transfer-to-the-students) records the completed demonstration collection and fresh three-seed behavior-cloning baseline. Section 17 contains the preceding longer-PPO attempt; section 16 contains flatness and HPC results. Earlier sections are preserved as the historical review and investigation record. The coach meeting was **cancelled**, as reported by the user; no next action depends on that meeting.
 
 ## 1. Current position in one page
 
@@ -31,7 +31,7 @@ We have a functioning simulation, reproducible PPO training on VSC, validated sc
 - At ±4 cm, the strongest reported validation scores across the original and KL-threshold runs are 66% for seed 0 and 94% for seed 2. These are checkpoint-selection validation scores, not untouched test results.
 - The best ±3 cm policies scored 1/20 and 4/20 on the wide combined validation set. Earlier ±2 cm final policies scored 0/20 each. Checkpoint selection differs, so this is not a clean causal comparison.
 
-**Current activity:** CPU continuation array **62738758** completed successfully. After another 2,048,000 transitions per policy, final ±4 cm validation was **70% and 84%**, versus source finals of 72% and 92%. Histories fluctuate rather than establishing sustained final improvement. No further pure-PPO budget extension is planned at this point. The next method to prepare is a separately declared, fresh three-seed expert-imitation baseline, evaluated closed-loop before any PPO fine-tuning. No VSC imitation result or submission is claimed here. A100 comparison **62738661** was last observed pending for `Priority`; its result remains unknown. See section 17.
+**Current activity:** demonstration collection **62740340** completed with **200/200 successful placed stacks and 20,958 collection interactions**. Fresh behavior-cloning students **62740395**, seeds 0/1/2, completed 40 epochs each but succeeded on only **1/50, 6/50 and 6/50** development poses, despite low held-out action MSE and 100% grasp rates. Behavior cloning alone is therefore inadequate under this tested setup. Next inspect full student trajectories and teacher deviations/phase transitions; do not automatically add PPO, more epochs or a wider range. The demonstration-assisted method remains separate from the preserved pure-PPO results. A100 comparison **62738661** remains unknown beyond its last reported pending state. See section 18.
 
 **Immediate blockers:** unreliable placement/release at ±4 cm, uneven results across seeds, unstable or inefficient PPO updates, weak broad-position generalization, no trained rotation curriculum, and an incomplete evaluation/reporting and controlled-comparison package.
 
@@ -1048,3 +1048,76 @@ Immediate actions are therefore:
 5. Update the reproducible protocol and report with the cancelled coach-meeting status, the lack of sustained continuation improvement and the new method's different supervision and data budget.
 
 The project still has a working learned two-cube-stack milestone. The reason for the method change is evidence that further budget and the tested local interventions have not reliably addressed the remaining seed-dependent precision/generalization failures—not a claim that pure PPO cannot solve the task in principle.
+
+## 18. VSC behavior-cloning baseline: expert success did not transfer to the students
+
+**Evidence update after the supplied VSC collection and student-training logs.** This section records a completed, distinct demonstration-assisted baseline. It supersedes the prospective statements in section 17 that no VSC imitation result had yet been supplied. The numerical results below come from the user's pasted VSC logs; complete dataset/model/run artifacts have not yet been confirmed as archived or pushed to Git. Earlier PPO, ablation and expert results remain unchanged.
+
+### 18.1 Independent expert corpus completed successfully
+
+Collection job **62740340** completed with exit **0:0** in **33 seconds**. It collected **200/200 successful expert episodes**, all using the verified **placed** branch, for **20,958 simulator steps/action-state pairs**. The corpus directory is:
+
+```text
+runs/demonstrations/stack4cm-62740340
+```
+
+This corpus uses the independently sampled ±4 cm XY, zero-yaw, easy-ready-pose setup declared in `docs/imitation-baseline.md`. The collector records raw pre-step observations and expert actions, resets the expert each episode, preserves episode IDs/poses/outcomes and excludes development-set/nominal resets. Phase labels are diagnostic metadata only, not student inputs. The collection policy is the scripted controller; no student success is implied by its 200/200 outcome.
+
+The **20,958 collection interactions count toward the demonstration-assisted method's data cost**. They must not be hidden behind a saved PPO counter of zero. The three students share this one corpus; they are not trained on three independently collected expert datasets.
+
+### 18.2 Three fresh students completed the fixed baseline protocol
+
+Student array **62740395** completed with exit **0:0** for seeds **0, 1 and 2**. Each trained a fresh actor for **40 epochs**, **2,640 actor optimizer updates**. The declared protocol uses complete-episode 80/20 train/held-out splitting, training-split-only observation normalization frozen afterward, a 51-value observation and four EE/gripper outputs, raw actor-mean MSE against expert actions, Adam learning rate 0.001 and batch size 256. No expert phase, timer or latched waypoint is provided as a student feature.
+
+No PPO interaction updates, teacher fallback, corrective expert interventions or DAgger were used in the closed-loop student evaluation. The supervised actor MSE does not train the PPO critic or Gaussian exploration variance. Their initialized values must not be described as learned value/exploration models.
+
+| Student seed | Scheduled job elapsed | Reported fitting time | Training action MSE | Held-out-episode action MSE | Closed-loop stable stacks |
+|---|---:|---:|---:|---:|---:|
+| 0 | 46 s | 3.75 s | 0.0037632075 | 0.0041366594 | **1/50 (2%)** |
+| 1 | 40 s | 3.69 s | 0.0040185514 | 0.0042703606 | **6/50 (12%)** |
+| 2 | 38 s | 3.87 s | 0.0039173531 | 0.0043606788 | **6/50 (12%)** |
+
+Scheduled elapsed time includes interpreter/software setup, saving and policy evaluation; the roughly four-second fitting measurements are not the full end-to-end job time or a claim about VSC billing. The small MSE values measure action prediction on held-out expert trajectories, not physical position error in meters or evidence of successful stable stacking.
+
+### 18.3 Closed-loop performance contradicts a simple “imitate the successful expert” solution
+
+All three student policies reported **100% grasp rate** on the 50 development episodes, but most episodes did not complete the stable released-stack objective:
+
+| Seed | Mean maximum stage | Mean episodic return | Environment failure flags | Stack success |
+|---|---:|---:|---:|---:|
+| 0 | 2.24 | approximately −209.694 | 1 | 2% |
+| 1 | 2.34 | approximately −201.315 | 1 | 12% |
+| 2 | 2.18 | approximately −199.120 | 0 | 12% |
+
+An environment failure flag denotes an explicit failure condition and is separate from unsuccessful episodes that simply reach the 300-step time limit. A 100% grasp rate does not mean every grasp was centered, stable or maintained; low average action MSE does not guarantee correct sequencing over a complete trajectory. Mean maximum stage around 2.2–2.3 is consistent with many episodes reaching lift/carry without reliable final stacking, but it does not by itself identify the causal failure mechanism.
+
+**Observed:** the expert successfully generated the corpus; the students fit its action labels with similar held-out MSE; their own closed-loop stacking is poor. Therefore **behavior cloning alone is inadequate under this corpus, interface, actor and training budget**. Do not report the expert's 200/200 as a demonstration of student mastery, or claim that demonstrating feasibility makes learning the policy straightforward.
+
+This is not an equal-budget proof that pure PPO is universally superior: the methods have different training histories and data costs. The previous pure-PPO stacking results remain valid but separate. Shared-corpus student seeds characterize initialization/optimization variability conditional on this corpus, not all demonstration-collection variability.
+
+### 18.4 Unresolved explanations: measure before changing the method again
+
+Several hypotheses remain plausible, not established:
+
+- **Compounding action error and distribution shift:** a small student deviation may move it away from expert states, where later predictions become less useful. Held-out expert-state MSE does not measure that closed-loop shift.
+- **Stateful teacher ambiguity:** the scripted expert has phases, timers and latched waypoints. Similar visible 51-state observations could have different teacher actions at a phase transition; a memoryless student might average them. This requires actual observation/action/phase inspection rather than assuming every phase variable must be added to the student.
+- **Stage-specific prediction quality:** a small all-step MSE may hide errors around closing, carrying, release or retreat, especially if some actions/phases dominate the dataset. Per-action and per-phase diagnostic error should be distinguished from adding phase as a deployable input.
+- **Execution quality after grasp:** tilted grasps, carry/placement offsets, loss during transport or insufficient release/settling may still be present. Grasp-rate and mean-stage aggregates cannot distinguish them.
+
+None of these hypotheses is proven by the three final success rates. There is no supplied trajectory evidence yet that identifies a single student bottleneck. No claim is made that more epochs, a larger GPU, recurrent memory, additional observations or immediate PPO fine-tuning will solve it.
+
+### 18.5 Next gate: inspect complete student trajectories before PPO
+
+1. **Preserve complete artifacts:** corpus metadata/hashes, episode split, raw demonstrations, actor and normalizer pairs, final training/held-out losses, per-action errors, all 50 closed-loop per-pose records, configs, summaries and source code revision. Push suitable lightweight summaries; keep large source artifacts safely on VSC. At present only the pasted results are available as reported research evidence in this update.
+2. **Inspect complete closed-loop student episodes on the existing 50 development poses**, with success/failure and stage history. Record actions, contacts, centering, cube tilt, carry alignment, opening, release and settling instead of relying only on the final stage.
+3. **Compare the student with the scripted expert on corresponding resets** and identify where their trajectories/action sequences diverge. Use teacher phase labels diagnostically to inspect transitions and possible hidden-state ambiguity; do not leak those labels into the current student's input or apply teacher corrections during an evaluation presented as student-only.
+4. **Choose the next intervention from that evidence.** Additional PPO fine-tuning, corrective demonstrations, memory or changed input/reward design would each require an explicitly declared method and budget. Do not automatically add PPO, extend the 40 epochs or widen spawn/yaw now.
+5. **Maintain evaluation discipline:** this is the already-used 50-pose development set, not an untouched final test. Reserve a fresh final set only after the next protocol and selection rule are locked. Preserve all three students, not just the 12% ones.
+
+This list is the **next proposed diagnostic work**, not a claim that additional trajectory instrumentation or student/PPO jobs have already been launched. No future VSC training submission or performance is established by this journal entry.
+
+### 18.6 Current scope and hardware status
+
+The learned task remains a two-cube stable released stack, with the initial imitation baseline restricted to easy-start ±4 cm and zero yaw. Wide positions, rotations and the original ready pose remain unresolved; the three-seed cloning result does not improve those claims. The cancelled coach meeting creates no dependency for proceeding, but the report still needs these negative results and the distinct supervision/data costs.
+
+A100 timing job **62738661** remains **unknown beyond the last supplied pending `Priority` state**. No result is inferred from time passing. Student fitting already took only about four seconds per seed; the observed failure is not evidence that larger hardware or more parallel jobs would by itself solve behavior quality. Hardware benchmarking and method diagnosis remain separate.

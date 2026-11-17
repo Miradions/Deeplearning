@@ -1,0 +1,86 @@
+
+62740395_2.+  COMPLETED   00:00:38      0:0
+✔ [Nov/17 22:12] vsc39402@k28i14 /data/leuven/394/vsc39402/deep_learning/project $ for seed in 0 1 2; do
+  echo "=== SEED $seed ==="
+  tail -n 25 "stack-bc-62740395_${seed}.out"
+  tail -n 8 "stack-bc-62740395_${seed}.err"
+done
+=== SEED 0 ===
+{'epoch': 31, 'optimizer_updates': 2046, 'train_mse': 0.004962991811728533, 'heldout_episode_mse': 0.005287756491740791, 'elapsed_seconds': 2.9975478891283274}
+{'epoch': 32, 'optimizer_updates': 2112, 'train_mse': 0.004545213641411323, 'heldout_episode_mse': 0.004952236247022937, 'elapsed_seconds': 3.081211409997195}
+{'epoch': 33, 'optimizer_updates': 2178, 'train_mse': 0.0045054301533282775, 'heldout_episode_mse': 0.004887489392150439, 'elapsed_seconds': 3.165311490185559}
+{'epoch': 34, 'optimizer_updates': 2244, 'train_mse': 0.004322576980914042, 'heldout_episode_mse': 0.0047220639258119205, 'elapsed_seconds': 3.2490156101994216}
+{'epoch': 35, 'optimizer_updates': 2310, 'train_mse': 0.004209794693157051, 'heldout_episode_mse': 0.004656692953954625, 'elapsed_seconds': 3.3330858522094786}
+{'epoch': 36, 'optimizer_updates': 2376, 'train_mse': 0.00416488791573367, 'heldout_episode_mse': 0.004503799736797881, 'elapsed_seconds': 3.416686530224979}
+{'epoch': 37, 'optimizer_updates': 2442, 'train_mse': 0.004260587318109025, 'heldout_episode_mse': 0.004623254911477692, 'elapsed_seconds': 3.5002392302267253}
+{'epoch': 38, 'optimizer_updates': 2508, 'train_mse': 0.004100543721862152, 'heldout_episode_mse': 0.004474247125081432, 'elapsed_seconds': 3.584812419023365}
+{'epoch': 39, 'optimizer_updates': 2574, 'train_mse': 0.003909620900691584, 'heldout_episode_mse': 0.0042959129449781225, 'elapsed_seconds': 3.668750991113484}
+{'epoch': 40, 'optimizer_updates': 2640, 'train_mse': 0.0037632075021300938, 'heldout_episode_mse': 0.004136659426756148, 'elapsed_seconds': 3.752762265969068}
+{
+  "episodes": 50,
+  "success_rate": 0.02,
+  "mean_return": -209.69445293379403,
+  "mean_max_stage": 2.24,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 90.0,
+  "failures": 1,
+  "success_stage": 4,
+  "mean_reach": 0.8154540003405935,
+  "mean_grasp": 0.4045231015187849,
+  "mean_lift": 0.3431533028164894,
+  "mean_align": 0.1856940681396404,
+  "mean_stable": 0.005404174627893155
+}
+=== SEED 1 ===
+{'epoch': 31, 'optimizer_updates': 2046, 'train_mse': 0.004887019971210993, 'heldout_episode_mse': 0.005184261457895659, 'elapsed_seconds': 2.9497242560610175}
+{'epoch': 32, 'optimizer_updates': 2112, 'train_mse': 0.004774972222942364, 'heldout_episode_mse': 0.005052804705585063, 'elapsed_seconds': 3.031846589874476}
+{'epoch': 33, 'optimizer_updates': 2178, 'train_mse': 0.0046580001330402705, 'heldout_episode_mse': 0.004981272531197337, 'elapsed_seconds': 3.113964078016579}
+{'epoch': 34, 'optimizer_updates': 2244, 'train_mse': 0.004529848923311291, 'heldout_episode_mse': 0.004799025389205049, 'elapsed_seconds': 3.1967109460383654}
+{'epoch': 35, 'optimizer_updates': 2310, 'train_mse': 0.004453027217796021, 'heldout_episode_mse': 0.004745456420912519, 'elapsed_seconds': 3.27895383303985}
+{'epoch': 36, 'optimizer_updates': 2376, 'train_mse': 0.004306647556907444, 'heldout_episode_mse': 0.004597721567719458, 'elapsed_seconds': 3.361657400149852}
+{'epoch': 37, 'optimizer_updates': 2442, 'train_mse': 0.004182830126603226, 'heldout_episode_mse': 0.004451819454439767, 'elapsed_seconds': 3.44593622488901}
+{'epoch': 38, 'optimizer_updates': 2508, 'train_mse': 0.0041263984377667715, 'heldout_episode_mse': 0.00437676718502449, 'elapsed_seconds': 3.5290603870525956}
+{'epoch': 39, 'optimizer_updates': 2574, 'train_mse': 0.004101495276459703, 'heldout_episode_mse': 0.00440157603212526, 'elapsed_seconds': 3.6115235541947186}
+{'epoch': 40, 'optimizer_updates': 2640, 'train_mse': 0.004018551417442443, 'heldout_episode_mse': 0.004270360601263462, 'elapsed_seconds': 3.693749190773815}
+{
+  "episodes": 50,
+  "success_rate": 0.12,
+  "mean_return": -201.31459525930075,
+  "mean_max_stage": 2.34,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 110.16666666666667,
+  "failures": 1,
+  "success_stage": 4,
+  "mean_reach": 0.8200870466107477,
+  "mean_grasp": 0.34545590081464467,
+  "mean_lift": 0.2877405413641676,
+  "mean_align": 0.17758225216267273,
+  "mean_stable": 0.02680967572045926
+}
+=== SEED 2 ===
+{'epoch': 31, 'optimizer_updates': 2046, 'train_mse': 0.004693496269231993, 'heldout_episode_mse': 0.005178059870698788, 'elapsed_seconds': 3.1165940086357296}
+{'epoch': 32, 'optimizer_updates': 2112, 'train_mse': 0.0046841016041364, 'heldout_episode_mse': 0.005177853035909785, 'elapsed_seconds': 3.2000973196700215}
+{'epoch': 33, 'optimizer_updates': 2178, 'train_mse': 0.004588803070471704, 'heldout_episode_mse': 0.005096345366282416, 'elapsed_seconds': 3.2836792659945786}
+{'epoch': 34, 'optimizer_updates': 2244, 'train_mse': 0.004354569179160021, 'heldout_episode_mse': 0.004831569738176841, 'elapsed_seconds': 3.3675160338170826}
+{'epoch': 35, 'optimizer_updates': 2310, 'train_mse': 0.004354018813364901, 'heldout_episode_mse': 0.004860279673081008, 'elapsed_seconds': 3.451124658808112}
+{'epoch': 36, 'optimizer_updates': 2376, 'train_mse': 0.004134740100512109, 'heldout_episode_mse': 0.004630370214173385, 'elapsed_seconds': 3.534570676740259}
+{'epoch': 37, 'optimizer_updates': 2442, 'train_mse': 0.00408070165962043, 'heldout_episode_mse': 0.004569848092234285, 'elapsed_seconds': 3.617915266659111}
+{'epoch': 38, 'optimizer_updates': 2508, 'train_mse': 0.0040133094949777485, 'heldout_episode_mse': 0.004484090891075179, 'elapsed_seconds': 3.701096205972135}
+{'epoch': 39, 'optimizer_updates': 2574, 'train_mse': 0.004017804956313811, 'heldout_episode_mse': 0.004480533988511571, 'elapsed_seconds': 3.784527045674622}
+{'epoch': 40, 'optimizer_updates': 2640, 'train_mse': 0.00391735313715304, 'heldout_episode_mse': 0.004360678792709565, 'elapsed_seconds': 3.8688308587297797}
+{
+  "episodes": 50,
+  "success_rate": 0.12,
+  "mean_return": -199.12015713088564,
+  "mean_max_stage": 2.18,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 111.33333333333333,
+  "failures": 0,
+  "success_stage": 4,
+  "mean_reach": 0.8471160243190983,
+  "mean_grasp": 0.41445939243460017,
+  "mean_lift": 0.28887283831412186,
+  "mean_align": 0.15326646687411033,
+  "mean_stable": 0.016228082119606923
+}
+✔ [Nov/17 22:13] vsc39402@k28i14 /data/leuven/394/vsc39402/deep_learning/project $

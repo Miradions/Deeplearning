@@ -27,7 +27,8 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def inspect(run_dir, *, best=False, rotation_set, output_dir=None, limit=None, trace_only=False):
+def inspect(run_dir, *, best=False, rotation_set, output_dir=None, limit=None, trace_only=False,
+            observation_shift=False):
     run = repo_path(run_dir)
     cfg = make_stack_config(load_config(run / 'config.yaml')['env'])
     if cfg.action_mode != 'ee':
@@ -110,6 +111,9 @@ def inspect(run_dir, *, best=False, rotation_set, output_dir=None, limit=None, t
             }
         episodes = []
         precision_rows = []
+        input_steps = 0
+        input_clip_counts = np.zeros_like(mean, dtype=np.int64)
+        input_max_abs = np.zeros_like(mean)
         with (out / 'traces.csv').open('x', newline='') as f:
             writer = None
             for episode, pose in enumerate(saved):
@@ -122,6 +126,12 @@ def inspect(run_dir, *, best=False, rotation_set, output_dir=None, limit=None, t
                           'ever_supported_aligned': False, 'ever_open_touching_on_target': False,
                           'ever_tilted_on_target': False, 'lost_grasp_after_lift': False}
                 for step in range(cfg.max_steps):
+                    if observation_shift:
+                        preclip = (obs - mean) / sd if norm.norm_obs else obs
+                        magnitudes = np.abs(preclip)
+                        input_steps += 1
+                        input_clip_counts += (magnitudes > norm.clip_obs) if norm.norm_obs else False
+                        input_max_abs = np.maximum(input_max_abs, magnitudes)
                     action = np.asarray(actor(obs))
                     delta = obs[OBS_LAYOUT['pinch_to_cube']].copy()
                     pre_opening = env._gripper_opening()
@@ -206,6 +216,24 @@ def inspect(run_dir, *, best=False, rotation_set, output_dir=None, limit=None, t
             'failed_episode_event_counts': {k: sum(e['events'][k] for e in failed) for k in events},
             'warning': 'Event flags overlap and describe observations, not proven failure causes.',
         }
+        if observation_shift:
+            clipped_fraction = input_clip_counts / max(input_steps, 1)
+            report['rollout_observation_inputs'] = {
+                'steps': input_steps, 'normalized': norm.norm_obs,
+                'clip_threshold': norm.clip_obs,
+                'max_abs_preclip_by_observation': input_max_abs,
+                'fraction_clipped_by_observation': clipped_fraction,
+                'observation_layout': {k: [v.start, v.stop] for k, v in OBS_LAYOUT.items()},
+                'warning': 'Measured on student states before the existing normalization clip. '
+                           'Clipping is descriptive, not proof of failure causation; statistics remain frozen.',
+            }
+            most_clipped = np.argsort(clipped_fraction)[-5:][::-1]
+            print('OBSERVATION_SHIFT=', {
+                'steps': input_steps,
+                'features_with_any_clipping': int(np.count_nonzero(input_clip_counts)),
+                'most_clipped_indices': most_clipped.tolist(),
+                'fractions_at_those_indices': clipped_fraction[most_clipped].tolist(),
+            }, flush=True)
         # Evaluation must never update the inherited observation statistics.
         if count != norm.obs_rms.count or not np.array_equal(mean, norm.obs_rms.mean) or not np.array_equal(var, norm.obs_rms.var):
             raise RuntimeError('Normalization changed during diagnostics')
@@ -230,6 +258,8 @@ if __name__ == '__main__':
     p.add_argument('--output-dir', type=Path)
     p.add_argument('--limit', type=int, help='smoke-check only: limit pose count per condition')
     p.add_argument('--trace-only', action='store_true', help='skip repeated paired rotation simulations')
+    p.add_argument('--observation-shift', action='store_true', help='summarize pre-clipping inputs on student trajectories')
     a = p.parse_args()
     inspect(a.run_dir, best=a.best, rotation_set=a.rotation_set,
-            output_dir=a.output_dir, limit=a.limit, trace_only=a.trace_only)
+            output_dir=a.output_dir, limit=a.limit, trace_only=a.trace_only,
+            observation_shift=a.observation_shift)
