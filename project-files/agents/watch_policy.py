@@ -19,14 +19,16 @@ from gym_aloha.constants import DT  # noqa: E402
 
 
 def watch(run_dir, *, best=False, episodes=3, nominal=False, viewer=True,
-          video=None, speed=1.0, hold=True):
+          video=None, speed=1.0, hold=True, eval_set=None):
     if episodes <= 0 or speed <= 0:
         raise ValueError('episodes and speed must be positive')
     run_dir = repo_path(run_dir)
     config = load_config(run_dir / 'config.yaml')
     cfg = make_stack_config(config['env'])
     model_path, stats_path = source_files(run_dir, transfer=best, checkpoint_steps=None)
-    data = load_eval_set(run_dir / 'eval_set.json')
+    eval_path = repo_path(eval_set) if eval_set is not None else run_dir / 'eval_set.json'
+    data = load_eval_set(eval_path)
+    print(f'Evaluation poses: {eval_path}; nominal={nominal}', flush=True)
     poses = [data['nominal_pose']] if nominal else data['poses']
     torch.set_num_threads(1)
     model = PPO.load(str(model_path), device='cpu')
@@ -98,6 +100,7 @@ def main(argv=None):
     parser.add_argument('--best', action='store_true')
     parser.add_argument('--episodes', type=int, default=3)
     parser.add_argument('--nominal', action='store_true')
+    parser.add_argument('--eval-set', type=Path, help='use poses from this set instead of the saved run set')
     parser.add_argument('--viewer', action='store_true', help='also open a window when exporting video')
     parser.add_argument('--video', type=Path, help='MP4 export; otherwise opens the viewer by default')
     parser.add_argument('--speed', type=float, default=1.0)
@@ -106,7 +109,7 @@ def main(argv=None):
     try:
         watch(args.run_dir, best=args.best, episodes=args.episodes, nominal=args.nominal,
               viewer=args.viewer or args.video is None, video=args.video,
-              speed=args.speed, hold=not args.no_hold)
+              speed=args.speed, hold=not args.no_hold, eval_set=args.eval_set)
     except (ValueError, FileNotFoundError) as exc:
         parser.error(str(exc))
     except KeyboardInterrupt:
