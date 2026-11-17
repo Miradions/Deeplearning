@@ -1,0 +1,171 @@
+{
+  "kind": "ppo_runtime",
+  "created_utc": "2026-11-17T18:13:44.991345+00:00",
+  "versions": {
+    "python": "3.11.3",
+    "platform": "Linux-5.14.0-687.58.1.20260609.el9.x86_64-x86_64-with-glibc2.34",
+    "hostname": "l33c27n4",
+    "numpy": "1.25.1",
+    "gymnasium": "1.0.0",
+    "mujoco": "3.8.1",
+    "cpus_available": 16,
+    "slurm_job_id": "62738393",
+    "slurm_partition": "batch",
+    "git_commit": "1e631df51aa7c6775b7ced338ac3f6bc747cf70e (uncommitted changes)",
+    "dm-control": "1.0.41",
+    "gym-aloha": "0.1.5",
+    "PyYAML": "6.0",
+    "tensorboard": "2.15.1",
+    "imageio": "2.38.2",
+    "gym_aloha_commit": "6203fac50be47065056b69094e44308972202258",
+    "torch": "2.1.2",
+    "stable_baselines3": "2.4.1"
+  },
+  "source_run": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/runs/stack_jitter4cm_klguard_seed2_20261117T145740620114Z",
+  "source_checkpoint": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/runs/stack_jitter4cm_klguard_seed2_20261117T145740620114Z/best_model.zip",
+  "config": {
+    "name": "stack_jitter4cm_klguard",
+    "env": {
+      "task": "stack",
+      "action_mode": "ee",
+      "reward_mode": "shaped",
+      "max_steps": 300,
+      "ready_pinch_xyz": [
+        0.2,
+        0.5,
+        0.08
+      ],
+      "spawn_xy_jitter": [
+        0.04,
+        0.04
+      ]
+    },
+    "ppo": {
+      "learning_rate": 0.0003,
+      "n_steps": 512,
+      "batch_size": 256,
+      "n_epochs": 10,
+      "gamma": 0.99,
+      "gae_lambda": 0.95,
+      "clip_range": 0.2,
+      "ent_coef": 0.01,
+      "policy_kwargs": {
+        "net_arch": [
+          64,
+          64
+        ]
+      },
+      "target_kl": 0.02
+    },
+    "train": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "total_timesteps": 1024000,
+      "n_envs": 4,
+      "vec_env": "subproc",
+      "torch_threads": 1,
+      "device": "cpu",
+      "checkpoint_freq": 50000,
+      "output_dir": "runs"
+    },
+    "normalize": {
+      "norm_obs": true,
+      "norm_reward": false,
+      "clip_obs": 10.0
+    },
+    "eval": {
+      "path": "project-files/evaluation/stack_check_4cm_v1.json",
+      "episodes": 50,
+      "freq": 50000
+    }
+  },
+  "aggregate_rollout_size": 2048,
+  "total_transitions_per_run": 65536,
+  "epochs": 10,
+  "target_kl_for_timing": null,
+  "results": [
+    {
+      "repeat": 0,
+      "workers": 4,
+      "n_steps": 512,
+      "actual_transitions": 65536,
+      "setup_seconds": 4.41949807619676,
+      "learning_seconds": 34.35571227129549,
+      "collection_seconds": 27.292839451693,
+      "optimization_seconds": 7.060704582370818,
+      "learning_transitions_per_second": 1907.5721522663912,
+      "setup_plus_learning_seconds": 38.77521034749225
+    },
+    {
+      "repeat": 0,
+      "workers": 16,
+      "n_steps": 128,
+      "actual_transitions": 65536,
+      "setup_seconds": 4.968738507013768,
+      "learning_seconds": 16.81335733877495,
+      "collection_seconds": 9.744161919690669,
+      "optimization_seconds": 7.066963100805879,
+      "learning_transitions_per_second": 3897.853276981209,
+      "setup_plus_learning_seconds": 21.782095845788717
+    },
+    {
+      "repeat": 1,
+      "workers": 16,
+      "n_steps": 128,
+      "actual_transitions": 65536,
+      "setup_seconds": 4.62615537410602,
+      "learning_seconds": 16.682058751117438,
+      "collection_seconds": 9.623715759254992,
+      "optimization_seconds": 7.056090779602528,
+      "learning_transitions_per_second": 3928.5319023115244,
+      "setup_plus_learning_seconds": 21.308214125223458
+    },
+    {
+      "repeat": 1,
+      "workers": 4,
+      "n_steps": 512,
+      "actual_transitions": 65536,
+      "setup_seconds": 3.330514998175204,
+      "learning_seconds": 34.40263299271464,
+      "collection_seconds": 27.40078179584816,
+      "optimization_seconds": 6.999975044280291,
+      "learning_transitions_per_second": 1904.9704717042555,
+      "setup_plus_learning_seconds": 37.73314799088985
+    },
+    {
+      "repeat": 2,
+      "workers": 4,
+      "n_steps": 512,
+      "actual_transitions": 65536,
+      "setup_seconds": 3.9791876152157784,
+      "learning_seconds": 34.512423149775714,
+      "collection_seconds": 27.48974302969873,
+      "optimization_seconds": 7.020765982568264,
+      "learning_transitions_per_second": 1898.9104217802771,
+      "setup_plus_learning_seconds": 38.49161076499149
+    },
+    {
+      "repeat": 2,
+      "workers": 16,
+      "n_steps": 128,
+      "actual_transitions": 65536,
+      "setup_seconds": 3.7780685550533235,
+      "learning_seconds": 16.957742732949555,
+      "collection_seconds": 9.88799051195383,
+      "optimization_seconds": 7.067359731066972,
+      "learning_transitions_per_second": 3864.66530552212,
+      "setup_plus_learning_seconds": 20.73581128800288
+    }
+  ],
+  "caveats": [
+    "Collection includes policy inference, IPC, normalization and GAE, not just physics.",
+    "Optimization includes minibatches and PPO logging computations.",
+    "No validation, checkpoint IO or video inside learn timing.",
+    "Equal aggregate rollout size changes per-environment trajectory length and GAE boundaries.",
+    "Timing does not establish equal sample efficiency or learned quality.",
+    "All runs share one allocation; billed cores exceed active workers in smaller cases."
+  ]
+}
