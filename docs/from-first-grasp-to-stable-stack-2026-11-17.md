@@ -1237,3 +1237,52 @@ Grasp rate stays 100% and mean maximum stage is unchanged (2.20–2.32).
 git pull origin lito
 sbatch train-bc-stdfloor.slurm runs/demonstrations/stack4cm-62740340
 ```
+
+### 19.10 Input-spread floor: negative result (measured)
+
+Training job **62741645** (exit 0:0, 42–52 s per seed) applied the floor to the same 12 inputs on all three seeds: wrist joint angle, four cube-quaternion components, two cube angular velocities, three target-position components and two joint leads. Audit **62741648** reproduced every per-pose result.
+
+| Seed | Baseline (62740395) | With floor (62741645) | Mean max stage, floor |
+|---|---:|---:|---:|
+| 0 | 1/50 | 0/50 | 2.26 |
+| 1 | 6/50 | 0/50 | 2.06 |
+| 2 | 6/50 | 2/50 | 2.42 |
+| Pooled | 13/150 | 2/150 | |
+
+By the reading declared in 19.9 this is **not an improvement; it is a clear decrease**. Grasp rate stays 100%. In seed 2, grasp loss after lift is almost unchanged (36 of 48 failures vs 38 of 44), although more episodes now reach a supported, aligned state (18 vs 2).
+
+**Interpretation:** removing the extreme orientation inputs did not stop the mid-carry losses. The clipping in 19.5 was most likely a side effect of the failure, not its cause. The floor is not adopted. The full audit archive is `results/imitation-62741645-audit-62741648/`.
+
+### 19.11 Expert compared with students on the same 50 poses (local, descriptive)
+
+The scripted expert was replayed locally on the 50 development poses (50/50 successes) and compared with the baseline students' saved traces. "Lift" means the first upward command (dz > 0.3) after the first close command. "Held" means the stretch after the cube first rises 1 cm while it stays grasped.
+
+| Measure (median) | Expert | Student 0 | Student 1 | Student 2 |
+|---|---:|---:|---:|---:|
+| Steps from close command to lift | 8 (always) | 3 | 6 | 2 |
+| Both pads touching at lift | 50/50 | < half | ≥ half | < half |
+| Finger opening at lift | 0.604 | 0.631 | 0.605 | 0.706 |
+| Steps held after lift | 55 (to placement) | 44 | 29 | 52 |
+| Peak cube speed / tilt while held | 0.53 m/s / 1.6° | 0.52 / 1.7° | 0.51 / 1.5° | 0.52 / 1.8° |
+| Steps with only one pad touching while held | 2% | 6% | 4% | 4% |
+| Mean commanded xy speed while held | 0.22 | 0.36 | 0.36 | 0.31 |
+
+- The carry is **not more violent** than the expert's: peak cube speed and tilt match.
+- The clearest difference is **lifting before the grasp has formed**. The expert always waits exactly 8 steps, decided by a step counter the student cannot see, and lifts with both pads touching. Students 0 and 2 typically lift after 2–3 steps, often with the fingers still opening wider than the cube.
+- However, within each seed, successful and failed episodes do not differ clearly in this timing (19.3). Early lifting is therefore a demonstrated imitation error, but not yet shown to be the cause of the slips.
+
+### 19.12 Where the imitation track stands
+
+Three single-factor tests on the imitation students give no usable improvement:
+
+1. the baseline itself: 13/150;
+2. gripper snapping: 17/150, no clear effect;
+3. the input-spread floor: 2/150, worse.
+
+The consistent picture is a **memoryless student copying a stateful teacher**. The expert's phase, timers and latched waypoints decide its actions, and the student cannot observe them, so it averages conflicting targets at phase boundaries (close → lift, carry → lower → release). More data from the same teacher, longer training or input rescaling do not remove that ambiguity.
+
+**Options for the next declared step (choose one):**
+
+- **A. Expert-initialised PPO.** Start PPO from a baseline imitation student, keeping its sub-millimetre centring, and let the reward correct the grasp-and-hold timing. Needs a small initial action noise and a short critic warm-up so the first updates do not erase the imitation behaviour. Compare against the pure-PPO controls on equal PPO interactions, plus the stated demonstration cost.
+- **B. Make the teacher observable, then relabel (DAgger-style).** Rewrite the expert's phase decisions so they depend only on what the student observes, for example lift when both pads touch and the fingers have stopped closing, instead of after 8 steps. Re-verify it on 200 poses, then let it label the states the student actually visits.
+- **C. Stop here** and report imitation as a diagnosed negative baseline beside the pure-PPO results.

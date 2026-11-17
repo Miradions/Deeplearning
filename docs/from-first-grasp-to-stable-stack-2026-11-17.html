@@ -2191,4 +2191,128 @@ trial:   weight = 0.5
 <pre><code class="language-bash">git pull origin lito
 sbatch train-bc-stdfloor.slurm runs/demonstrations/stack4cm-62740340
 </code></pre>
+
+<h3 id="1910-input-spread-floor-negative-result-measured">19.10 Input-spread floor: negative result (measured)</h3>
+<p>Training job <strong>62741645</strong> (exit 0:0, 42–52 s per seed) applied the floor to the same 12 inputs on all three seeds: wrist joint angle, four cube-quaternion components, two cube angular velocities, three target-position components and two joint leads. Audit <strong>62741648</strong> reproduced every per-pose result.</p>
+<table>
+<thead>
+<tr>
+<th>Seed</th>
+<th style="text-align: right;">Baseline (62740395)</th>
+<th style="text-align: right;">With floor (62741645)</th>
+<th style="text-align: right;">Mean max stage, floor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1/50</td>
+<td style="text-align: right;">0/50</td>
+<td style="text-align: right;">2.26</td>
+</tr>
+<tr>
+<td>1</td>
+<td style="text-align: right;">6/50</td>
+<td style="text-align: right;">0/50</td>
+<td style="text-align: right;">2.06</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">6/50</td>
+<td style="text-align: right;">2/50</td>
+<td style="text-align: right;">2.42</td>
+</tr>
+<tr>
+<td>Pooled</td>
+<td style="text-align: right;">13/150</td>
+<td style="text-align: right;">2/150</td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>By the reading declared in 19.9 this is <strong>not an improvement; it is a clear decrease</strong>. Grasp rate stays 100%. In seed 2, grasp loss after lift is almost unchanged (36 of 48 failures vs 38 of 44), although more episodes now reach a supported, aligned state (18 vs 2).</p>
+<p><strong>Interpretation:</strong> removing the extreme orientation inputs did not stop the mid-carry losses. The clipping in 19.5 was most likely a side effect of the failure, not its cause. The floor is not adopted. The full audit archive is <code>results/imitation-62741645-audit-62741648/</code>.</p>
+<h3 id="1911-expert-compared-with-students-on-the-same-50-poses-local-descriptive">19.11 Expert compared with students on the same 50 poses (local, descriptive)</h3>
+<p>The scripted expert was replayed locally on the 50 development poses (50/50 successes) and compared with the baseline students' saved traces. "Lift" means the first upward command (dz &gt; 0.3) after the first close command. "Held" means the stretch after the cube first rises 1 cm while it stays grasped.</p>
+<table>
+<thead>
+<tr>
+<th>Measure (median)</th>
+<th style="text-align: right;">Expert</th>
+<th style="text-align: right;">Student 0</th>
+<th style="text-align: right;">Student 1</th>
+<th style="text-align: right;">Student 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Steps from close command to lift</td>
+<td style="text-align: right;">8 (always)</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>Both pads touching at lift</td>
+<td style="text-align: right;">50/50</td>
+<td style="text-align: right;">&lt; half</td>
+<td style="text-align: right;">≥ half</td>
+<td style="text-align: right;">&lt; half</td>
+</tr>
+<tr>
+<td>Finger opening at lift</td>
+<td style="text-align: right;">0.604</td>
+<td style="text-align: right;">0.631</td>
+<td style="text-align: right;">0.605</td>
+<td style="text-align: right;">0.706</td>
+</tr>
+<tr>
+<td>Steps held after lift</td>
+<td style="text-align: right;">55 (to placement)</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">52</td>
+</tr>
+<tr>
+<td>Peak cube speed / tilt while held</td>
+<td style="text-align: right;">0.53 m/s / 1.6°</td>
+<td style="text-align: right;">0.52 / 1.7°</td>
+<td style="text-align: right;">0.51 / 1.5°</td>
+<td style="text-align: right;">0.52 / 1.8°</td>
+</tr>
+<tr>
+<td>Steps with only one pad touching while held</td>
+<td style="text-align: right;">2%</td>
+<td style="text-align: right;">6%</td>
+<td style="text-align: right;">4%</td>
+<td style="text-align: right;">4%</td>
+</tr>
+<tr>
+<td>Mean commanded xy speed while held</td>
+<td style="text-align: right;">0.22</td>
+<td style="text-align: right;">0.36</td>
+<td style="text-align: right;">0.36</td>
+<td style="text-align: right;">0.31</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The carry is <strong>not more violent</strong> than the expert's: peak cube speed and tilt match.</li>
+<li>The clearest difference is <strong>lifting before the grasp has formed</strong>. The expert always waits exactly 8 steps, decided by a step counter the student cannot see, and lifts with both pads touching. Students 0 and 2 typically lift after 2–3 steps, often with the fingers still opening wider than the cube.</li>
+<li>However, within each seed, successful and failed episodes do not differ clearly in this timing (19.3). Early lifting is therefore a demonstrated imitation error, but not yet shown to be the cause of the slips.</li>
+</ul>
+<h3 id="1912-where-the-imitation-track-stands">19.12 Where the imitation track stands</h3>
+<p>Three single-factor tests on the imitation students give no usable improvement:</p>
+<ol>
+<li>the baseline itself: 13/150;</li>
+<li>gripper snapping: 17/150, no clear effect;</li>
+<li>the input-spread floor: 2/150, worse.</li>
+</ol>
+<p>The consistent picture is a <strong>memoryless student copying a stateful teacher</strong>. The expert's phase, timers and latched waypoints decide its actions, and the student cannot observe them, so it averages conflicting targets at phase boundaries (close → lift, carry → lower → release). More data from the same teacher, longer training or input rescaling do not remove that ambiguity.</p>
+<p><strong>Options for the next declared step (choose one):</strong></p>
+<ul>
+<li><strong>A. Expert-initialised PPO.</strong> Start PPO from a baseline imitation student, keeping its sub-millimetre centring, and let the reward correct the grasp-and-hold timing. Needs a small initial action noise and a short critic warm-up so the first updates do not erase the imitation behaviour. Compare against the pure-PPO controls on equal PPO interactions, plus the stated demonstration cost.</li>
+<li><strong>B. Make the teacher observable, then relabel (DAgger-style).</strong> Rewrite the expert's phase decisions so they depend only on what the student observes, for example lift when both pads touch and the fingers have stopped closing, instead of after 8 steps. Re-verify it on 200 poses, then let it label the states the student actually visits.</li>
+<li><strong>C. Stop here</strong> and report imitation as a diagnosed negative baseline beside the pure-PPO results.</li>
+</ul>
 </main></body></html>
