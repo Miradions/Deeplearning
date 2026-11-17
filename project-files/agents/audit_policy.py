@@ -27,7 +27,7 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def inspect(run_dir, *, best=False, rotation_set, output_dir=None, limit=None):
+def inspect(run_dir, *, best=False, rotation_set, output_dir=None, limit=None, trace_only=False):
     run = repo_path(run_dir)
     cfg = make_stack_config(load_config(run / 'config.yaml')['env'])
     if cfg.action_mode != 'ee':
@@ -94,14 +94,14 @@ def inspect(run_dir, *, best=False, rotation_set, output_dir=None, limit=None):
             obs[OBS_LAYOUT['cube_quat']] = (1, 0, 0, 0)
             return actor(obs)
 
-        for name, poses in [('rotated', rotated), ('unrotated', unrotated)]:
+        for name, poses in ([] if trace_only else [('rotated', rotated), ('unrotated', unrotated)]):
             for masking, act in [('normal', actor), ('masked', masked)]:
                 label = f'{name}_{masking}'
                 summary, episodes = evaluate_on_poses(env, act, poses)
                 report['paired_evaluations'][label] = {'summary': summary, 'episodes': episodes}
                 print(label, 'success=', summary['success_rate'],
                       'grasp=', summary['grasp_rate'], flush=True)
-        for name in ('rotated', 'unrotated'):
+        for name in (() if trace_only else ('rotated', 'unrotated')):
             a = report['paired_evaluations'][f'{name}_normal']['episodes']
             b = report['paired_evaluations'][f'{name}_masked']['episodes']
             report[f'{name}_paired_success_changes'] = {
@@ -109,20 +109,43 @@ def inspect(run_dir, *, best=False, rotation_set, output_dir=None, limit=None):
                 'normal_success_masked_fail': sum(x['success'] and not y['success'] for x,y in zip(a,b)),
             }
         episodes = []
+        precision_rows = []
         with (out / 'traces.csv').open('x', newline='') as f:
             writer = None
             for episode, pose in enumerate(saved):
                 obs, _ = env.reset(seed=0, options={'movable_pose': pose})
                 total, max_stage = 0., 0
+                previous_command_opening = 1.0
+                previous_stage = 0
+                first_close = first_measured_close = None
                 events = {'ever_grasped': False, 'ever_lifted': False,
                           'ever_supported_aligned': False, 'ever_open_touching_on_target': False,
                           'ever_tilted_on_target': False, 'lost_grasp_after_lift': False}
                 for step in range(cfg.max_steps):
                     action = np.asarray(actor(obs))
+                    delta = obs[OBS_LAYOUT['pinch_to_cube']].copy()
+                    pre_opening = env._gripper_opening()
+                    closing_axis = env.kin.gripper_rotation(env._data)[:, 1]
+                    with torch.no_grad():
+                        tensor, _ = model.policy.obs_to_tensor(norm.normalize_obs(obs.copy()))
+                        raw_mean = model.policy.get_distribution(tensor).distribution.mean.cpu().numpy()[0]
+                    command_opening = .5 * (float(action[3]) + 1.)
+                    close_crossing = previous_command_opening >= cfg.release_aperture and command_opening < cfg.release_aperture
+                    pre = dict(pre_stage=previous_stage, pre_opening=pre_opening,
+                               command_opening=command_opening,
+                               command_close_crossing=bool(close_crossing),
+                               pre_closing_axis_error=float(delta @ closing_axis),
+                               **{f'pre_cube_minus_pinch_{k}': float(v) for k,v in zip('xyz',delta)},
+                               **{f'raw_mean_{k}': float(v) for k,v in zip(('x','y','z','grip'),raw_mean)})
+                    if close_crossing and first_close is None:
+                        first_close = dict(step=step+1, **pre)
                     obs, reward, terminated, truncated, info = env.step(action)
                     c = env._scan_contacts()
                     s = info['stack']
                     opening = env._gripper_opening()
+                    measured_crossing = pre_opening >= cfg.release_aperture and opening < cfg.release_aperture
+                    if measured_crossing and first_measured_close is None:
+                        first_measured_close = dict(step=step+1, **pre)
                     vel = np.asarray(env._data.qvel[env._free_dof_adr:env._free_dof_adr+6])
                     on_target = bool(s['supported'] and s['xy_error'] <= cfg.xy_tolerance)
                     events['lost_grasp_after_lift'] |= bool(events['ever_lifted'] and
@@ -138,20 +161,44 @@ def inspect(run_dir, *, best=False, rotation_set, output_dir=None, limit=None):
                                linear_speed=float(np.linalg.norm(vel[:3])),
                                angular_speed=float(np.linalg.norm(vel[3:])),
                                stable_steps=info['consecutive_stable_steps'],
-                               success=info['is_success'], **s,
+                               success=info['is_success'], measured_close_crossing=bool(measured_crossing), **pre, **s,
                                **{f'contact_{k}': v for k,v in c.items()},
                                **{f'action_{k}': float(v) for k,v in zip(('x','y','z','grip'),action)})
                     if writer is None:
                         writer = csv.DictWriter(f, fieldnames=list(row))
                         writer.writeheader()
                     writer.writerow(row)
+                    precision_rows.append(row)
+                    previous_command_opening = command_opening
+                    previous_stage = info['stage']
                     total += reward
                     max_stage = max(max_stage, info['stage'])
                     if terminated or truncated:
                         break
                 episodes.append(dict(episode=episode, pose=pose, success=info['is_success'],
                                      steps=step+1, max_stage=max_stage, total_return=total,
-                                     failure=info.get('failure'), events=events, final=row))
+                                     failure=info.get('failure'), events=events, final=row,
+                                     first_command_close=first_close,
+                                     first_measured_close=first_measured_close))
+        precision = {'warning': 'Saturation is descriptive. Closing errors are pre-step offsets; '
+                     'threshold crossings do not establish pad contact or a valid grasp.',
+                     'saturation_by_pre_stage': {}, 'first_closing_offsets': {}}
+        for stage in range(5):
+            selected = [r for r in precision_rows if r['pre_stage'] == stage]
+            if selected:
+                actions = np.array([[r[f'action_{k}'] for k in 'xyz'] for r in selected])
+                precision['saturation_by_pre_stage'][str(stage)] = {
+                    'steps': len(selected), 'fraction_abs_action_ge_0_999_xyz': (abs(actions)>=.999).mean(axis=0)}
+        for event in ('first_command_close','first_measured_close'):
+            precision['first_closing_offsets'][event] = {}
+            for label, success in [('success',True),('failure',False)]:
+                chosen = [e[event] for e in episodes if e['success']==success and e[event] is not None]
+                precision['first_closing_offsets'][event][label] = {
+                    'episodes_with_event': len(chosen),
+                    'median_abs_world_y_m': float(np.median([abs(r['pre_cube_minus_pinch_y']) for r in chosen])) if chosen else None,
+                    'median_abs_closing_axis_m': float(np.median([abs(r['pre_closing_axis_error']) for r in chosen])) if chosen else None}
+        report['precision_summary'] = precision
+        report['trace_only'] = trace_only
         report['trace_episodes'] = episodes
         failed = [e for e in episodes if not e['success']]
         report['trace_summary'] = {
@@ -166,6 +213,7 @@ def inspect(run_dir, *, best=False, rotation_set, output_dir=None, limit=None):
         print('ACTION_STD=', report['action_std_xyz_gripper'], flush=True)
         print('NORM_COUNT=', count, flush=True)
         print('TRACE_SUMMARY=', report['trace_summary'], flush=True)
+        print('PRECISION_SUMMARY=', precision, flush=True)
         print(f'AUDIT_DIR={out}', flush=True)
         return report
     finally:
@@ -181,6 +229,7 @@ if __name__ == '__main__':
     p.add_argument('--rotation-set', type=Path, required=True)
     p.add_argument('--output-dir', type=Path)
     p.add_argument('--limit', type=int, help='smoke-check only: limit pose count per condition')
+    p.add_argument('--trace-only', action='store_true', help='skip repeated paired rotation simulations')
     a = p.parse_args()
     inspect(a.run_dir, best=a.best, rotation_set=a.rotation_set,
-            output_dir=a.output_dir, limit=a.limit)
+            output_dir=a.output_dir, limit=a.limit, trace_only=a.trace_only)
