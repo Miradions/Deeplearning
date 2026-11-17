@@ -1,0 +1,88 @@
+{
+  "seed": 2,
+  "config": {
+    "name": "stack4cm_entropy_comparison_entropy0",
+    "env": {
+      "task": "stack",
+      "action_mode": "ee",
+      "reward_mode": "shaped",
+      "max_steps": 300,
+      "ready_pinch_xyz": [
+        0.2,
+        0.5,
+        0.08
+      ],
+      "spawn_xy_jitter": [
+        0.04,
+        0.04
+      ]
+    },
+    "ppo": {
+      "learning_rate": 0.0003,
+      "n_steps": 512,
+      "batch_size": 256,
+      "n_epochs": 10,
+      "gamma": 0.99,
+      "gae_lambda": 0.95,
+      "clip_range": 0.2,
+      "ent_coef": 0.0,
+      "policy_kwargs": {
+        "net_arch": [
+          64,
+          64
+        ]
+      },
+      "target_kl": 0.02
+    },
+    "train": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "total_timesteps": 1024000,
+      "n_envs": 4,
+      "vec_env": "subproc",
+      "torch_threads": 1,
+      "device": "cpu",
+      "checkpoint_freq": 50000,
+      "output_dir": "runs"
+    },
+    "normalize": {
+      "norm_obs": true,
+      "norm_reward": false,
+      "clip_obs": 10.0
+    },
+    "eval": {
+      "path": "project-files/evaluation/stack_check_4cm_v1.json",
+      "episodes": 50,
+      "freq": 50000
+    }
+  },
+  "versions": {
+    "python": "3.11.3",
+    "platform": "Linux-5.14.0-687.58.1.20260609.el9.x86_64-x86_64-with-glibc2.34",
+    "hostname": "m33c22n2",
+    "numpy": "1.25.1",
+    "gymnasium": "1.0.0",
+    "mujoco": "3.8.1",
+    "cpus_available": 4,
+    "slurm_job_id": "62735412",
+    "slurm_partition": "batch",
+    "git_commit": "d70395bc3aad477942376b5b6fef582e6b1a1fe9 (uncommitted changes)",
+    "dm-control": "1.0.41",
+    "gym-aloha": "0.1.5",
+    "PyYAML": "6.0",
+    "tensorboard": "2.15.1",
+    "imageio": "2.38.2",
+    "gym_aloha_commit": "6203fac50be47065056b69094e44308972202258",
+    "torch": "2.1.2",
+    "stable_baselines3": "2.4.1"
+  },
+  "source_run": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/runs/stack_jitter4cm_klguard_seed2_20261117T145740620114Z",
+  "source_model": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/runs/stack_jitter4cm_klguard_seed2_20261117T145740620114Z/best_model.zip",
+  "mode": "transfer",
+  "eval_sha256": "ea682c3be94335abbdab9c9cafda040ddcf3c99ed5a7a33a6ee98b840d40a6ad",
+  "eval_episodes": 50,
+  "started_utc": "2026-11-17T15:52:04.667524+00:00"
+}
