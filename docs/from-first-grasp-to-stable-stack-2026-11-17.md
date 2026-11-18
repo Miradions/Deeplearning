@@ -12,6 +12,8 @@ This is a consolidated record, not a transcript or a claim that every course req
 
 > **Code-level review added (17 November 2026):** [Section 12](#12-code-level-review-likely-causes-and-proposed-fixes) gives likely causes for the open problems in sections 5 and 7, a quick check for each and proposed fixes. They are hypotheses until the checks are run. Nothing in section 12 has been run on VSC yet, and no project code has been changed.
 
+> **Latest result (2026-11-18):** [Section 22.1](#221-result-ppo-from-imitation-beats-pure-ppo-on-untouched-poses-measured): PPO initialised from imitation with a decaying imitation loss scores **72.5% / 95% / 96%** on an untouched 200-pose ±4 cm test (pooled 87.8%) vs **69% / 83%** for pure PPO (pooled 76%), and 48% vs 30% zero-shot on the wide position set. Sections 19–21 explain why (gripper self-centring hid imprecision up to ±3 cm; imitation centres, PPO holds).
+>
 > **Latest evidence and plan:** [Section 18](#18-vsc-behavior-cloning-baseline-expert-success-did-not-transfer-to-the-students) records the completed demonstration collection and fresh three-seed behavior-cloning baseline. Section 17 contains the preceding longer-PPO attempt; section 16 contains flatness and HPC results. Earlier sections are preserved as the historical review and investigation record. The coach meeting was **cancelled**, as reported by the user; no next action depends on that meeting.
 
 ## 1. Current position in one page
@@ -1455,3 +1457,65 @@ All are scored on identical poses, so comparisons are paired.
 A second, descriptive pass scores the same models zero-shot on the wide position set (X ±5, Y ±10 cm, 50 poses), which no model was trained on.
 
 **Use rule:** this 200-pose set is used once for this locked comparison. After any further tuning it is no longer untouched.
+
+### 22.1 Result: PPO from imitation beats pure PPO on untouched poses (measured)
+
+Job **62742200** completed with exit 0:0 in 3 min 33 s. The archive is `results/final-test-62742200/`. All checkpoints are final; none was selected.
+
+**Untouched ±4 cm test, 200 poses:**
+
+| Model | Success | Wilson 95% CI | \|Y\| < 1.5 cm | 1.5–3 cm | **> 3 cm** |
+|---|---:|---|---:|---:|---:|
+| PPO from imitation, seed 0 | 145/200 (72.5%) | 65.9–78.2% | 54/67 | 55/82 | 36/51 |
+| PPO from imitation, seed 1 | **190/200 (95.0%)** | 91.0–97.3% | 65/67 | 79/82 | 46/51 |
+| PPO from imitation, seed 2 | **192/200 (96.0%)** | 92.3–98.0% | 67/67 | 79/82 | 46/51 |
+| Pure PPO, seed 0 | 138/200 (69.0%) | 62.3–75.0% | 60/67 | 58/82 | 20/51 |
+| Pure PPO, seed 2 | 166/200 (83.0%) | 77.2–87.6% | 64/67 | 68/82 | 34/51 |
+
+Pooled over seeds:
+
+- **PPO from imitation: 527/600 (87.8%)**, three seeds and no curriculum;
+- **pure PPO: 304/400 (76.0%)**, two selected seeds after the full curriculum;
+- at |Y| > 3 cm, where centring is needed: **128/153 (84%) vs 54/102 (53%)**;
+- every one of the 200 poses is solved by at least one imitation-initialised seed; 17 poses are solved by neither pure-PPO policy.
+
+**Paired comparisons** (exact McNemar, same poses; counts are poses won only by the first / only by the second):
+
+| Comparison | Only first | Only second | p |
+|---|---:|---:|---:|
+| from-imitation s1 vs pure s2 | 30 | 6 | 7×10⁻⁵ |
+| from-imitation s2 vs pure s2 | 33 | 7 | 4×10⁻⁵ |
+| from-imitation s1 / s2 vs pure s0 | 57 / 58 | 5 / 4 | < 10⁻¹¹ |
+| from-imitation s0 vs pure s0 | 41 | 34 | 0.49 |
+| from-imitation s0 vs pure s2 | 27 | 48 | 0.02 (pure better) |
+
+Seed 0 of the new method is the weak one. It is still rising at the end of training (section 21.1) and is not better than pure PPO on its own.
+
+**Zero-shot wide position set** (X ±5, Y ±10 cm, 50 poses; no model trained there; descriptive):
+
+| Model | Success | \|Y\| > 3 cm (up to 10 cm) |
+|---|---:|---:|
+| PPO from imitation, s0 / s1 / s2 | 19 / 23 / 30 of 50 (38 / 46 / 60%) | 7 / 7 / 16 of 34 |
+| Pure PPO, s0 / s2 | 12 / 18 of 50 (24 / 36%) | 1 / 6 of 34 |
+
+Pooled 72/150 (48%) vs 30/100 (30%). Far-offset poses: 30/102 vs 7/68.
+
+**Conclusion:**
+
+- On never-used poses, imitation-initialised PPO with a decaying imitation loss outperforms the pure-PPO pipeline. The gain is concentrated where precise centring matters (|Y| > 3 cm). It also needed only about 1M interactions per seed plus 20,958 demonstration transitions, versus a multi-stage curriculum.
+- Two of three seeds are significantly better than both pure-PPO policies. The third is comparable to the weaker pure-PPO policy.
+- It also transfers better to the wider, untrained range, although that is still far from solved (38–60%).
+
+**What this does not establish:**
+
+- robustness to cube rotation;
+- the original ready pose;
+- that the schedule settings are optimal; the temporary collapse at 200–450k suggests they are not.
+
+The ±4 cm test set has now been used and is no longer untouched for later tuning.
+
+**Next steps, in order:**
+
+1. Extend the same method to the wide range: demonstrations at the wide range, then imitation, then PPO.
+2. Add cube rotation.
+3. Optionally try a smoother imitation-loss decay to avoid the mid-run collapse. Each is a separately declared run.
