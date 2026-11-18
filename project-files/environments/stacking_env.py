@@ -110,6 +110,9 @@ class StackConfig:
     # --- start-state randomisation (scope ladder step 2) ----------------------------
     spawn_xy_jitter: tuple[float, float] = (0.0, 0.0)   # uniform half-ranges [m]
     spawn_yaw_jitter: float = 0.0                       # uniform half-range [rad]
+    # Optional target-cube randomisation around ``target_xyz`` (zero keeps it fixed).
+    target_xy_jitter: tuple[float, float] = (0.0, 0.0)  # uniform half-ranges [m]
+    min_cube_separation: float = 0.10   # minimum xy centre distance between the cubes [m]
 
     # --- reward ---------------------------------------------------------------------
     reward_mode: str = 'shaped'         # 'shaped' or 'sparse'
@@ -140,6 +143,42 @@ class StackConfig:
             raise ValueError('carry_flatness_weight must be finite and in [0, 1]')
         if not np.isfinite(self.carry_flatness_scale_deg) or self.carry_flatness_scale_deg <= 0:
             raise ValueError('carry_flatness_scale_deg must be finite and positive')
+        if len(self.target_xy_jitter) != 2 or min(self.target_xy_jitter) < 0:
+            raise ValueError('target_xy_jitter must be two nonnegative half-ranges')
+        if not self.min_cube_separation >= self.cube_edge * 1.5:
+            raise ValueError('min_cube_separation must keep the cubes clearly apart')
+
+
+def sample_start(cfg: StackConfig, rng) -> np.ndarray:
+    """Sample a start: movable pose (xyz + quaternion) followed by target x, y.
+
+    Movable position/yaw and target position are drawn uniformly from their
+    half-ranges; draws closer than ``min_cube_separation`` are rejected. With zero
+    target jitter the target stays at ``target_xyz`` and no rejection can occur
+    unless the movable range itself reaches the target.
+    """
+    jx, jy = cfg.spawn_xy_jitter
+    tx, ty = cfg.target_xy_jitter
+    for _ in range(10000):
+        x = cfg.movable_xyz[0] + (rng.uniform(-jx, jx) if jx > 0 else 0.0)
+        y = cfg.movable_xyz[1] + (rng.uniform(-jy, jy) if jy > 0 else 0.0)
+        yaw = rng.uniform(-cfg.spawn_yaw_jitter, cfg.spawn_yaw_jitter) if cfg.spawn_yaw_jitter > 0 else 0.0
+        gx = cfg.target_xyz[0] + (rng.uniform(-tx, tx) if tx > 0 else 0.0)
+        gy = cfg.target_xyz[1] + (rng.uniform(-ty, ty) if ty > 0 else 0.0)
+        if np.hypot(x - gx, y - gy) >= cfg.min_cube_separation:
+            return np.array([x, y, cfg.movable_xyz[2], np.cos(yaw / 2), 0.0, 0.0,
+                             np.sin(yaw / 2), gx, gy], dtype=np.float64)
+    raise ValueError('Could not sample cube positions satisfying min_cube_separation')
+
+
+def split_start(cfg: StackConfig, start) -> tuple[np.ndarray, np.ndarray]:
+    """Return (movable 7-pose, target xyz) from a 7- or 9-value start."""
+    start = np.asarray(start, dtype=np.float64)
+    if start.shape == (7,):
+        return start.copy(), np.array(cfg.target_xyz, dtype=np.float64)
+    if start.shape == (9,):
+        return start[:7].copy(), np.array([start[7], start[8], cfg.target_xyz[2]], dtype=np.float64)
+    raise ValueError('A start pose must have 7 values (xyz + quaternion) or 9 (+ target x, y)')
 
 
 class StackingTask(BimanualViperXTask):
@@ -151,6 +190,7 @@ class StackingTask(BimanualViperXTask):
         self.initial_movable_pose = np.array(
             [*config.movable_xyz, 1.0, 0.0, 0.0, 0.0], dtype=np.float64
         )
+        self.initial_target_xyz = np.array(config.target_xyz, dtype=np.float64)
         # Raw 16-value qpos (6 joints + 2 finger slides per arm); StackingEnv overwrites
         # the active arm with its ready pose when start_pose == 'ready'.
         self.initial_arm_qpos = np.array(START_ARM_POSE, dtype=np.float64)
@@ -159,7 +199,10 @@ class StackingTask(BimanualViperXTask):
         # Updating the named free joint does not assume fixed qpos[16:] offsets.
         joint_id = physics.model.name2id('red_box_joint', 'joint')
         qadr = int(physics.model.jnt_qposadr[joint_id])
+        target_body = physics.model.name2id('stack_target', 'body')
         with physics.reset_context():
+            # The target cube is a static body; its position is a model parameter.
+            physics.model.body_pos[target_body] = self.initial_target_xyz
             physics.data.qpos[:16] = self.initial_arm_qpos
             physics.data.ctrl[:] = self.initial_arm_qpos
             physics.data.qpos[qadr:qadr + 7] = self.initial_movable_pose
@@ -443,6 +486,8 @@ class StackingEnv(gym.Env):
     # --------------------------------------------------------------------- episode
     def _sample_movable_pose(self) -> np.ndarray:
         cfg = self.config
+        if any(cfg.target_xy_jitter):
+            return sample_start(cfg, self.np_random)
         jx, jy = cfg.spawn_xy_jitter
         x = cfg.movable_xyz[0] + self.np_random.uniform(-jx, jx) if jx > 0 else cfg.movable_xyz[0]
         y = cfg.movable_xyz[1] + self.np_random.uniform(-jy, jy) if jy > 0 else cfg.movable_xyz[1]
@@ -454,12 +499,14 @@ class StackingEnv(gym.Env):
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         if options and 'movable_pose' in options:
-            pose = np.asarray(options['movable_pose'], dtype=np.float64)
-            if pose.shape != (7,):
-                raise ValueError('movable_pose must have 7 values (xyz + quaternion)')
+            start = np.asarray(options['movable_pose'], dtype=np.float64)
+            if start.shape not in ((7,), (9,)):
+                raise ValueError('movable_pose must have 7 values (xyz + quaternion) or 9 (+ target x, y)')
         else:
-            pose = self._sample_movable_pose()
+            start = self._sample_movable_pose()
+        pose, target = split_start(self.config, start)
         self._task.initial_movable_pose = pose.copy()
+        self._task.initial_target_xyz = target
         self._dm_env.reset()
         self._hold = BimanualViperXTask.get_qpos(self.physics).copy()
         self._target_q = self.kin.joint_positions(self._data)

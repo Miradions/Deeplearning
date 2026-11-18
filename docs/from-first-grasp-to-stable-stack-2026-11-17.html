@@ -2889,4 +2889,86 @@ bash run-wide-pipeline.sh
 <li><strong>Not established:</strong> cube rotation, the original or a random robot start pose, and physical variation (mass, friction, size).</li>
 </ul>
 <p><strong>Next declared step:</strong> cube rotation (yaw ±45°) at the wide range with the same pipeline. The expert stacked 20/20 with yaw ±45° in the original environment checks, and it never reads the cube orientation (section 12).</p>
+
+<h2 id="24-declared-experiment-both-cubes-in-random-positions">24. Declared experiment: both cubes in random positions</h2>
+<p><strong>Why:</strong> until now only the picked-up cube was randomised. The target cube always stood at (0.08, 0.50) m and was a fixed body in the scene. This step randomises both cubes.</p>
+<p><strong>Environment change</strong> (<code>stacking_env.py</code>):</p>
+<ul>
+<li><strong>New settings:</strong><ul>
+<li><code>target_xy_jitter</code> (default (0, 0), so the target stays fixed);</li>
+<li><code>min_cube_separation</code> (default 0.10 m between cube centres).</li>
+</ul>
+</li>
+<li><strong>Moving the target:</strong> it is still a static body, and its position is set at every reset (<code>body_pos</code> inside the reset context).</li>
+<li><strong>Start poses:</strong> may now have 9 values, the movable pose followed by target x and y. Seven-value poses keep the target at <code>target_xyz</code>, as before.</li>
+<li><strong>Unchanged behaviour (verified):</strong> replaying the expert on five ±4 cm test poses gives a bit-identical trajectory hash before and after the change. The environment test script and unit tests pass.</li>
+<li><strong>Supporting changes:</strong><ul>
+<li>the pose-set generator, demonstration collector and imitation data checks accept 9-value starts;</li>
+<li>the collector rejects any demonstration start that coincides with a development start, comparing movable pose and target together.</li>
+</ul>
+</li>
+</ul>
+<p><strong>Task distribution:</strong></p>
+<ul>
+<li>picked-up cube: X ±5, Y ±10 cm around (0.20, 0.50);</li>
+<li>target cube: X ±4, Y ±10 cm around (0.08, 0.50);</li>
+<li>centres at least 10 cm apart;</li>
+<li>zero yaw, easy ready pose.</li>
+</ul>
+<p><strong>Expert check (local, measured):</strong></p>
+<ul>
+<li>196/200 on independent random starts (seed 1);</li>
+<li>594/600 on the exact demonstration starts (seed 20261195);</li>
+<li>all failures were placed correctly but ended just over the 5° tilt limit (5.1–5.5°), as in section 23.</li>
+</ul>
+<p><strong>Pipeline</strong> (<code>run-both-pipeline.sh</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Launcher</th>
+<th>Setting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Demonstrations</td>
+<td><code>collect-demonstrations-both.slurm</code></td>
+<td>600 episodes, seed 20261195, <code>bc_stack_both.yaml</code>, gate ≥ 95% usable</td>
+</tr>
+<tr>
+<td>2. Imitation</td>
+<td><code>train-bc-wide.slurm</code></td>
+<td>unchanged protocol, failed demonstrations excluded from fitting</td>
+</tr>
+<tr>
+<td>3. PPO from imitation</td>
+<td><code>train-ppo-from-bc.slurm BC_JOB 3072000</code></td>
+<td>same method as sections 21 and 23, budget <strong>3,072,000</strong> per seed</td>
+</tr>
+<tr>
+<td>4. Untouched test</td>
+<td><code>evaluate-final-test-both.slurm</code></td>
+<td><code>stack_test_both_v1.json</code>, 200 starts, seed 20261194</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Settings and data:</strong></p>
+<ul>
+<li><strong>Development monitoring:</strong> <code>stack_dev_both_v1.json</code>, 50 starts, seed 20261193.</li>
+<li><strong>Why 3,072,000:</strong> the target position adds two more varying inputs and different carry paths. The budget is fixed in advance, not adjusted after seeing curves.</li>
+<li><strong>Zero-shot baselines:</strong> the wide fixed-target models (job 62743132) are also scored on the same test. They have only ever seen one target position, so they are expected to fail.</li>
+</ul>
+<p><strong>Pre-declared reading:</strong> success if at least 2 of 3 seeds reach ≥ 80% on the untouched both-random test. Expert reference: 98–99%.</p>
+<p><strong>Local engineering check:</strong></p>
+<ul>
+<li>the full 600-episode collection: 594 usable, 68,930 transitions, about 1 min;</li>
+<li>a 2-epoch imitation fit excluding the 6 failed episodes: 475 training and 119 held-out episodes;</li>
+<li>a short PPO-from-imitation run that first reproduced its student.</li>
+</ul>
+<p>This checks the code path only.</p>
+<p><strong>To run on VSC:</strong></p>
+<pre><code class="language-bash">git pull origin lito
+bash run-both-pipeline.sh
+</code></pre>
 </main></body></html>

@@ -149,10 +149,11 @@ def load_eval_set(path: str | Path = DEFAULT_EVAL_SET) -> dict:
     with open(path, encoding='utf-8') as handle:
         data = json.load(handle)
     poses = np.asarray(data['poses'], dtype=np.float64)
-    if poses.ndim != 2 or poses.shape[1] != 7 or not len(poses):
-        raise ValueError('Evaluation set must contain poses of 7 values (xyz + quaternion)')
+    if poses.ndim != 2 or poses.shape[1] not in (7, 9) or not len(poses):
+        raise ValueError('Evaluation set must contain poses of 7 values (xyz + quaternion) '
+                         'or 9 values (+ target x, y)')
     if not np.all(np.isfinite(poses)) or not np.allclose(
-            np.linalg.norm(poses[:, 3:], axis=1), 1.0, atol=1e-5):
+            np.linalg.norm(poses[:, 3:7], axis=1), 1.0, atol=1e-5):
         raise ValueError('Evaluation poses must be finite with unit quaternions')
     data['poses'] = poses
     return data

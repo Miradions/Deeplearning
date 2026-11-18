@@ -1604,3 +1604,64 @@ All four chained jobs completed with exit 0:0:
 - **Not established:** cube rotation, the original or a random robot start pose, and physical variation (mass, friction, size).
 
 **Next declared step:** cube rotation (yaw ±45°) at the wide range with the same pipeline. The expert stacked 20/20 with yaw ±45° in the original environment checks, and it never reads the cube orientation (section 12).
+
+## 24. Declared experiment: both cubes in random positions
+
+**Why:** until now only the picked-up cube was randomised. The target cube always stood at (0.08, 0.50) m and was a fixed body in the scene. This step randomises both cubes.
+
+**Environment change** (`stacking_env.py`):
+
+- **New settings:**
+    - `target_xy_jitter` (default (0, 0), so the target stays fixed);
+    - `min_cube_separation` (default 0.10 m between cube centres).
+- **Moving the target:** it is still a static body, and its position is set at every reset (`body_pos` inside the reset context).
+- **Start poses:** may now have 9 values, the movable pose followed by target x and y. Seven-value poses keep the target at `target_xyz`, as before.
+- **Unchanged behaviour (verified):** replaying the expert on five ±4 cm test poses gives a bit-identical trajectory hash before and after the change. The environment test script and unit tests pass.
+- **Supporting changes:**
+    - the pose-set generator, demonstration collector and imitation data checks accept 9-value starts;
+    - the collector rejects any demonstration start that coincides with a development start, comparing movable pose and target together.
+
+**Task distribution:**
+
+- picked-up cube: X ±5, Y ±10 cm around (0.20, 0.50);
+- target cube: X ±4, Y ±10 cm around (0.08, 0.50);
+- centres at least 10 cm apart;
+- zero yaw, easy ready pose.
+
+**Expert check (local, measured):**
+
+- 196/200 on independent random starts (seed 1);
+- 594/600 on the exact demonstration starts (seed 20261195);
+- all failures were placed correctly but ended just over the 5° tilt limit (5.1–5.5°), as in section 23.
+
+**Pipeline** (`run-both-pipeline.sh`):
+
+| Step | Launcher | Setting |
+|---|---|---|
+| 1. Demonstrations | `collect-demonstrations-both.slurm` | 600 episodes, seed 20261195, `bc_stack_both.yaml`, gate ≥ 95% usable |
+| 2. Imitation | `train-bc-wide.slurm` | unchanged protocol, failed demonstrations excluded from fitting |
+| 3. PPO from imitation | `train-ppo-from-bc.slurm BC_JOB 3072000` | same method as sections 21 and 23, budget **3,072,000** per seed |
+| 4. Untouched test | `evaluate-final-test-both.slurm` | `stack_test_both_v1.json`, 200 starts, seed 20261194 |
+
+**Settings and data:**
+
+- **Development monitoring:** `stack_dev_both_v1.json`, 50 starts, seed 20261193.
+- **Why 3,072,000:** the target position adds two more varying inputs and different carry paths. The budget is fixed in advance, not adjusted after seeing curves.
+- **Zero-shot baselines:** the wide fixed-target models (job 62743132) are also scored on the same test. They have only ever seen one target position, so they are expected to fail.
+
+**Pre-declared reading:** success if at least 2 of 3 seeds reach ≥ 80% on the untouched both-random test. Expert reference: 98–99%.
+
+**Local engineering check:**
+
+- the full 600-episode collection: 594 usable, 68,930 transitions, about 1 min;
+- a 2-epoch imitation fit excluding the 6 failed episodes: 475 training and 119 held-out episodes;
+- a short PPO-from-imitation run that first reproduced its student.
+
+This checks the code path only.
+
+**To run on VSC:**
+
+```bash
+git pull origin lito
+bash run-both-pipeline.sh
+```

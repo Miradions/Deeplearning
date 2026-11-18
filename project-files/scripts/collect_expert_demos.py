@@ -15,7 +15,7 @@ import yaml
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from agents.common import collect_versions,load_config,load_eval_set,make_stack_config,write_json
 from agents.train_ppo import repo_path
-from environments.stacking_env import StackingEnv
+from environments.stacking_env import StackingEnv,sample_start,split_start
 from environments.scripted_policy import ScriptedStackPolicy
 
 
@@ -28,7 +28,11 @@ def collect(config_path,output_dir,episodes=200,seed=20261126,min_success_rate=1
     if cfg.task!='stack' or cfg.action_mode!='ee':raise ValueError('Stack/EE demonstrations required')
     validation=repo_path(config['eval']['path'])
     evaluation=load_eval_set(validation)
-    excluded=np.vstack([evaluation['poses'],evaluation['nominal_pose']])
+    random_target=any(cfg.target_xy_jitter)
+    def as_start(p):
+        # Compare starts as movable pose + target xy, so 7- and 9-value sets mix safely.
+        m,t=split_start(cfg,p);return np.concatenate([m,t[:2]])
+    excluded=np.vstack([as_start(p) for p in [*evaluation['poses'],evaluation['nominal_pose']]])
     output=repo_path(output_dir)
     output.mkdir(parents=True,exist_ok=False)
     (output/'config.yaml').write_text(yaml.safe_dump(config,sort_keys=False),encoding='utf-8')
@@ -38,12 +42,15 @@ def collect(config_path,output_dir,episodes=200,seed=20261126,min_success_rate=1
     jx,jy=cfg.spawn_xy_jitter
     for _ in range(episodes):
         for attempt in range(10000):
-            x=round(cfg.movable_xyz[0]+rng.uniform(-jx,jx),5)
-            y=round(cfg.movable_xyz[1]+rng.uniform(-jy,jy),5)
-            yaw=rng.uniform(-cfg.spawn_yaw_jitter,cfg.spawn_yaw_jitter)
-            pose=np.array([x,y,cfg.movable_xyz[2],np.cos(yaw/2),0.,0.,np.sin(yaw/2)])
-            existing=np.vstack([excluded,*poses]) if poses else excluded
-            if not np.any(np.all(np.isclose(existing,pose,atol=1e-7,rtol=0),axis=1)):
+            if random_target:
+                pose=sample_start(cfg,rng);pose[[0,1,7,8]]=np.round(pose[[0,1,7,8]],5)
+            else:
+                x=round(cfg.movable_xyz[0]+rng.uniform(-jx,jx),5)
+                y=round(cfg.movable_xyz[1]+rng.uniform(-jy,jy),5)
+                yaw=rng.uniform(-cfg.spawn_yaw_jitter,cfg.spawn_yaw_jitter)
+                pose=np.array([x,y,cfg.movable_xyz[2],np.cos(yaw/2),0.,0.,np.sin(yaw/2)])
+            existing=np.vstack([excluded,*[as_start(p) for p in poses]]) if poses else excluded
+            if not np.any(np.all(np.isclose(existing,as_start(pose),atol=1e-7,rtol=0),axis=1)):
                 poses.append(pose);break
         else:raise ValueError('Cannot generate enough distinct demonstration poses outside development set')
     obs_rows=[];action_rows=[];ids=[];phases=[];outcomes=[]

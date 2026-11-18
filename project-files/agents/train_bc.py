@@ -37,11 +37,14 @@ def file_hash(path):
 
 
 def same_pose(a, b, tolerance=1e-6):
-    """Compare physical poses, including quaternion sign equivalence."""
+    """Compare physical starts (movable xyz, quaternion up to sign, optional target xy)."""
     a, b = np.asarray(a), np.asarray(b)
+    if a.shape != b.shape:
+        return False
     return bool(np.allclose(a[:3], b[:3], atol=tolerance, rtol=0)
-                and (np.allclose(a[3:], b[3:], atol=tolerance, rtol=0)
-                     or np.allclose(a[3:], -b[3:], atol=tolerance, rtol=0)))
+                and (np.allclose(a[3:7], b[3:7], atol=tolerance, rtol=0)
+                     or np.allclose(a[3:7], -b[3:7], atol=tolerance, rtol=0))
+                and np.allclose(a[7:], b[7:], atol=tolerance, rtol=0))
 
 
 def load_demonstrations(dataset_dir, drop_failed=False):
@@ -101,7 +104,12 @@ def load_demonstrations(dataset_dir, drop_failed=False):
     if 'validation_sha256' in metadata and metadata['validation_sha256'] != file_hash(eval_path):
         raise ValueError('Policy-validation set differs from the dataset exclusion source')
     eval_data = load_eval_set(eval_path)
-    eval_poses = np.vstack([eval_data['poses'], eval_data['nominal_pose']])
+    from environments.stacking_env import split_start
+
+    def as_start(p):
+        movable, target = split_start(env_config, p)
+        return np.concatenate([movable, target[:2]])
+    eval_poses = np.vstack([as_start(p) for p in [*eval_data['poses'], eval_data['nominal_pose']]])
     dropped = []
     for episode_id, episode in zip(ids, episodes):
         failed = episode.get('success') is not True or episode.get('expert_placement') != 'placed'
@@ -114,9 +122,9 @@ def load_demonstrations(dataset_dir, drop_failed=False):
         if episode.get('steps') != int(np.sum(episode_ids == episode_id)):
             raise ValueError(f'Episode {episode_id} length does not match saved transitions')
         pose = np.asarray(episode['pose'], dtype=float)
-        if pose.shape != (7,) or not np.isfinite(pose).all() or not np.isclose(np.linalg.norm(pose[3:]), 1., atol=1e-5):
+        if pose.shape not in ((7,), (9,)) or not np.isfinite(pose).all() or not np.isclose(np.linalg.norm(pose[3:7]), 1., atol=1e-5):
             raise ValueError(f'Invalid reset pose for episode {episode_id}')
-        if any(same_pose(pose, candidate) for candidate in eval_poses):
+        if any(same_pose(as_start(pose), candidate) for candidate in eval_poses):
             raise ValueError(f'Demonstration episode {episode_id} overlaps a policy-evaluation reset pose')
     # Same split across all model seeds, with entire episodes kept together.
     kept = [i for i in ids if int(i) not in set(dropped)]
