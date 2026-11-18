@@ -1,0 +1,109 @@
+{
+  "method": "ppo_from_bc",
+  "seed": 2,
+  "config": {
+    "name": "ppo_from_bc_4cm",
+    "env": {
+      "task": "stack",
+      "action_mode": "ee",
+      "reward_mode": "shaped",
+      "max_steps": 300,
+      "ready_pinch_xyz": [
+        0.2,
+        0.5,
+        0.08
+      ],
+      "spawn_xy_jitter": [
+        0.04,
+        0.04
+      ],
+      "spawn_yaw_jitter": 0.0,
+      "carry_flatness_weight": 0.0
+    },
+    "ppo": {
+      "learning_rate": 0.0003,
+      "n_steps": 512,
+      "batch_size": 256,
+      "n_epochs": 10,
+      "gamma": 0.99,
+      "gae_lambda": 0.95,
+      "clip_range": 0.2,
+      "ent_coef": 0.01,
+      "target_kl": 0.02,
+      "policy_kwargs": {
+        "net_arch": [
+          64,
+          64
+        ],
+        "log_std_init": 0.0
+      }
+    },
+    "train": {
+      "seeds": [
+        2
+      ],
+      "total_timesteps": 1024000,
+      "n_envs": 4,
+      "vec_env": "subproc",
+      "torch_threads": 1,
+      "device": "cpu",
+      "checkpoint_freq": 50000,
+      "output_dir": "runs"
+    },
+    "normalize": {
+      "norm_obs": true,
+      "norm_reward": false,
+      "clip_obs": 10.0
+    },
+    "eval": {
+      "path": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/runs/bc_seed2_20261117T211147881497Z/eval_set.json",
+      "episodes": 50,
+      "freq": 50000
+    }
+  },
+  "finetune": {
+    "init_std": 0.3,
+    "critic_warmup_rollouts": 10,
+    "bc_coef": 1.0,
+    "bc_decay": 0.99,
+    "bc_batch_size": 256,
+    "bc_loss": "MSE of raw actor mean vs expert action on student training-split demonstrations",
+    "normalizer": "student normalizer reused and frozen (no running updates during PPO)"
+  },
+  "versions": {
+    "python": "3.11.3",
+    "platform": "Linux-5.14.0-687.58.1.20260609.el9.x86_64-x86_64-with-glibc2.34",
+    "hostname": "l33c20n3",
+    "numpy": "1.25.1",
+    "gymnasium": "1.0.0",
+    "mujoco": "3.8.1",
+    "cpus_available": 4,
+    "slurm_job_id": "62741759",
+    "slurm_partition": "batch",
+    "git_commit": "b79daec91eea34c5ad08c9eaf3892f1c020c2f0e (uncommitted changes)",
+    "dm-control": "1.0.41",
+    "gym-aloha": "0.1.5",
+    "PyYAML": "6.0",
+    "tensorboard": "2.15.1",
+    "imageio": "2.38.2",
+    "gym_aloha_commit": "6203fac50be47065056b69094e44308972202258",
+    "torch": "2.1.2",
+    "stable_baselines3": "2.4.1"
+  },
+  "source_run": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/runs/bc_seed2_20261117T211147881497Z",
+  "source_model": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/runs/bc_seed2_20261117T211147881497Z/final_model.zip",
+  "source_sha256": {
+    "final_model.zip": "4f8a379376f1ea6c6dbb290f3f69bcb9aff52b3120c21cef391671c93dc85063",
+    "vecnormalize.pkl": "a118d5581bd4f7d2ea7edcaec3b2b7c0b0c6564720a394fea4279ac2125a752f",
+    "config.yaml": "bb6dbdb590bee72a2a5e4bcfd2e7052307a4ccaa03c442feae6f900c39d0222c"
+  },
+  "dataset": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/runs/demonstrations/stack4cm-62740340",
+  "dataset_collection_transitions": 20958,
+  "demo_train_transitions": 16759,
+  "mode": "transfer_from_bc",
+  "eval_sha256": "ea682c3be94335abbdab9c9cafda040ddcf3c99ed5a7a33a6ee98b840d40a6ad",
+  "eval_episodes": 50,
+  "started_utc": "2026-11-17T23:17:15.808109+00:00",
+  "initial_successes": 6,
+  "initial_reproduces_student": true
+}
