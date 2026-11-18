@@ -9,6 +9,7 @@
 <p>This is a consolidated record, not a transcript or a claim that every course requirement is complete. Logged results are separated from visual observations and hypotheses. Missing results are explicitly marked. The attached plan is a team working document summarizing course expectations, not an independently verified copy of the professor's original rubric. It is a source of context, not authorization to perform every action listed in it.</p>
 <blockquote>
 <p><strong>Code-level review added (17 November 2026):</strong> <a href="#12-code-level-review-likely-causes-and-proposed-fixes">Section 12</a> gives likely causes for the open problems in sections 5 and 7, a quick check for each and proposed fixes. They are hypotheses until the checks are run. Nothing in section 12 has been run on VSC yet, and no project code has been changed.</p>
+<p><strong>Latest result (2026-11-18, wide range):</strong> <a href="#231-result-wide-trained-ppo-from-imitation-stacks-985995-on-untouched-wide-poses-measured">Section 23.1</a>: trained at X ±5 / Y ±10 cm, PPO from imitation stacks <strong>99.5% / 99.5% / 98.5%</strong> on 200 untouched wide poses (pure-PPO ±4 cm models: 28% / 38.5%). Zero yaw and the easy start pose still apply.</p>
 <p><strong>Latest result (2026-11-18):</strong> <a href="#221-result-ppo-from-imitation-beats-pure-ppo-on-untouched-poses-measured">Section 22.1</a>: PPO initialised from imitation with a decaying imitation loss scores <strong>72.5% / 95% / 96%</strong> on an untouched 200-pose ±4 cm test (pooled 87.8%) vs <strong>69% / 83%</strong> for pure PPO (pooled 76%), and 48% vs 30% zero-shot on the wide position set. Sections 19–21 explain why (gripper self-centring hid imprecision up to ±3 cm; imitation centres, PPO holds).</p>
 <p><strong>Latest evidence and plan:</strong> <a href="#18-vsc-behavior-cloning-baseline-expert-success-did-not-transfer-to-the-students">Section 18</a> records the completed demonstration collection and fresh three-seed behavior-cloning baseline. Section 17 contains the preceding longer-PPO attempt; section 16 contains flatness and HPC results. Earlier sections are preserved as the historical review and investigation record. The coach meeting was <strong>cancelled</strong>, as reported by the user; no next action depends on that meeting.</p>
 </blockquote>
@@ -2793,4 +2794,99 @@ sbatch train-ppo-from-bc.slurm 62740395
 <pre><code class="language-bash">git pull origin lito
 bash run-wide-pipeline.sh
 </code></pre>
+
+<h3 id="231-result-wide-trained-ppo-from-imitation-stacks-985995-on-untouched-wide-poses-measured">23.1 Result: wide-trained PPO from imitation stacks 98.5–99.5% on untouched wide poses (measured)</h3>
+<p>All four chained jobs completed with exit 0:0:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Job</th>
+<th>Wall time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Expert demonstrations</td>
+<td>62743130</td>
+<td>1 min 3 s</td>
+</tr>
+<tr>
+<td>Imitation, seeds 0/1/2</td>
+<td>62743131</td>
+<td>44 / 40 / 37 s</td>
+</tr>
+<tr>
+<td>PPO from imitation, 2,048,000 per seed</td>
+<td>62743132</td>
+<td>41 min 51 s / 27 min 50 s / 26 min 29 s</td>
+</tr>
+<tr>
+<td>Untouched wide test</td>
+<td>62743133</td>
+<td>4 min 28 s</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Untouched wide test:</strong> 200 poses, X ±5, Y ±10 cm, zero yaw, seed 20261192. Final checkpoints only.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Trained on</th>
+<th style="text-align: right;">Success</th>
+<th>Wilson 95% CI</th>
+<th style="text-align: right;">|Y| ≥ 3 cm (up to 10 cm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PPO from imitation, s0</strong></td>
+<td>wide</td>
+<td style="text-align: right;"><strong>199/200 (99.5%)</strong></td>
+<td>97.2–99.9%</td>
+<td style="text-align: right;">144/145</td>
+</tr>
+<tr>
+<td><strong>PPO from imitation, s1</strong></td>
+<td>wide</td>
+<td style="text-align: right;"><strong>199/200 (99.5%)</strong></td>
+<td>97.2–99.9%</td>
+<td style="text-align: right;">144/145</td>
+</tr>
+<tr>
+<td><strong>PPO from imitation, s2</strong></td>
+<td>wide</td>
+<td style="text-align: right;"><strong>197/200 (98.5%)</strong></td>
+<td>95.7–99.5%</td>
+<td style="text-align: right;">142/145</td>
+</tr>
+<tr>
+<td>PPO from imitation, s0 / s1 / s2</td>
+<td>±4 cm (zero-shot)</td>
+<td style="text-align: right;">78 / 94 / 126 of 200 (39 / 47 / 63%)</td>
+<td></td>
+<td style="text-align: right;">33 / 42 / 72 of 145</td>
+</tr>
+<tr>
+<td>Pure PPO, s0 / s2</td>
+<td>±4 cm (zero-shot)</td>
+<td style="text-align: right;">56 / 77 of 200 (28 / 38.5%)</td>
+<td></td>
+<td style="text-align: right;">14 / 28 of 145</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>All poses with |Y| &lt; 3 cm (55) are solved by every wide-trained seed.</li>
+<li>Pooled, the wide-trained models solve <strong>595/600 (99.2%)</strong>. The scripted expert they learned from stacks 396/400 (99%) on its own wide demonstration poses, so the students match their teacher.</li>
+<li>The pre-declared bar (section 23: at least 2 of 3 seeds ≥ 70%, gain concentrated beyond 6 cm) is <strong>far exceeded</strong>.</li>
+</ul>
+<p><strong>Correction to the printed band labels:</strong> <code>evaluate_final_test.py</code> labelled its last band <code>abs_dy_3_4cm</code>. On the wide set that band actually covers 3 to 10 cm (145 poses), which is how it is reported above. The script now uses the bands 0–1.5, 1.5–3, 3–5, 5–8 and ≥ 8 cm; the counts were correct.</p>
+<p><strong>What this establishes:</strong> with zero cube yaw and the easy ready pose, the PPO-from-imitation recipe solves the project's full position target (X ±5, Y ±10 cm) almost perfectly on never-used poses.</p>
+<ul>
+<li><strong>Cost per seed:</strong> 2,048,000 PPO interactions plus a shared corpus of 400 expert episodes. This is far less than the multi-stage pure-PPO curriculum, which plateaued at ±4 cm.</li>
+<li><strong>Not established:</strong> cube rotation, the original or a random robot start pose, and physical variation (mass, friction, size).</li>
+</ul>
+<p><strong>Next declared step:</strong> cube rotation (yaw ±45°) at the wide range with the same pipeline. The expert stacked 20/20 with yaw ±45° in the original environment checks, and it never reads the cube orientation (section 12).</p>
 </main></body></html>

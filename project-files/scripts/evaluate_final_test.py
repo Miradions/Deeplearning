@@ -23,7 +23,7 @@ from agents.evaluate import evaluate_run  # noqa: E402
 from agents.common import write_json  # noqa: E402
 from agents.train_ppo import repo_path  # noqa: E402
 
-Y_BANDS = ((0.0, 0.015), (0.015, 0.03), (0.03, 1.0))
+Y_BANDS = ((0.0, 0.015), (0.015, 0.03), (0.03, 0.05), (0.05, 0.08), (0.08, 1.0))
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> list[float]:
@@ -74,7 +74,10 @@ def main(argv=None) -> int:
         bands = {}
         for lo, hi in Y_BANDS:
             idx = [i for i, p in enumerate(poses) if lo <= abs(p[1] - centre_y) < hi]
-            bands[f'abs_dy_{lo*100:g}_{min(hi, 0.04)*100:g}cm'] = [sum(s[i] for i in idx), len(idx)]
+            if not idx:
+                continue
+            upper = f'{hi*100:g}cm' if hi < 1.0 else 'plus_cm'
+            bands[f'abs_dy_{lo*100:g}_{upper}'] = [sum(s[i] for i in idx), len(idx)]
         summary['runs'][label] = {'run_dir': str(run_dir), 'successes': k, 'rate': k / len(s),
                                   'wilson95': wilson(k, len(s)), 'by_closing_axis_offset': bands}
         print(f'{label}: {k}/{len(s)} = {k/len(s):.3f}  95% CI {wilson(k, len(s))}  bands {bands}', flush=True)
