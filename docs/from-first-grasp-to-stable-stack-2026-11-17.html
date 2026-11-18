@@ -2465,4 +2465,114 @@ sbatch train-bc-stdfloor.slurm runs/demonstrations/stack4cm-62740340
 <pre><code class="language-bash">git pull origin lito
 sbatch train-ppo-from-bc.slurm 62740395
 </code></pre>
+
+<h3 id="211-result-ppo-from-imitation-succeeds-on-all-three-seeds-development-set-measured">21.1 Result: PPO from imitation succeeds on all three seeds (development set, measured)</h3>
+<p>Job <strong>62741759</strong> completed with exit 0:0 for all seeds (17 min 5 s, 23 min 20 s and 17 min 9 s wall time). Every run first reproduced its student exactly (1/50, 6/50, 6/50).</p>
+<p>Success on the 50 development poses (final checkpoint in bold):</p>
+<table>
+<thead>
+<tr>
+<th>Interactions</th>
+<th style="text-align: right;">Seed 0</th>
+<th style="text-align: right;">Seed 1</th>
+<th style="text-align: right;">Seed 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50k</td>
+<td style="text-align: right;">16%</td>
+<td style="text-align: right;">2%</td>
+<td style="text-align: right;">12%</td>
+</tr>
+<tr>
+<td>250k</td>
+<td style="text-align: right;">4%</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr>
+<td>450k</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">2%</td>
+<td style="text-align: right;">4%</td>
+</tr>
+<tr>
+<td>500k</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">26%</td>
+<td style="text-align: right;">32%</td>
+</tr>
+<tr>
+<td>650k</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">70%</td>
+<td style="text-align: right;">72%</td>
+</tr>
+<tr>
+<td>800k</td>
+<td style="text-align: right;">6%</td>
+<td style="text-align: right;">90%</td>
+<td style="text-align: right;">96%</td>
+</tr>
+<tr>
+<td>850k</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">92%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td>950k</td>
+<td style="text-align: right;">64%</td>
+<td style="text-align: right;">94%</td>
+<td style="text-align: right;">94%</td>
+</tr>
+<tr>
+<td><strong>1,024k (final)</strong></td>
+<td style="text-align: right;"><strong>74%</strong></td>
+<td style="text-align: right;"><strong>98%</strong></td>
+<td style="text-align: right;"><strong>96%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Mean maximum stage at the end: 3.56, 3.98 and 3.94.</p>
+<p><strong>Pattern:</strong></p>
+<ol>
+<li>Through about 450k interactions, success falls to around 0%, while the imitation loss decays (coefficient about 0.25 at 300k).</li>
+<li>Seeds 1 and 2 then rise steeply from about 500k, and seed 0 from about 850k.</li>
+<li>Seed 0 is still rising at the end.</li>
+</ol>
+<p><strong>Against the pre-declared reading (section 21):</strong> 2 of 3 seeds finish at or above 80% (98%, 96%), and the third (74%) is within 10 points. This is <strong>better</strong> by the declared rule.</p>
+<p>Compared with pure PPO:</p>
+<ul>
+<li>pure-PPO ±4 cm finals were 72% and 92% after the same 1,024,000 interactions, on top of a multi-million-interaction ±1/2/3 cm curriculum;</li>
+<li>the earlier pure-PPO seed 1 never learned stacking (0/50 at ±1 cm), whereas all three imitation-initialised seeds did;</li>
+<li>here each seed used 1,024,000 interactions plus the shared 20,958-transition demonstration corpus, and no curriculum.</li>
+</ul>
+<p><strong>Limits:</strong></p>
+<ul>
+<li>These are development poses used for monitoring. No checkpoint was selected; the final checkpoints are reported.</li>
+<li>Untouched-test performance is measured next (section 22).</li>
+<li>The temporary collapse before the rise means the schedule (imitation-loss decay, warm-up, noise) is not tuned. That collapse is a finding to report, not hide.</li>
+</ul>
+<h2 id="22-untouched-test-of-final-checkpoints">22. Untouched test of final checkpoints</h2>
+<p><strong>Test set:</strong> <code>project-files/evaluation/stack_test_4cm_v1.json</code>, 200 poses, ±4 cm XY, zero yaw, generator seed <strong>20261190</strong>.</p>
+<ul>
+<li>That seed has not been used for any other pose set, demonstration corpus or split. Seed 20261118 was tried first, discarded unused because it had generated the ±1 cm set, and the file was regenerated.</li>
+<li>51 of the 200 poses have |Y| &gt; 3 cm, where pure PPO was weakest.</li>
+</ul>
+<p><strong>Models (final checkpoints only, no selection):</strong></p>
+<ul>
+<li>PPO-from-imitation seeds 0/1/2 (job 62741759);</li>
+<li>the two latest pure-PPO finals (original-reward continuations, job 62738758: 70% / 84% on development poses).</li>
+</ul>
+<p>All are scored on identical poses, so comparisons are paired.</p>
+<p><strong>Outputs</strong> (<code>evaluate-final-test.slurm</code>, <code>project-files/scripts/evaluate_final_test.py</code>):</p>
+<ul>
+<li>per-run success with Wilson 95% intervals;</li>
+<li>success by closing-axis offset band (|Y| &lt; 1.5, 1.5–3, &gt; 3 cm);</li>
+<li>pairwise exact McNemar tests.</li>
+</ul>
+<p>A second, descriptive pass scores the same models zero-shot on the wide position set (X ±5, Y ±10 cm, 50 poses), which no model was trained on.</p>
+<p><strong>Use rule:</strong> this 200-pose set is used once for this locked comparison. After any further tuning it is no longer untouched.</p>
 </main></body></html>

@@ -1391,3 +1391,67 @@ Fallback if it does not beat the PPO controls: residual RL on the scripted exper
 git pull origin lito
 sbatch train-ppo-from-bc.slurm 62740395
 ```
+
+### 21.1 Result: PPO from imitation succeeds on all three seeds (development set, measured)
+
+Job **62741759** completed with exit 0:0 for all seeds (17 min 5 s, 23 min 20 s and 17 min 9 s wall time). Every run first reproduced its student exactly (1/50, 6/50, 6/50).
+
+Success on the 50 development poses (final checkpoint in bold):
+
+| Interactions | Seed 0 | Seed 1 | Seed 2 |
+|---|---:|---:|---:|
+| 50k | 16% | 2% | 12% |
+| 250k | 4% | 0% | 0% |
+| 450k | 0% | 2% | 4% |
+| 500k | 0% | 26% | 32% |
+| 650k | 0% | 70% | 72% |
+| 800k | 6% | 90% | 96% |
+| 850k | 50% | 92% | 100% |
+| 950k | 64% | 94% | 94% |
+| **1,024k (final)** | **74%** | **98%** | **96%** |
+
+Mean maximum stage at the end: 3.56, 3.98 and 3.94.
+
+**Pattern:**
+
+1. Through about 450k interactions, success falls to around 0%, while the imitation loss decays (coefficient about 0.25 at 300k).
+2. Seeds 1 and 2 then rise steeply from about 500k, and seed 0 from about 850k.
+3. Seed 0 is still rising at the end.
+
+**Against the pre-declared reading (section 21):** 2 of 3 seeds finish at or above 80% (98%, 96%), and the third (74%) is within 10 points. This is **better** by the declared rule.
+
+Compared with pure PPO:
+
+- pure-PPO ±4 cm finals were 72% and 92% after the same 1,024,000 interactions, on top of a multi-million-interaction ±1/2/3 cm curriculum;
+- the earlier pure-PPO seed 1 never learned stacking (0/50 at ±1 cm), whereas all three imitation-initialised seeds did;
+- here each seed used 1,024,000 interactions plus the shared 20,958-transition demonstration corpus, and no curriculum.
+
+**Limits:**
+
+- These are development poses used for monitoring. No checkpoint was selected; the final checkpoints are reported.
+- Untouched-test performance is measured next (section 22).
+- The temporary collapse before the rise means the schedule (imitation-loss decay, warm-up, noise) is not tuned. That collapse is a finding to report, not hide.
+
+## 22. Untouched test of final checkpoints
+
+**Test set:** `project-files/evaluation/stack_test_4cm_v1.json`, 200 poses, ±4 cm XY, zero yaw, generator seed **20261190**.
+
+- That seed has not been used for any other pose set, demonstration corpus or split. Seed 20261118 was tried first, discarded unused because it had generated the ±1 cm set, and the file was regenerated.
+- 51 of the 200 poses have |Y| > 3 cm, where pure PPO was weakest.
+
+**Models (final checkpoints only, no selection):**
+
+- PPO-from-imitation seeds 0/1/2 (job 62741759);
+- the two latest pure-PPO finals (original-reward continuations, job 62738758: 70% / 84% on development poses).
+
+All are scored on identical poses, so comparisons are paired.
+
+**Outputs** (`evaluate-final-test.slurm`, `project-files/scripts/evaluate_final_test.py`):
+
+- per-run success with Wilson 95% intervals;
+- success by closing-axis offset band (|Y| < 1.5, 1.5–3, > 3 cm);
+- pairwise exact McNemar tests.
+
+A second, descriptive pass scores the same models zero-shot on the wide position set (X ±5, Y ±10 cm, 50 poses), which no model was trained on.
+
+**Use rule:** this 200-pose set is used once for this locked comparison. After any further tuning it is no longer untouched.
