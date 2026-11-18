@@ -19,8 +19,9 @@ from environments.stacking_env import StackingEnv
 from environments.scripted_policy import ScriptedStackPolicy
 
 
-def collect(config_path,output_dir,episodes=200,seed=20261126):
+def collect(config_path,output_dir,episodes=200,seed=20261126,min_success_rate=1.0):
     if episodes<2:raise ValueError('At least two demonstration episodes required')
+    if not 0<min_success_rate<=1:raise ValueError('min_success_rate must be in (0, 1]')
     config_path=repo_path(config_path)
     config=load_config(config_path)
     cfg=make_stack_config(config['env'])
@@ -89,12 +90,15 @@ def collect(config_path,output_dir,episodes=200,seed=20261126):
                   versions=collect_versions(),
                   expert_source_sha256=hashlib.sha256((Path(__file__).resolve().parents[1]/'environments/scripted_policy.py').read_bytes()).hexdigest(),
                   student_input_warning='Phase strings are diagnostic labels ONLY, not student observations.',
-                  filtering='No episodes filtered; all attempted interactions count. BC must reject failed expert corpus.')
+                  filtering='No episodes filtered; all attempted interactions count. BC must reject failed expert corpus.',
+                  min_success_rate=min_success_rate,
+                  usable_episodes=sum(e['success'] and e['expert_placement']=='placed' for e in outcomes))
     write_json(output/'metadata.json',metadata)
     print(f'DEMO_DIR={output}',flush=True)
     print(f'EXPERT_SUCCESSES={metadata["successful_episodes"]}/{episodes} '
           f'COLLECTION_TRANSITIONS={len(obs_rows)}',flush=True)
-    if metadata['successful_episodes']!=episodes or metadata['placed_episodes']!=episodes:
+    print(f'USABLE_EPISODES={metadata["usable_episodes"]}/{episodes}',flush=True)
+    if metadata['usable_episodes']<int(np.ceil(min_success_rate*episodes-1e-9)):
         raise RuntimeError('Expert corpus includes failures or drop branches: preserved for diagnosis; do not start BC')
     return output
 
@@ -105,4 +109,6 @@ if __name__=='__main__':
     p.add_argument('--output-dir',type=Path,required=True)
     p.add_argument('--episodes',type=int,default=200)
     p.add_argument('--seed',type=int,default=20261126)
-    a=p.parse_args();collect(a.config,a.output_dir,a.episodes,a.seed)
+    p.add_argument('--min-success-rate',type=float,default=1.0,
+                   help='gate on usable (successful, placed) episodes; default requires all')
+    a=p.parse_args();collect(a.config,a.output_dir,a.episodes,a.seed,a.min_success_rate)

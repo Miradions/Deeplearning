@@ -198,14 +198,14 @@ def run(bc_run: Path, *, seed: int, total_timesteps: int, init_std: float, criti
         if not (bc_run / name).is_file():
             raise ValueError(f'Missing imitation artifact: {bc_run / name}')
     config = load_config(bc_run / 'config.yaml', list(overrides))
-    config['name'] = 'ppo_from_bc_4cm'
+    config['name'] = 'ppo_from_bc_' + str(config.get('name', 'stack'))
     config['train']['total_timesteps'] = int(total_timesteps)
     config['train']['seeds'] = [seed]
     config['eval']['path'] = str(bc_run / 'eval_set.json')
     validate_config(config)
     env_config = make_stack_config(config['env'])
     eval_data = load_eval_set(bc_run / 'eval_set.json')
-    demos = load_demonstrations(bc_metadata['dataset'])
+    demos = load_demonstrations(bc_metadata['dataset'], drop_failed=bool(bc_metadata.get('drop_failed_demos', False)))
     if make_stack_config(demos['config']['env']) != env_config:
         raise ValueError('Demonstration environment differs from the student configuration')
 

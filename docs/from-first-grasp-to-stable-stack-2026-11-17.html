@@ -2727,4 +2727,70 @@ sbatch train-ppo-from-bc.slurm 62740395
 <li>Add cube rotation.</li>
 <li>Optionally try a smoother imitation-loss decay to avoid the mid-run collapse. Each is a separately declared run.</li>
 </ol>
+
+<h2 id="23-declared-experiment-the-same-method-at-the-wide-range-x-5-y-10-cm">23. Declared experiment: the same method at the wide range (X ±5, Y ±10 cm)</h2>
+<p><strong>Why:</strong> zero-shot, the ±4 cm models reach 48% (PPO from imitation) and 30% (pure PPO) at the wide range. They fail mostly beyond about 6 cm from the nominal pose, which they never trained on (22.1). The wide range is the project's position target.</p>
+<p><strong>Expert check (local, measured):</strong> on the 400 wide demonstration poses (seed 20261191) the scripted expert places every cube and stacks <strong>396/400</strong>.</p>
+<ul>
+<li>The 4 failures all have |Y| between 8.1 and 9.2 cm.</li>
+<li>In each, the expert grasps the cube slightly tilted at that reach and sets it down at about 6° tilt, against the 5° success limit. The cube stays there until the time limit.</li>
+<li>This is a limit of the scripted top-down grasp at far reach, not of the simulator or the time budget.</li>
+</ul>
+<p><strong>Pipeline</strong> (<code>run-wide-pipeline.sh</code> submits all four steps; each starts only after the previous one succeeds):</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Launcher</th>
+<th>Setting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Demonstrations</td>
+<td><code>collect-demonstrations-wide.slurm</code></td>
+<td>400 episodes, seed 20261191, <code>bc_stack_wide.yaml</code>; gate: ≥ 98% usable episodes</td>
+</tr>
+<tr>
+<td>2. Imitation</td>
+<td><code>train-bc-wide.slurm</code></td>
+<td>as before (64×64, 40 epochs, lr 0.001, batch 256, seeds 0/1/2) plus <code>--drop-failed-demos</code></td>
+</tr>
+<tr>
+<td>3. PPO from imitation</td>
+<td><code>train-ppo-from-bc.slurm BC_JOB 2048000</code></td>
+<td>identical method to section 21, budget <strong>2,048,000</strong> per seed</td>
+</tr>
+<tr>
+<td>4. Untouched test</td>
+<td><code>evaluate-final-test-wide.slurm</code></td>
+<td>new 200-pose wide set, seed 20261192 (96 poses with |Y| &gt; 5 cm, 39 with |Y| &gt; 8 cm), final checkpoints only</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Settings and data:</strong></p>
+<ul>
+<li>Every attempted episode stays in the corpus and its metadata. The excluded episode ids are written to each imitation run's metadata, and the PPO trainer reads the same flag.</li>
+<li>Development monitoring uses <code>position_only_v1.json</code> (50 wide poses, already examined).</li>
+<li><strong>Why 2,048,000:</strong> the wide range is about three times the ±4 cm area, and the weakest ±4 cm seed was still improving at 1,024,000. This is fixed in advance, not adjusted after seeing curves.</li>
+</ul>
+<p><strong>Comparison on the same 200 wide test poses:</strong></p>
+<ul>
+<li>the three wide-trained models;</li>
+<li>the three ±4 cm PPO-from-imitation models and the two pure-PPO finals, zero-shot.</li>
+</ul>
+<p>Reported per model: success with Wilson intervals, success by distance band, and paired McNemar tests.</p>
+<p><strong>Pre-declared reading:</strong> the wide training counts as a success if at least 2 of 3 seeds reach ≥ 70% on the wide test and the gain over the ±4 cm models is concentrated beyond 6 cm. Expert reference: 99% (396/400).</p>
+<p><strong>Local engineering check:</strong></p>
+<ul>
+<li>A 400-episode collection with the 98% gate gave 396/400 usable episodes, 45,399 transitions, about 32 s.</li>
+<li>A 2-epoch imitation fit excluded the 4 failed episodes: 317 training and 79 held-out episodes.</li>
+<li>A short PPO-from-imitation run reproduced its student first.</li>
+<li>All launchers pass <code>bash -n</code>; existing unit tests pass.</li>
+<li>This checks the code path only.</li>
+</ul>
+<p><strong>To run on VSC:</strong></p>
+<pre><code class="language-bash">git pull origin lito
+bash run-wide-pipeline.sh
+</code></pre>
 </main></body></html>

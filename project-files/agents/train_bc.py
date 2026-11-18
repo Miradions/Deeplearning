@@ -44,8 +44,13 @@ def same_pose(a, b, tolerance=1e-6):
                      or np.allclose(a[3:], -b[3:], atol=tolerance, rtol=0)))
 
 
-def load_demonstrations(dataset_dir):
-    """Validate data/provenance and enforce disjoint demo/evaluation reset poses."""
+def load_demonstrations(dataset_dir, drop_failed=False):
+    """Validate data/provenance and enforce disjoint demo/evaluation reset poses.
+
+    With ``drop_failed`` the transitions of unsuccessful or non-placed expert episodes are
+    excluded from both supervised splits (they stay in the saved corpus and are reported);
+    otherwise any such episode is an error, as in the original protocol.
+    """
     dataset = repo_path(dataset_dir)
     config = load_config(dataset / 'config.yaml')
     metadata = json.loads((dataset / 'metadata.json').read_text(encoding='utf-8'))
@@ -97,10 +102,14 @@ def load_demonstrations(dataset_dir):
         raise ValueError('Policy-validation set differs from the dataset exclusion source')
     eval_data = load_eval_set(eval_path)
     eval_poses = np.vstack([eval_data['poses'], eval_data['nominal_pose']])
+    dropped = []
     for episode_id, episode in zip(ids, episodes):
-        if episode.get('success') is not True:
+        failed = episode.get('success') is not True or episode.get('expert_placement') != 'placed'
+        if failed and drop_failed:
+            dropped.append(int(episode_id))
+        elif episode.get('success') is not True:
             raise ValueError(f'Expert episode {episode_id} did not succeed')
-        if episode.get('expert_placement') != 'placed':
+        elif episode.get('expert_placement') != 'placed':
             raise ValueError(f'Expert episode {episode_id} was not a verified place')
         if episode.get('steps') != int(np.sum(episode_ids == episode_id)):
             raise ValueError(f'Episode {episode_id} length does not match saved transitions')
@@ -110,15 +119,19 @@ def load_demonstrations(dataset_dir):
         if any(same_pose(pose, candidate) for candidate in eval_poses):
             raise ValueError(f'Demonstration episode {episode_id} overlaps a policy-evaluation reset pose')
     # Same split across all model seeds, with entire episodes kept together.
-    ordered = np.random.default_rng(SPLIT_SEED).permutation(np.asarray(sorted(ids)))
-    validation_count = min(len(ids) - 1, max(1, int(round(.2 * len(ids)))))
+    kept = [i for i in ids if int(i) not in set(dropped)]
+    if len(kept) < 2:
+        raise ValueError('At least two successful demonstration episodes are required')
+    ordered = np.random.default_rng(SPLIT_SEED).permutation(np.asarray(sorted(kept)))
+    validation_count = min(len(kept) - 1, max(1, int(round(.2 * len(kept)))))
     val_ids, train_ids = ordered[:validation_count], ordered[validation_count:]
     train_mask, val_mask = np.isin(episode_ids, train_ids), np.isin(episode_ids, val_ids)
     assert train_mask.any() and val_mask.any() and not np.any(train_mask & val_mask)
     return dict(dataset=dataset, config=config, metadata=metadata, env_config=env_config,
                 eval_path=eval_path, observations=observations, actions=actions,
                 train_mask=train_mask, val_mask=val_mask,
-                train_ids=sorted(int(i) for i in train_ids), val_ids=sorted(int(i) for i in val_ids))
+                train_ids=sorted(int(i) for i in train_ids), val_ids=sorted(int(i) for i in val_ids),
+                dropped_failed_ids=dropped)
 
 
 # Optional minimum standard deviation per observation group, in physical units.
@@ -194,7 +207,7 @@ def mse_by_action(policy, observations, targets, batch_size=4096):
 
 
 def train_bc(dataset_dir, *, seed, epochs=40, batch_size=256, learning_rate=.001, run_dir=None,
-             obs_std_floor='none'):
+             obs_std_floor='none', drop_failed_demos=False):
     if type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError('seed must be a uint32 integer')
     if obs_std_floor not in ('none', 'physical'):
@@ -203,10 +216,10 @@ def train_bc(dataset_dir, *, seed, epochs=40, batch_size=256, learning_rate=.001
         raise ValueError('epochs and batch-size must be positive integers')
     if not np.isfinite(learning_rate) or learning_rate <= 0:
         raise ValueError('learning-rate must be positive and finite')
-    data = load_demonstrations(dataset_dir)
+    data = load_demonstrations(dataset_dir, drop_failed=drop_failed_demos)
     dataset, env_config = data['dataset'], data['env_config']
     config = copy.deepcopy(data['config'])
-    config['name'] = 'behavior_cloning_expert_4cm' + ('_stdfloor' if obs_std_floor == 'physical' else '')
+    config['name'] = 'behavior_cloning_expert_' + data['config'].get('name', 'stack') + ('_stdfloor' if obs_std_floor == 'physical' else '')
     policy_kwargs = dict(config['ppo'].get('policy_kwargs', {}))
     if policy_kwargs.get('net_arch', [64, 64]) != [64, 64]:
         raise ValueError('Declared BC baseline uses net_arch [64, 64]')
@@ -229,6 +242,8 @@ def train_bc(dataset_dir, *, seed, epochs=40, batch_size=256, learning_rate=.001
                     eval_sha256=file_hash(data['eval_path']),
                     observation_statistics='fresh; fitted once on supervised-training transitions only; frozen afterwards',
                     observation_std_floor=obs_std_floor,
+                    drop_failed_demos=bool(drop_failed_demos),
+                    dropped_failed_demo_episode_ids=data['dropped_failed_ids'],
                     observation_std_floor_values=(PHYSICAL_STD_FLOORS if obs_std_floor == 'physical' else None),
                     action_objective='MSE of raw Gaussian actor mean against expert actions',
                     variance='log_std frozen at zero (standard deviation one); deterministic evaluation',
@@ -345,12 +360,14 @@ if __name__ == '__main__':
     parser.add_argument('--batch-size', type=int, default=256)
     parser.add_argument('--learning-rate', type=float, default=.001)
     parser.add_argument('--run-dir', type=Path)
+    parser.add_argument('--drop-failed-demos', action='store_true',
+                        help='exclude unsuccessful expert episodes from fitting (reported in metadata)')
     parser.add_argument('--obs-std-floor', choices=('none', 'physical'), default='none',
                         help="'physical' raises near-constant input spreads (default: unchanged baseline)")
     args = parser.parse_args()
     try:
         train_bc(args.dataset_dir, seed=args.seed, epochs=args.epochs, batch_size=args.batch_size,
                  learning_rate=args.learning_rate, run_dir=args.run_dir,
-                 obs_std_floor=args.obs_std_floor)
+                 obs_std_floor=args.obs_std_floor, drop_failed_demos=args.drop_failed_demos)
     except (ValueError, KeyError, FileNotFoundError) as error:
         parser.error(str(error))

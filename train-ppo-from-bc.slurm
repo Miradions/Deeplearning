@@ -6,7 +6,7 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
-#SBATCH --time=02:00:00
+#SBATCH --time=03:00:00
 #SBATCH --signal=B:TERM@120
 #SBATCH --array=0-2
 #SBATCH --output=ppo-from-bc-%A_%a.out
@@ -14,11 +14,13 @@
 
 # PPO fine-tuning from imitation student <seed> of a train_bc array job, with a
 # value-only warm-up and a decaying imitation loss (journal section 21).
-# Usage: sbatch train-ppo-from-bc.slurm 62740395
+# Usage: sbatch train-ppo-from-bc.slurm BC_JOB [TOTAL_TIMESTEPS, default 1024000]
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:?Submit from the project root}"
 bc_job=${1:?Pass the completed BC array job number}
 [[ "$bc_job" =~ ^[0-9]+$ ]]
+total=${2:-1024000}
+[[ "$total" =~ ^[0-9]+$ ]]
 seed=${SLURM_ARRAY_TASK_ID:?Use sbatch}
 bc_run=$(sed -n 's/^RUN_DIR=//p' "stack-bc-${bc_job}_${seed}.out" | head -n 1)
 test -n "$bc_run"
@@ -36,5 +38,5 @@ export PYTHONUNBUFFERED=1
 echo "PPO_FROM_BC seed=$seed source=$bc_run"
 sha256sum "$bc_run/final_model.zip" "$bc_run/vecnormalize.pkl" "$bc_run/config.yaml"
 exec python project-files/agents/train_ppo_from_bc.py --bc-run "$bc_run" --seed "$seed" \
-    --total-timesteps 1024000 --init-std 0.3 --critic-warmup-rollouts 10 \
+    --total-timesteps "$total" --init-std 0.3 --critic-warmup-rollouts 10 \
     --bc-coef 1.0 --bc-decay 0.99 --bc-batch-size 256

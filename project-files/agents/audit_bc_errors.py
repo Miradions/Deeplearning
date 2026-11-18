@@ -86,7 +86,7 @@ def audit(run_dir, output):
     metadata = json.loads(metadata_path.read_text(encoding='utf-8'))
     if metadata.get('method') != 'behavior_cloning':
         raise ValueError('This audit requires a behavior_cloning run')
-    data = load_demonstrations(metadata['dataset'])
+    data = load_demonstrations(metadata['dataset'], drop_failed=bool(metadata.get('drop_failed_demos', False)))
     dataset = data['dataset']
     expected_hashes = metadata.get('dataset_sha256', {})
     if not isinstance(expected_hashes, dict):
