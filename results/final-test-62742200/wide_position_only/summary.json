@@ -1,0 +1,175 @@
+{
+  "eval_set": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/project-files/evaluation/position_only_v1.json",
+  "eval_set_sha256": "4d383a2b1803e83fcd1391528022b1ff6c8be8aea9b236b8a2f1f335a469b427",
+  "episodes": 50,
+  "checkpoint": "final",
+  "runs": {
+    "ppo_bc_s0": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/runs/ppo_from_bc_seed0_20261117T231715498266Z",
+      "successes": 19,
+      "rate": 0.38,
+      "wilson95": [
+        0.2586259584257722,
+        0.5184980497760643
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          1,
+          2
+        ],
+        "abs_dy_1.5_3cm": [
+          11,
+          14
+        ],
+        "abs_dy_3_4cm": [
+          7,
+          34
+        ]
+      }
+    },
+    "ppo_bc_s1": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/runs/ppo_from_bc_seed1_20261117T231719521859Z",
+      "successes": 23,
+      "rate": 0.46,
+      "wilson95": [
+        0.3296943460178263,
+        0.5960136567161192
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          2,
+          2
+        ],
+        "abs_dy_1.5_3cm": [
+          14,
+          14
+        ],
+        "abs_dy_3_4cm": [
+          7,
+          34
+        ]
+      }
+    },
+    "ppo_bc_s2": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/runs/ppo_from_bc_seed2_20261117T231715404163Z",
+      "successes": 30,
+      "rate": 0.6,
+      "wilson95": [
+        0.4618118910275937,
+        0.7239181021375425
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          1,
+          2
+        ],
+        "abs_dy_1.5_3cm": [
+          13,
+          14
+        ],
+        "abs_dy_3_4cm": [
+          16,
+          34
+        ]
+      }
+    },
+    "pure_ppo_s0": {
+      "run_dir": "runs/stack4cm_original_reward_continuation_seed0_20261117T182922465189Z",
+      "successes": 12,
+      "rate": 0.24,
+      "wilson95": [
+        0.14297252401872207,
+        0.3741294937519236
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          1,
+          2
+        ],
+        "abs_dy_1.5_3cm": [
+          10,
+          14
+        ],
+        "abs_dy_3_4cm": [
+          1,
+          34
+        ]
+      }
+    },
+    "pure_ppo_s2": {
+      "run_dir": "runs/stack4cm_original_reward_continuation_seed2_20261117T182922465588Z",
+      "successes": 18,
+      "rate": 0.36,
+      "wilson95": [
+        0.24138562967182875,
+        0.49859237989698046
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          2,
+          2
+        ],
+        "abs_dy_1.5_3cm": [
+          10,
+          14
+        ],
+        "abs_dy_3_4cm": [
+          6,
+          34
+        ]
+      }
+    }
+  },
+  "pairwise": {
+    "ppo_bc_s0__vs__ppo_bc_s1": {
+      "only_first": 3,
+      "only_second": 7,
+      "exact_mcnemar_p": 0.34375
+    },
+    "ppo_bc_s0__vs__ppo_bc_s2": {
+      "only_first": 4,
+      "only_second": 15,
+      "exact_mcnemar_p": 0.0192108154296875
+    },
+    "ppo_bc_s0__vs__pure_ppo_s0": {
+      "only_first": 8,
+      "only_second": 1,
+      "exact_mcnemar_p": 0.0390625
+    },
+    "ppo_bc_s0__vs__pure_ppo_s2": {
+      "only_first": 6,
+      "only_second": 5,
+      "exact_mcnemar_p": 1.0
+    },
+    "ppo_bc_s1__vs__ppo_bc_s2": {
+      "only_first": 3,
+      "only_second": 10,
+      "exact_mcnemar_p": 0.09228515625
+    },
+    "ppo_bc_s1__vs__pure_ppo_s0": {
+      "only_first": 12,
+      "only_second": 1,
+      "exact_mcnemar_p": 0.00341796875
+    },
+    "ppo_bc_s1__vs__pure_ppo_s2": {
+      "only_first": 7,
+      "only_second": 2,
+      "exact_mcnemar_p": 0.1796875
+    },
+    "ppo_bc_s2__vs__pure_ppo_s0": {
+      "only_first": 21,
+      "only_second": 3,
+      "exact_mcnemar_p": 0.0002771615982055664
+    },
+    "ppo_bc_s2__vs__pure_ppo_s2": {
+      "only_first": 16,
+      "only_second": 4,
+      "exact_mcnemar_p": 0.01181793212890625
+    },
+    "pure_ppo_s0__vs__pure_ppo_s2": {
+      "only_first": 3,
+      "only_second": 9,
+      "exact_mcnemar_p": 0.14599609375
+    }
+  }
+}
