@@ -1665,3 +1665,76 @@ This checks the code path only.
 git pull origin lito
 bash run-both-pipeline.sh
 ```
+
+### 24.1 Result: one seed solves both-random stacking, two do not yet (measured)
+
+All four jobs completed with exit 0:0:
+
+| Step | Job | Wall time |
+|---|---|---|
+| Demonstrations | 62745593 | 1 min 16 s |
+| Imitation, seeds 0/1/2 | 62745594 | 46 / 51 / 49 s |
+| PPO from imitation | 62745595 | 57 min 53 s / 49 min 16 s / 1 h 3 min 28 s |
+| Untouched test | 62745596 | 6 min 34 s |
+
+**Untouched both-random test** (`stack_test_both_v1`, 200 starts), final checkpoints:
+
+| Model | Success | Wilson 95% CI |
+|---|---:|---|
+| Both-random PPO from imitation, s0 | 0/200 (0%) | 0–1.9% |
+| Both-random PPO from imitation, **s1** | **198/200 (99.0%)** | 96.4–99.7% |
+| Both-random PPO from imitation, s2 | 11/200 (5.5%) | 3.1–9.6% |
+| Wide fixed-target models, s0 / s1 / s2 (zero-shot) | 0 / 0 / 0 of 200 | |
+
+By the pre-declared reading (at least 2 of 3 seeds ≥ 80%) this is **not yet a success**. One seed shows the method can solve the task to the expert's level (99%). The wide fixed-target models fail completely when the target moves, as expected: they never saw it move, and their input scaling treats target position as a constant.
+
+### 24.2 Diagnosis: an early collapse that every run then has to recover from
+
+Development-set curves (50 starts, every 50k):
+
+| Run | Imitation start | First evaluations | First ≥ 50% |
+|---|---|---|---|
+| ±4 cm, s0/s1/s2 | 2 / 12 / 12% | fall to 0% by about 250–300k | 850k / 650k / 600k |
+| Wide, s0/s1/s2 | | 0–20%, then 0% | 1,250k / 850k / 700k |
+| Both random, s0/s1/s2 | 24 / 32 / 10% | 0–14%, then 0% from 100k | never / 1,950k / never |
+
+**What the collapse looks like:**
+
+- In every run, success falls to about 0% within the first 50–100k interactions after the 20k critic-only warm-up.
+- The value network ("critic") is still poor exactly then. Its explained variance at 25–90k is 0.0–0.35 in most runs, against about 0.9 later. Early actor updates therefore follow noisy advantage estimates.
+- The imitation loss does not prevent the collapse: its average error stays tiny (about 0.005–0.015). The skills that break, placement and release, are a small fraction of the demonstration steps.
+
+**After the collapse:**
+
+- The policies settle in a "grasp, lift and hold" optimum, with mean maximum stage about 2 and episode return about −130. PPO must then rediscover placing and releasing.
+- That took 0.6–0.85M interactions at ±4 cm, 0.7–1.25M at the wide range, and 1.95M to more than 3M here.
+- Both-random seeds 0 and 2 were still in this phase when training stopped. From about 2M they carried the cube onto the target (stage-3 fraction rising to 20% and 38% of steps, mean maximum stage about 2.9) but did not yet release it stably.
+
+**Literature:** PIRLNav (Ramrakhya et al., CVPR 2023) reports the same catastrophic early collapse when an imitation-pretrained actor is fine-tuned with actor-critic RL before the critic is trained. Their remedy is a critic-only phase that then hands over gradually to actor updates.
+
+## 25. Declared follow-up: is it just slow, and does a gradual hand-over prevent the collapse?
+
+Two independent questions, submitted together by `run-both-fixes.sh`:
+
+**A. Continuation (just slow?)**
+
+- Seeds 0 and 2 of job 62745595 continue for **2,048,000** more interactions with `train_ppo_from_bc.py --continue-from` and `continue-ppo-from-bc.slurm`.
+- The weights, noise level, optimizer state and frozen normalizer are all carried over. No imitation loss (it had decayed to below 10⁻⁶) and no warm-up.
+- Before training, each continuation must reproduce its source run's final development-set evaluation exactly, or it stops.
+
+**B. Gradual hand-over (prevents the collapse?)**
+
+- New runs from the same imitation students (job 62745594, seeds 0/1/2), 3,072,000 interactions (`train-ppo-from-bc-gradual.slurm`).
+- **The one change:** the critic-only phase is lengthened from 10 to **100 rollouts** (204,800 interactions), after which the actor learning rate **ramps linearly from 0 to full over 100 rollouts**.
+- The ramp uses separate actor and critic parameter groups, because Adam would undo a loss-scaling ramp.
+- Everything else is unchanged. The imitation-loss decay still starts when the critic-only phase ends.
+- Local check: during the critic-only phase KL ≈ 0 and the actor scale is 0; the scale then reaches 1/3, 2/3 and 1, as designed.
+
+**Fresh test:** `stack_test_both_v2.json`, 200 starts, seed 20261196, never used. The first both-random test set (v1) has now been used and is not reused for this decision. All eight final policies are scored on it with paired comparisons (`evaluate-both-v2.slurm`): original s0/s1/s2, gradual s0/s1/s2 and continued s0/s2.
+
+**Pre-declared reading:**
+
+- **A:** if continued seeds 0 and 2 both reach ≥ 80%, the original recipe was just slow at this task size.
+- **B** counts as better if at least 2 of 3 gradual seeds reach ≥ 80% on v2, and their development success does not fall to 0% for more than two consecutive evaluations after the hand-over.
+
+Either outcome is reported. A and B are not combined.

@@ -68,14 +68,32 @@ class BCRegularizedPPO(PPO):
     """SB3 PPO with an optional value-only warm-up and a decaying imitation loss."""
 
     def setup_bc(self, demo_obs, demo_actions, *, bc_coef, bc_decay, bc_batch_size,
-                 critic_warmup_rollouts, seed):
+                 critic_warmup_rollouts, seed, actor_lr_ramp_rollouts=0):
         self.demo_obs = th.as_tensor(demo_obs, dtype=th.float32, device=self.device)
         self.demo_actions = th.as_tensor(demo_actions, dtype=th.float32, device=self.device)
         self.bc_coef, self.bc_decay = float(bc_coef), float(bc_decay)
         self.bc_batch_size = int(bc_batch_size)
         self.critic_warmup_rollouts = int(critic_warmup_rollouts)
+        self.actor_lr_ramp_rollouts = int(actor_lr_ramp_rollouts)
         self.rollouts_trained = 0
         self.bc_rng = np.random.default_rng(seed)
+        if self.actor_lr_ramp_rollouts > 0:
+            # Separate parameter groups so the actor's learning rate can ramp up from zero
+            # after the critic-only phase (PIRLNav-style gradual hand-over). Adam normalises
+            # gradients, so the ramp must act on the learning rate, not on the loss.
+            actor = {id(p) for p in self._actor_params()} | {id(self.policy.log_std)}
+            params = list(self.policy.parameters())
+            self.policy.optimizer = self.policy.optimizer_class(
+                [{'params': [p for p in params if id(p) in actor]},
+                 {'params': [p for p in params if id(p) not in actor]}],
+                lr=self.lr_schedule(1), **self.policy.optimizer_kwargs)
+
+    def actor_lr_scale(self) -> float:
+        k = self.rollouts_trained - self.critic_warmup_rollouts
+        if k < 0:
+            return 0.0
+        ramp = getattr(self, 'actor_lr_ramp_rollouts', 0)
+        return 1.0 if ramp <= 0 else min(1.0, (k + 1) / ramp)
 
     def _actor_params(self):
         p = self.policy
@@ -91,6 +109,10 @@ class BCRegularizedPPO(PPO):
         bc_coef = self.current_bc_coef()
         self.policy.set_training_mode(True)
         self._update_learning_rate(self.policy.optimizer)
+        actor_scale = self.actor_lr_scale()
+        if getattr(self, 'actor_lr_ramp_rollouts', 0) > 0:
+            groups = self.policy.optimizer.param_groups
+            groups[0]['lr'] = groups[1]['lr'] * actor_scale
         clip_range = self.clip_range(self._current_progress_remaining)
         if self.clip_range_vf is not None:
             clip_range_vf = self.clip_range_vf(self._current_progress_remaining)
@@ -173,6 +195,7 @@ class BCRegularizedPPO(PPO):
         self.logger.record('train/explained_variance', explained_var)
         self.logger.record('train/std', th.exp(self.policy.log_std).mean().item())
         self.logger.record('train/critic_warmup', int(warmup))
+        self.logger.record('train/actor_lr_scale', actor_scale)
         self.logger.record('train/bc_coef', bc_coef)
         self.logger.record('train/bc_mse', float(np.mean(bc_losses)) if bc_losses else float('nan'))
         self.logger.record('train/n_updates', self._n_updates, exclude='tensorboard')
@@ -184,11 +207,12 @@ def file_hash(path) -> str:
 
 
 def run(bc_run: Path, *, seed: int, total_timesteps: int, init_std: float, critic_warmup_rollouts: int,
-        bc_coef: float, bc_decay: float, bc_batch_size: int, overrides=(), run_dir: Path | None = None) -> Path:
+        bc_coef: float, bc_decay: float, bc_batch_size: int, overrides=(), run_dir: Path | None = None,
+        actor_lr_ramp_rollouts: int = 0) -> Path:
     if stable_baselines3.__version__ != SB3_VERSION:
         raise RuntimeError(f'train() is copied from SB3 {SB3_VERSION}; found {stable_baselines3.__version__}')
     if not (0 < init_std <= 1 and 0 < bc_decay <= 1 and bc_coef >= 0 and critic_warmup_rollouts >= 0
-            and bc_batch_size > 0 and total_timesteps > 0):
+            and bc_batch_size > 0 and total_timesteps > 0 and actor_lr_ramp_rollouts >= 0):
         raise ValueError('Invalid fine-tuning settings')
     bc_run = repo_path(bc_run)
     bc_metadata = json.loads((bc_run / 'metadata.json').read_text(encoding='utf-8'))
@@ -216,7 +240,8 @@ def run(bc_run: Path, *, seed: int, total_timesteps: int, init_std: float, criti
     run_dir.mkdir(parents=True, exist_ok=False)
     (run_dir / 'config.yaml').write_text(yaml.safe_dump(config, sort_keys=False), encoding='utf-8')
     (run_dir / 'eval_set.json').write_bytes((bc_run / 'eval_set.json').read_bytes())
-    finetune = dict(init_std=init_std, critic_warmup_rollouts=critic_warmup_rollouts, bc_coef=bc_coef,
+    finetune = dict(init_std=init_std, critic_warmup_rollouts=critic_warmup_rollouts,
+                    actor_lr_ramp_rollouts=actor_lr_ramp_rollouts, bc_coef=bc_coef,
                     bc_decay=bc_decay, bc_batch_size=bc_batch_size,
                     bc_loss='MSE of raw actor mean vs expert action on student training-split demonstrations',
                     normalizer='student normalizer reused and frozen (no running updates during PPO)')
@@ -256,7 +281,8 @@ def run(bc_run: Path, *, seed: int, total_timesteps: int, init_std: float, criti
         del student
         demo_obs = vec.normalize_obs(demos['observations'][demos['train_mask']]).astype(np.float32)
         model.setup_bc(demo_obs, demos['actions'][demos['train_mask']], bc_coef=bc_coef, bc_decay=bc_decay,
-                       bc_batch_size=bc_batch_size, critic_warmup_rollouts=critic_warmup_rollouts, seed=seed)
+                       bc_batch_size=bc_batch_size, critic_warmup_rollouts=critic_warmup_rollouts, seed=seed,
+                       actor_lr_ramp_rollouts=actor_lr_ramp_rollouts)
 
         # Sanity check: before any update the deterministic policy must reproduce the student.
         check_env = make_env_fn(env_config)()
@@ -313,13 +339,149 @@ def run(bc_run: Path, *, seed: int, total_timesteps: int, init_std: float, criti
     return run_dir
 
 
+def continue_run(source: Path, *, extra_timesteps: int, run_dir: Path | None = None) -> Path:
+    """Continue a finished PPO-from-imitation run for more interactions, nothing else changed.
+
+    Loads the source run's final model (weights, noise level and optimizer state) and its
+    frozen normalizer, keeps every PPO setting, uses no imitation loss (the source schedule
+    had already decayed it to ~0) and no warm-up. Before training, the deterministic policy
+    must reproduce the source's final development-set evaluation.
+    """
+    import csv
+    if stable_baselines3.__version__ != SB3_VERSION:
+        raise RuntimeError(f'train() is copied from SB3 {SB3_VERSION}; found {stable_baselines3.__version__}')
+    if extra_timesteps <= 0:
+        raise ValueError('extra timesteps must be positive')
+    source = repo_path(source)
+    source_metadata = json.loads((source / 'metadata.json').read_text(encoding='utf-8'))
+    if source_metadata.get('method') != 'ppo_from_bc':
+        raise ValueError('--continue-from must be a train_ppo_from_bc.py run directory')
+    for name in ('final_model.zip', 'vecnormalize.pkl', 'config.yaml', 'eval_set.json', 'eval_log.csv'):
+        if not (source / name).is_file():
+            raise ValueError(f'Missing source artifact: {source / name}')
+    config = load_config(source / 'config.yaml')
+    config['train']['total_timesteps'] = int(extra_timesteps)
+    validate_config(config)
+    seed = int(source_metadata['seed'])
+    env_config = make_stack_config(config['env'])
+    eval_data = load_eval_set(source / 'eval_set.json')
+    with (source / 'eval_log.csv').open(encoding='utf-8') as handle:
+        last_eval = list(csv.DictReader(handle))[-1]
+    if run_dir is None:
+        stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+        run_dir = repo_path(config['train'].get('output_dir', 'runs')) / f'ppo_from_bc_continued_seed{seed}_{stamp}'
+    run_dir = repo_path(run_dir)
+    run_dir.mkdir(parents=True, exist_ok=False)
+    (run_dir / 'config.yaml').write_text(yaml.safe_dump(config, sort_keys=False), encoding='utf-8')
+    (run_dir / 'eval_set.json').write_bytes((source / 'eval_set.json').read_bytes())
+    metadata = dict(
+        method='ppo_from_bc', mode='continue', seed=seed, config=config, versions=collect_versions(),
+        source_run=str(source), source_model=str(source / 'final_model.zip'),
+        source_sha256={n: file_hash(source / n) for n in ('final_model.zip', 'vecnormalize.pkl', 'config.yaml')},
+        source_finetune=source_metadata.get('finetune'), extra_timesteps=int(extra_timesteps),
+        finetune=dict(bc_coef=0.0, critic_warmup_rollouts=0, actor_lr_ramp_rollouts=0,
+                      note='continuation: optimizer state, noise level and frozen normalizer carried over'),
+        dataset=source_metadata.get('dataset'),
+        dataset_collection_transitions=source_metadata.get('dataset_collection_transitions'),
+        eval_sha256=file_hash(source / 'eval_set.json'), eval_episodes=config['eval']['episodes'],
+        started_utc=dt.datetime.now(dt.timezone.utc).isoformat())
+    write_json(run_dir / 'metadata.json', metadata)
+    print(f'RUN_DIR={run_dir}', flush=True)
+    th.set_num_threads(config['train']['torch_threads'])
+    vec = evaluator = model = None
+    status = 'failed'
+    began = time.perf_counter()
+    try:
+        factories = [make_env_fn(env_config) for _ in range(config['train']['n_envs'])]
+        vec = (SubprocVecEnv(factories, start_method='spawn') if config['train']['vec_env'] == 'subproc'
+               else DummyVecEnv(factories))
+        vec = VecMonitor(vec, filename=str(run_dir / 'episodes.csv'), info_keywords=('is_success', 'ep_max_stage'))
+        vec = VecNormalize.load(str(source / 'vecnormalize.pkl'), vec)
+        vec.training = False
+        vec.norm_reward = False
+        frozen_stats = (vec.obs_rms.mean.copy(), vec.obs_rms.var.copy(), float(vec.obs_rms.count))
+        vec.seed(seed)
+        from stable_baselines3.common.save_util import load_from_zip_file
+        saved, params, _ = load_from_zip_file(str(source / 'final_model.zip'), device='cpu')
+        ppo_options = copy.deepcopy(config['ppo'])
+        model = BCRegularizedPPO('MlpPolicy', vec, device=config['train'].get('device', 'cpu'),
+                                 seed=seed, verbose=1, **ppo_options)
+        model.policy.load_state_dict(params['policy'])
+        # A gradual-handover source saved a two-group (actor / critic) optimizer; rebuild the
+        # same layout (ramp already complete, scale 1) so its Adam state loads exactly.
+        source_ramp = int((source_metadata.get('finetune') or {}).get('actor_lr_ramp_rollouts', 0) or 0)
+        model.setup_bc(np.zeros((1, 51), np.float32), np.zeros((1, 4), np.float32), bc_coef=0.0, bc_decay=1.0,
+                       bc_batch_size=1, critic_warmup_rollouts=0, seed=seed,
+                       actor_lr_ramp_rollouts=1 if source_ramp > 0 else 0)
+        model.policy.optimizer.load_state_dict(params['policy.optimizer'])
+        model.num_timesteps = int(saved['num_timesteps'])
+        model._n_updates = int(saved.get('_n_updates', 0))
+        initial_steps = model.num_timesteps
+        check_env = make_env_fn(env_config)()
+        try:
+            _, records = evaluate_on_poses(check_env, sb3_actor(model, vec),
+                                           eval_data['poses'][:config['eval']['episodes']])
+        finally:
+            check_env.close()
+        expected = round(float(last_eval['success_rate']) * len(records))
+        metadata['initial_successes'] = sum(r['success'] for r in records)
+        metadata['initial_reproduces_source_final_eval'] = metadata['initial_successes'] == expected
+        metadata['initial_timesteps'] = initial_steps
+        write_json(run_dir / 'metadata.json', metadata)
+        print(f'INITIAL_SUCCESSES={metadata["initial_successes"]}/{len(records)} '
+              f'SOURCE_FINAL={expected}/{len(records)} AT={initial_steps}', flush=True)
+        if metadata['initial_successes'] != expected:
+            raise RuntimeError('Loaded policy does not reproduce the source final evaluation')
+        model.set_logger(configure(str(run_dir), ['stdout', 'csv', 'tensorboard']))
+        evaluator = HeldOutEvalCallback(env_config, eval_data['poses'][:config['eval']['episodes']],
+                                        config['eval']['freq'], run_dir, nominal_pose=eval_data['nominal_pose'])
+        checkpoint = CheckpointCallback(
+            save_freq=max(1, math.ceil(config['train']['checkpoint_freq'] / vec.num_envs)),
+            save_path=str(run_dir / 'checkpoints'), name_prefix='ppo', save_vecnormalize=True)
+        model.learn(total_timesteps=int(extra_timesteps), callback=[RewardTermLogger(4), checkpoint, evaluator],
+                    log_interval=1, reset_num_timesteps=False)
+        if not (np.array_equal(vec.obs_rms.mean, frozen_stats[0]) and np.array_equal(vec.obs_rms.var, frozen_stats[1])
+                and vec.obs_rms.count == frozen_stats[2]):
+            raise RuntimeError('Normalization statistics changed during fine-tuning')
+        status = 'complete'
+    except KeyboardInterrupt:
+        status = 'interrupted'
+        print('Interrupted: saving the current model and normalization statistics.', flush=True)
+    finally:
+        try:
+            if model is not None:
+                model.save(run_dir / 'final_model')
+                vec.save(str(run_dir / 'vecnormalize.pkl'))
+            write_json(run_dir / 'summary.json', dict(
+                method='ppo_from_bc', mode='continue', status=status,
+                timesteps=model.num_timesteps if model else 0, extra_timesteps=int(extra_timesteps),
+                initial_successes=metadata.get('initial_successes'),
+                wall_seconds=time.perf_counter() - began,
+                evaluation_seconds=evaluator.eval_seconds if evaluator else 0.0, run_dir=str(run_dir)))
+        finally:
+            if evaluator is not None:
+                evaluator.close()
+            if vec is not None:
+                vec.close()
+            if model is not None:
+                model.logger.close()
+    if status == 'interrupted':
+        raise KeyboardInterrupt
+    return run_dir
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--bc-run', type=Path, required=True, help='train_bc.py run directory')
-    parser.add_argument('--seed', type=int, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('--bc-run', type=Path, help='train_bc.py run directory (new fine-tuning run)')
+    source.add_argument('--continue-from', type=Path,
+                        help='finished train_ppo_from_bc.py run to continue for --total-timesteps more')
+    parser.add_argument('--seed', type=int, help='required with --bc-run')
     parser.add_argument('--total-timesteps', type=int, default=1_024_000, help='includes critic warm-up')
     parser.add_argument('--init-std', type=float, default=0.3)
     parser.add_argument('--critic-warmup-rollouts', type=int, default=10)
+    parser.add_argument('--actor-lr-ramp-rollouts', type=int, default=0,
+                        help='after the critic-only warm-up, ramp the actor learning rate from 0 over this many rollouts')
     parser.add_argument('--bc-coef', type=float, default=1.0)
     parser.add_argument('--bc-decay', type=float, default=0.99, help='per post-warm-up rollout')
     parser.add_argument('--bc-batch-size', type=int, default=256)
@@ -332,9 +494,15 @@ def main(argv=None) -> int:
         raise KeyboardInterrupt
     signal.signal(signal.SIGTERM, stop_training)
     try:
-        run(args.bc_run, seed=args.seed, total_timesteps=args.total_timesteps, init_std=args.init_std,
-            critic_warmup_rollouts=args.critic_warmup_rollouts, bc_coef=args.bc_coef, bc_decay=args.bc_decay,
-            bc_batch_size=args.bc_batch_size, overrides=args.set, run_dir=args.run_dir)
+        if args.continue_from is not None:
+            continue_run(args.continue_from, extra_timesteps=args.total_timesteps, run_dir=args.run_dir)
+        else:
+            if args.seed is None:
+                raise ValueError('--seed is required with --bc-run')
+            run(args.bc_run, seed=args.seed, total_timesteps=args.total_timesteps, init_std=args.init_std,
+                critic_warmup_rollouts=args.critic_warmup_rollouts, bc_coef=args.bc_coef, bc_decay=args.bc_decay,
+                bc_batch_size=args.bc_batch_size, overrides=args.set, run_dir=args.run_dir,
+                actor_lr_ramp_rollouts=args.actor_lr_ramp_rollouts)
     except (ValueError, FileNotFoundError) as exc:
         parser.error(str(exc))
     except KeyboardInterrupt:
