@@ -1,0 +1,332 @@
+# AGENTS.md — complete project briefing for AI assistants
+
+Read this whole file before doing anything in this repository. It is written for an AI
+assistant (Codex, Copilot, Cursor, Claude, ChatGPT, …) that has **no other context**. It
+summarises everything done up to **2026-11-20**: what the project is, how the code and
+cluster work, every experiment with its job IDs and results, the rules we follow, known
+pitfalls, and what is pending. The detailed, append-only lab journal is
+`docs/from-first-grasp-to-stable-stack-2026-11-17.md` (HTML copy alongside); section
+numbers below refer to it.
+
+---
+
+## 1. Project in one paragraph
+
+A KU Leuven deep-learning course project: a simulated **ALOHA robot arm** (MuJoCo physics,
+Gym-ALOHA assets) must **pick up a 4 cm red cube and stack it on a 4 cm blue target cube**,
+release it and leave a stable stack. Policies act on a 51-value state vector (no camera)
+and output 4 continuous actions. We compared three methods: (1) pure PPO with a curriculum,
+(2) imitation of a scripted expert (behaviour cloning, "BC"), and (3) **PPO initialised from
+the imitation policy with a decaying imitation loss** ("PPO from imitation"). Method 3 is
+the best: 87.8% vs 76% (pure PPO) on an untouched ±4 cm test, and **99.2% (595/600)** on an
+untouched wide-range test (X ±5, Y ±10 cm) where pure PPO models score 28–38.5%. With
+**both cubes randomly placed**, one of three seeds reaches 99% but two collapsed and had
+not recovered within 3M steps; two follow-up experiments are prepared (section 11 below).
+
+---
+
+## 2. People, repository, branches, workflow
+
+- GitHub: `https://github.com/Miradions/Deeplearning`. **Work on branch `lito`** (default
+  branch is `main`; do not push to `main` or force-push without asking).
+- Local machine: Windows, repo at `c:\Deeplearning`. Python env with all dependencies:
+  `.venv-aloha\Scripts\python.exe` (the plain `.venv` and system Python lack SB3/MuJoCo).
+- Cluster: **VSC (Vlaams Supercomputer Centrum), cluster `wice`, partition `batch`,
+  account `lp_deeplearning_gt_2026b`**. Project directory on VSC:
+  `$VSC_DATA/deep_learning/project` = `/data/leuven/394/vsc39402/deep_learning/project`.
+  New VSC terminals open in `~`; always `cd $VSC_DATA/deep_learning/project` first.
+- VSC job environment (in every `.slurm` file):
+  `module load PyTorch-bundle/2.1.2-foss-2023a-CUDA-12.1.1`,
+  `module load Mesa/23.1.4-GCCcore-12.3.0`, `source .venv-aloha/bin/activate`,
+  `MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa`, one thread per BLAS library.
+- Versions: Python 3.11, torch 2.1.2, **stable-baselines3 2.4.1** (the fine-tuning trainer
+  copies SB3 2.4.1's `PPO.train` and refuses other versions), MuJoCo via dm_control.
+- **Division of labour that has worked:**
+  - Code is written and tested **locally**, then committed and pushed to `lito`. The
+    project owner wants the assistant to commit and push local work itself, without asking.
+  - The user runs on VSC: `git pull origin lito`, then `sbatch …` or one of the
+    `run-*.sh` pipeline scripts.
+  - Results are copied into `results/<name>-<JOB>/` **on VSC**, committed and pushed from
+    there. Always `git pull origin lito` on VSC **before** committing results, to avoid
+    merges.
+  - Large artifacts (`runs/`, `*.zip` models, checkpoints) stay on VSC and are git-ignored.
+    Only small JSON/CSV/logs and presentation videos go into Git.
+- A run directory is announced in each training log as a line `RUN_DIR=/vsc-hard-mounts/...`.
+  Launchers find runs with `sed -n 's/^RUN_DIR=//p' <log>.out`.
+- Commit message footer used by the assistant: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+
+---
+
+## 3. The simulated task (exact settings)
+
+Code: `project-files/environments/stacking_env.py` (`StackConfig`, `StackingEnv`),
+`rewards.py`, `kinematics.py`, `scripted_policy.py`.
+
+- Control rate 50 Hz; `max_steps` 300 (6 s). Cube edge 0.04 m. Table z = 0.
+- **Target (blue) cube**: static body at `target_xyz = (0.08, 0.50, 0.02)` m by default.
+  Optional randomisation (added 2026-11-18): `target_xy_jitter`, `min_cube_separation`
+  (default 0.10 m centre distance).
+- **Movable (red) cube**: nominal `(0.20, 0.50, 0.02)`; randomised by `spawn_xy_jitter`
+  (half-ranges) and `spawn_yaw_jitter` (rad).
+- Start poses passed to `env.reset(options={'movable_pose': p})` have **7 values**
+  (x, y, z, qw, qx, qy, qz; target stays at `target_xyz`) or **9 values** (+ target x, y).
+- Action mode used everywhere: `action_mode: ee` → 4 actions in [-1, 1]: dx, dy, dz of the
+  gripper "pinch point" target (×`ee_delta_limit` = 1 cm per step, target may lead the
+  hand by at most `ee_max_lead` = 3 cm) and gripper (−1 closed … +1 open; opening command =
+  (a+1)/2). Top-down IK (yaw 0) is done by the environment; the policy does not learn IK.
+- **Start pose of the arm**: "easy ready pose", pinch at `(0.20, 0.50, 0.08)` m, directly
+  above the nominal cube. The original ready pose `(0.14, 0.50, 0.18)` was only used in the
+  first lift-only runs. **All stacking results use the easy ready pose.**
+- Workspace box for the commanded pinch: X 0–0.32, Y 0.32–0.68, Z 0.018–0.25 m.
+- Observation (51 floats, `OBS_LAYOUT`): arm joint pos (6), arm joint vel (6), gripper
+  opening (1), pinch pos (3), cube pos (3), cube quaternion w,x,y,z (4), cube lin vel (3),
+  cube ang vel (3), target pos (3), pinch→cube (3), cube→goal (3), contacts (left pad,
+  right pad, cube-on-target, cube-on-table) (4), joint lead (6), pinch lead (3).
+- **Success** (all for 0.2 s = 10 consecutive steps): cube supported by the target,
+  xy error ≤ 1.5 cm, z error ≤ 0.9 cm, tilt ≤ 5°, linear speed ≤ 0.03 m/s, angular
+  speed ≤ 0.5 rad/s, gripper opening ≥ 0.65 and no robot geometry touching the cube.
+- **Reward** (`rewards.py`, "shaped"): staged score, per-step reward = score/6 − 1 (in
+  [−1, 0]); success ends the episode at 0. Stage 0: reach = 1−tanh(5·d) minus a small
+  closed-gripper penalty; stage 1 (grasped): 2 + lift; stage 2 (lifted clear): 3 + align
+  (path-aware distance to the stacked goal); stage 3 (resting on target): 4 + stable
+  (0.5·open + 0.25·released + 0.25·flat). Failure (cube out of reach / physics error):
+  reward −min(remaining steps + 1, 100) and termination. `carry_flatness_weight` is an
+  optional, tested-but-not-adopted variant (default 0).
+- Observation normalisation: SB3 `VecNormalize`, `norm_obs: true`, `clip_obs: 10`,
+  no reward normalisation.
+
+## 4. The scripted expert
+
+`project-files/environments/scripted_policy.py`, class `ScriptedStackPolicy`. Hand-written
+phase machine that reads the **same 51-value observation**: approach (3 cm above cube,
+centred within 4 mm) → descend → close (wait until both pads touch **and ≥ 8 steps**) →
+lift → carry (move, wait to settle, measure, correct; within 2 mm) → lower until the cube
+touches the target → release (open, stop pressing) → retreat. It steers the *commanded*
+target (dead-beat). It has hidden memory (phase, step counters, latched waypoints) — this
+is why memoryless imitation of it is hard.
+Measured: 50/50 on ±4 cm; 20/20 with X ±5, Y ±10 cm, yaw ±45°; 396/400 wide range;
+594/600 both cubes random. Its rare failures at far reach are cubes set down ≈ 5.1–6°
+tilted (limit 5°).
+
+---
+
+## 5. Code map (what to use)
+
+| Purpose | File |
+|---|---|
+| Environment, config, sampling (`sample_start`, `split_start`) | `project-files/environments/stacking_env.py` |
+| Reward | `project-files/environments/rewards.py` |
+| Expert | `project-files/environments/scripted_policy.py` |
+| Shared helpers (config load, eval sets, rollout, `sb3_actor`) | `project-files/agents/common.py` |
+| Pure PPO training (method 1) | `project-files/agents/train_ppo.py`, launchers `train.slurm`, `continue-stacking.slurm`, `compare-*.slurm` |
+| Evaluate one run | `project-files/agents/evaluate.py` |
+| Demonstrations | `project-files/scripts/collect_expert_demos.py` (`--config`, `--episodes`, `--seed`, `--min-success-rate`) |
+| Imitation (method 2) | `project-files/agents/train_bc.py` (`--drop-failed-demos`, `--obs-std-floor`) |
+| PPO from imitation (method 3) | `project-files/agents/train_ppo_from_bc.py` (`--bc-run`, `--critic-warmup-rollouts`, `--actor-lr-ramp-rollouts`, `--bc-coef`, `--bc-decay`, `--init-std`, `--continue-from`) |
+| Paired final test of many runs | `project-files/scripts/evaluate_final_test.py` (Wilson CIs, |Y| bands, exact McNemar) |
+| Pose-set generator | `project-files/scripts/make_eval_set.py` (refuses to overwrite; `--target-jitter-x/-y` writes 9-value poses) |
+| Videos | `project-files/agents/watch_policy.py --video …`, launcher `make-videos.slurm` |
+| Diagnostics | `audit_policy.py`, `audit_bc_errors.py`, `evaluate_gripper_snap.py`, `scripts/blind_grasp.py`, `scripts/expert_vs_student.py` |
+| Configs | `project-files/configs/bc_stack4cm.yaml`, `bc_stack_wide.yaml`, `bc_stack_both.yaml`, `stack_randomized.yaml` (prepared, never trained) |
+| Tests | `project-files/tests/*.py` (unittest), `project-files/scripts/test_stacking_env.py` |
+
+Pipelines (submit everything with `afterok` dependencies): `run-wide-pipeline.sh`,
+`run-both-pipeline.sh`, `run-both-fixes.sh`.
+
+---
+
+## 6. Methods (how to explain them)
+
+**Method 1 — pure PPO with curriculum.** SB3 PPO, MLP 64×64 (separate actor/critic),
+4 parallel envs, n_steps 512, batch 256, 10 epochs, lr 3e-4, γ 0.99, λ 0.95, clip 0.2,
+entropy 0.01, target KL 0.02. Curriculum (each stage initialised from the previous one,
+`--init-from`): lift → stacking at ±1 → ±2 → ±3 → ±4 cm cube offsets, zero yaw.
+
+**Method 2 — behaviour cloning.** Expert demonstrations (obs, action recorded before each
+step), episode-level 80/20 split (split seed 20261127), fresh normalizer fitted on training
+episodes then frozen, same 64×64 actor, MSE on raw actor mean, Adam lr 1e-3, batch 256,
+40 epochs, seeds 0/1/2. No PPO, no simulator during fitting.
+
+**Method 3 — PPO from imitation** (`train_ppo_from_bc.py`): start from the BC actor; keep
+the BC normalizer **frozen**; Gaussian std reset to 0.3 (learned afterwards); first
+`critic_warmup_rollouts` (default 10 = 20,480 steps) train only the critic (code asserts the
+actor and std do not change); then PPO with an added imitation loss
+`1.0 × 0.99^k × MSE(actor mean, expert action)` on 256 random training demonstrations per
+minibatch (k = post-warm-up rollouts; half-life ≈ 69 rollouts ≈ 141k steps). All PPO
+hyperparameters as in method 1. Before training, the run must reproduce the BC student's
+per-pose evaluation exactly (`INITIAL_SUCCESSES=… REPRODUCED=True`).
+New option (2026-11-20): `--actor-lr-ramp-rollouts R` — after the critic-only phase the
+actor's learning rate ramps 0 → full over R rollouts (separate optimizer parameter groups;
+PIRLNav-style hand-over). `--continue-from RUN` continues a finished run for
+`--total-timesteps` more with no imitation loss, after reproducing its final evaluation.
+
+---
+
+## 7. Evaluation rules we follow (keep them)
+
+- Deterministic actor mean, frozen normalizer, fixed saved pose sets.
+- Report **final checkpoints**. "Best" checkpoints are selected on the same poses they are
+  scored on and are optimistic; never present them as test results.
+- Development sets are used for monitoring; **untouched test sets are generated from a new
+  seed and used once** for a locked comparison, then no longer called untouched.
+- Paired comparisons on identical poses (exact McNemar), Wilson 95% intervals.
+- **Pre-declare** the decision rule for each experiment in the journal before running it.
+- Change **one factor at a time**; preserve and report negative results.
+- Every pose-set/demo seed must be new. Seed registry (do not reuse):
+
+| Seed | Use |
+|---|---|
+| 20261116 | `eval_set_v1` (20 poses, X ±5, Y ±10, yaw ±45°) |
+| 20261118 | `lift_check_1cm_v1` |
+| 20261119 | `lift_check_2cm_v1` |
+| 20261120 | `position_only_v1` (50, X ±5, Y ±10, no yaw) — wide **development** set |
+| 20261121 | `rotation_only_v1` |
+| 20261122 | (±3 cm set on VSC, presumed) |
+| 20261123 | `stack_check_4cm_v1` (50, ±4 cm) — 4 cm development set (copy in `results/controlled-comparisons-*/entropy-branch0/eval_set.json`) |
+| 20261124 | `flatness_final_200_v1` (used) |
+| 20261126 / 20261127 | 4 cm demonstrations / BC split seed |
+| 20261190 | `stack_test_4cm_v1` (200) — used |
+| 20261191 | wide demonstrations |
+| 20261192 | `stack_test_wide_v1` (200) — used |
+| 20261193 | `stack_dev_both_v1` (50) — both-random development set |
+| 20261194 | `stack_test_both_v1` (200) — used |
+| 20261195 | both-random demonstrations |
+| 20261196 | `stack_test_both_v2` (200) — reserved for `run-both-fixes.sh` |
+
+Next free seeds: 20261197 and above.
+
+---
+
+## 8. Chronology of experiments and results (with job IDs)
+
+Journal sections in brackets.
+
+**Pure PPO / curriculum (§4, §12–17)**
+- Lift from original start, fixed cube (62724715, 62724748–50): wide lift 15/0/0%.
+- Easy start lift (62724915) → ±1 cm (62724955–57), ±2 cm (62725058–60) lift: 50/50.
+- Stacking: fixed (62725135–37), ±1 cm (62725490–92: 86/0/98%), ±2 cm overnight
+  (62725537/38: 100/100%, seeds 0 and 2 kept), ±3 cm (62730753/54: 88/98%), ±4 cm
+  (62732028/30: 52/82%; KL-threshold 62733307/08: 58/88%).
+- At ±4 cm: entropy 0 (negative), 0.5 cm action step (negative, 36/46 vs 30/31 of 50),
+  flatness-shaped reward (mixed, 62737746), longer training (62738758: 72→70%, 92→84%).
+- Pure-PPO final models used as baselines:
+  `runs/stack4cm_original_reward_continuation_seed0_20261117T182922465189Z` and
+  `…seed2_20261117T182922465588Z` (job 62738758).
+
+**Why ±4 cm was hard (§15, §20)** — measured with `scripts/blind_grasp.py`: going straight
+down without any sideways correction still grasps cubes up to **1.5 cm off in Y** (finger
+closing axis) and **3 cm in X**, because closing fingers centre the cube. So ±1–3 cm never
+required precise centring; ±4 cm does. The reward pays ~0.008/step for centring vs ≥0.167
+for any grasp. Pure-PPO failures closed 10–13 mm off-centre (successes 2–3 mm).
+
+**Imitation only (§18–19)** — 200 expert demos (62740340, 20,958 transitions), BC students
+62740395: **1/50, 6/50, 6/50**. Centring < 1 mm, but the cube is lost mid-carry; students lift
+2–6 steps after closing (expert: always 8). Gripper snapping (62741516: 13→17/150, no clear
+effect) and an input-spread floor (62741645: 13→2/150, worse) were tested and rejected.
+
+**PPO from imitation, ±4 cm (§21–22)** — 62741759 (seeds 0/1/2, 1,024,000 steps each,
+no curriculum): development 74/98/96%. **Untouched 200-pose test (62742200,
+`stack_test_4cm_v1`)**: 72.5% / 95% / 96% (pooled 87.8%) vs pure PPO 69% / 83% (76%);
+|Y| > 3 cm: 84% vs 53%; 0 poses unsolved by all three new seeds (17 for pure PPO). Seeds 1/2
+beat both pure-PPO policies (p < 1e-4). Zero-shot wide: 48% vs 30%.
+
+**Videos (62743416)** — `results/videos-62743416/`: `pure_ppo_s2.mp4` (fails 3/3),
+`ppo_from_imitation_s2.mp4` (stacks 3/3, 75–91 steps), `imitation_only_s2.mp4` (fails), on
+3 far-offset poses from the 4 cm test (`project-files/evaluation/demo_video_poses_v1.json`,
+visualisation only).
+
+**Wide range X ±5 / Y ±10 cm, fixed target (§23)** — pipeline 62743130 (400 demos,
+396 usable) → 62743131 (BC) → 62743132 (PPO from imitation, 2,048,000 each) → test
+62743133 on `stack_test_wide_v1`: **99.5% / 99.5% / 98.5%** (595/600; expert 99%).
+Zero-shot baselines: ±4 cm method-3 models 39/47/63%, pure PPO 28/38.5%.
+
+**Both cubes random (§24)** — movable X ±5 / Y ±10, target X ±4 / Y ±10 cm around
+(0.08, 0.50), ≥ 10 cm apart, zero yaw. Pipeline 62745593 (600 demos, 594 usable) →
+62745594 (BC: 24/32/10% on dev) → 62745595 (PPO from imitation, 3,072,000 each) → test
+62745596 on `stack_test_both_v1`: **0% / 99% / 5.5%**. Wide fixed-target models: 0%
+(they never saw the target move). Not a success by the pre-declared rule (≥ 2/3 seeds ≥ 80%).
+
+**Diagnosis (§24.2)** — in *every* method-3 run, success falls to ~0% within the first
+50–100k steps after the 20k-step critic warm-up, while the critic is still poor (explained
+variance 0.0–0.35). PPO then has to rediscover placing/releasing from a "grasp-lift-hold"
+optimum (return ≈ −130). Recovery took 0.6–0.85M (±4 cm), 0.7–1.25M (wide), 1.95M to > 3M
+(both random). Both-random seeds 0 and 2 were carrying the cube onto the target (stage 3
+up to 38% of steps) but not yet releasing when training ended. Same failure mode as
+reported by PIRLNav (CVPR 2023).
+
+---
+
+## 9. Current state and pending work (as of 2026-11-20)
+
+1. **Prepared, possibly submitted:** `bash run-both-fixes.sh` (journal §25). Check
+   `both-pipeline-jobs.txt` on VSC for a `BOTH-FIXES GRADUAL=… CONTINUED=… TEST=…` line.
+   - A: continue both-random seeds 0 and 2 (from 62745595) for 2,048,000 more steps
+     (`continue-ppo-from-bc.slurm`, logs `ppo-continue-JOB_SEED.out`).
+   - B: new runs from BC 62745594 with 100 critic-only rollouts + actor LR ramp over 100
+     rollouts, 3,072,000 steps (`train-ppo-from-bc-gradual.slurm`, logs `ppo-gradual-*`).
+   - Test: `evaluate-both-v2.slurm` on fresh `stack_test_both_v2` (seed 20261196); output
+     `final-test-both2-JOB.out`, archive `results/final-test-both-v2-JOB/`.
+   - Pre-declared: A succeeds if both continued seeds ≥ 80%; B is better if ≥ 2/3 gradual
+     seeds ≥ 80% and dev success never stays at 0% for > 2 consecutive evaluations after
+     the hand-over.
+   - After it finishes, copy small files of the training runs (config, metadata, summary,
+     eval_log, progress, logs) into `results/…`, push from VSC, record the result in the
+     journal (§25.1), and update this file.
+2. **Not yet done (remaining scope):** cube rotation (yaw ±45°; expert handles it 20/20
+   and never reads orientation); original or random robot start pose; physical variation
+   (mass, friction, size); direct-vs-curriculum and sparse-vs-shaped comparisons at equal
+   budget for pure PPO.
+3. **Presentation for the teacher:** wanted. Planned content: slides (task, method 1 and
+   its ±4 cm wall, blind-grasp finding, why imitation alone fails, method 3, ±4 cm
+   untouched test, wide result, both-random result and collapse diagnosis, next steps),
+   two charts (method-3 learning curves; untouched-test bars), the three videos.
+   `docs/presentation-outline.md` is an outdated draft from 16 Nov.
+4. Earlier open items: the coach meeting was cancelled; an A100 GPU timing job (62738661)
+   was never confirmed.
+
+---
+
+## 10. Known pitfalls (read before running anything)
+
+- **VSC terminal folder:** commands fail with "No such file" when run from `~`;
+  `cd $VSC_DATA/deep_learning/project`.
+- **Placeholders:** never paste `<JOB>`/`<TEST>` literally into bash (`<` is a redirection).
+- **Videos:** `*.mp4` is git-ignored except `results/videos-*/*.mp4`.
+- **git add with an ignored path aborts the whole add**, and the following commit says
+  "pathspec did not match"; check `git check-ignore -v`.
+- **Line endings:** `.gitattributes` forces LF for `.py/.yaml/.json/.sh/.slurm`; Windows
+  warnings about CRLF are harmless. Shell scripts must stay LF for VSC.
+- **Pose sets:** generate with `make_eval_set.py` and a new seed; it refuses to overwrite.
+  Seeds are deterministic — reusing a seed with a different range gives scaled copies of
+  an old set (happened once with 20261118; caught and regenerated).
+- **Normalizer:** inputs that are constant in the training data (e.g. target position when
+  the target never moves, cube orientation with zero yaw) get a tiny std, so any change
+  later is blown up to the ±10 clip. Models trained with a fixed target therefore fail
+  completely when the target moves; models trained without yaw will be fragile to yaw.
+  Retrain with variation rather than patching the statistics (the std-floor patch made BC
+  worse, §19.10).
+- **Failure-cost cap:** a failure costs at most 100, so early in an episode deliberately
+  losing the cube is cheaper than playing on; not exploited in practice (0–2 failures per
+  50 episodes) but worth fixing (penalty = remaining steps) before much longer training.
+- **evaluate_final_test.py band labels** were wrong before commit 449ca58 (last band said
+  3–4 cm but covered 3–10 cm on wide sets); counts were correct.
+- **SB3 version:** `train_ppo_from_bc.py` refuses SB3 ≠ 2.4.1 because it copies `PPO.train`.
+- **Local Python:** use `.venv-aloha\Scripts\python.exe`; `python -I` ignores
+  `PYTHONIOENCODING`, so for UTF-8 output call `sys.stdout.reconfigure(encoding='utf-8')`.
+- **Expert gate:** the collector stops if usable expert episodes fall below
+  `--min-success-rate` (1.0 for ±4 cm, 0.98 wide, 0.95 both-random); failed episodes stay
+  in the corpus and are excluded from fitting only with `--drop-failed-demos`.
+
+---
+
+## 11. How to continue sensibly
+
+1. Read the journal's top pointer and the latest sections (§21–25).
+2. Finish and record `run-both-fixes.sh` (section 9 above).
+3. If B (gradual hand-over) works, adopt it as the default method-3 schedule and re-check
+   it once on ±4 cm / wide only if time allows; if only A works, report that the original
+   recipe needs more steps as the task grows.
+4. Next scope step: cube rotation (add `spawn_yaw_jitter: 0.785` to a new config, new
+   dev/test sets with `--yaw 0.785` and fresh seeds, demonstrations, BC, method 3).
+5. Keep every new experiment single-factor, pre-declared, evaluated on a fresh test set,
+   and recorded in the journal with job IDs, wall times and the decision.
