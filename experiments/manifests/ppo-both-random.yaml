@@ -1,0 +1,21 @@
+
+schema_version: 1
+
+id: ppo-both-random-v1
+algorithm: ppo_from_bc
+
+training:
+  config: project-files/configs/bc_stack_both.yaml
+  seeds: [0, 1, 2]
+  total_timesteps: 3072000
+
+  launcher: train-ppo-from-bc-gradual.slurm
+
+evaluation:
+  launcher: evaluate-both-v2.slurm
+  dataset: project-files/evaluation/stack_test_both_v2.json
+  checkpoint: final
+
+success:
+  minimum_rate: 0.80
+  minimum_passing_seeds: 2
