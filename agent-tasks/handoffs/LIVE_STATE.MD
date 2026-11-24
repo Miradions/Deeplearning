@@ -8,7 +8,8 @@ Advance from the existing two-block randomized-placement baseline toward reliabl
 
 ## Verified local state (2026-11-22)
 
-- Initial checkout was clean on local branch `improving`, tracking `origin/improving` at `437323c` (`architecture agents`). This handoff file is the only current working-tree change.
+- Verified repository root is `C:/Users/Malep/Documents/ChatGPT/deeplearning/deeplearning`, remote is `https://github.com/miradions/deeplearning.git`, and current branch is `improving` tracking `origin/improving`.
+- At verification, `HEAD` and `origin/improving` were both `2babef0` (`changes`) and the working tree was clean. This handoff refresh is now the only uncommitted change. No live VSC status or results have been verified.
 - The start file's historical task assets exist on this branch: `project-files/orchestration/submit.py` and `experiments/manifests/ppo-both-random.yaml`.
 - `submit.py` only exposes an `sbatch()` Python helper; it has no CLI, manifest reader, validation, dry-run, registry, or duplicate-submission protection.
 - The manifest specifies only the gradual training launcher and evaluation launcher. It does not define the BC job/source argument required by `train-ppo-from-bc-gradual.slurm`, the continuation runs, or the dependency chain used by `run-both-fixes.sh`; it is not a complete runnable pipeline as written.
