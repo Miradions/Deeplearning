@@ -1,0 +1,118 @@
+{
+  "eval_set": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/evaluation/stack_test_both_vsc39425_v1.json",
+  "eval_set_sha256": "456755e41f874bebeab63109c5ef8b9ec92600e20bbad7f2f7b7b607e92e35a7",
+  "episodes": 200,
+  "checkpoint": "final",
+  "runs": {
+    "fresh_both_s0": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261125T101420127383Z",
+      "successes": 196,
+      "rate": 0.98,
+      "wilson95": [
+        0.9497121344948062,
+        0.9921956998236058
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          29,
+          29
+        ],
+        "abs_dy_1.5_3cm": [
+          36,
+          36
+        ],
+        "abs_dy_3_5cm": [
+          38,
+          39
+        ],
+        "abs_dy_5_8cm": [
+          61,
+          61
+        ],
+        "abs_dy_8_plus_cm": [
+          32,
+          35
+        ]
+      }
+    },
+    "fresh_both_s1": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261125T101420111676Z",
+      "successes": 165,
+      "rate": 0.825,
+      "wilson95": [
+        0.7663545078991807,
+        0.8713955882539106
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          21,
+          29
+        ],
+        "abs_dy_1.5_3cm": [
+          33,
+          36
+        ],
+        "abs_dy_3_5cm": [
+          31,
+          39
+        ],
+        "abs_dy_5_8cm": [
+          56,
+          61
+        ],
+        "abs_dy_8_plus_cm": [
+          24,
+          35
+        ]
+      }
+    },
+    "fresh_both_s2": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261125T101420077801Z",
+      "successes": 0,
+      "rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.018846005918320894
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          0,
+          29
+        ],
+        "abs_dy_1.5_3cm": [
+          0,
+          36
+        ],
+        "abs_dy_3_5cm": [
+          0,
+          39
+        ],
+        "abs_dy_5_8cm": [
+          0,
+          61
+        ],
+        "abs_dy_8_plus_cm": [
+          0,
+          35
+        ]
+      }
+    }
+  },
+  "pairwise": {
+    "fresh_both_s0__vs__fresh_both_s1": {
+      "only_first": 33,
+      "only_second": 2,
+      "exact_mcnemar_p": 3.6729034036397934e-08
+    },
+    "fresh_both_s0__vs__fresh_both_s2": {
+      "only_first": 196,
+      "only_second": 0,
+      "exact_mcnemar_p": 1.9913648889155653e-59
+    },
+    "fresh_both_s1__vs__fresh_both_s2": {
+      "only_first": 165,
+      "only_second": 0,
+      "exact_mcnemar_p": 4.276423536147513e-50
+    }
+  }
+}
