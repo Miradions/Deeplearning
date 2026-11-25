@@ -37,7 +37,26 @@ def evaluate_run(run_dir: Path, *, best=False, episodes=None, output=None, eval_
         vec = VecNormalize.load(str(stats_path), vec)
         vec.training = False
         vec.norm_reward = False
-        actor = sb3_actor(PPO.load(str(model_path), device='cpu'), vec)
+        from stable_baselines3.common.save_util import load_from_zip_file
+
+        model_data, params, _ = load_from_zip_file(
+            str(model_path), device="cpu"
+        )
+
+        policy = model_data["policy_class"](
+            model_data["observation_space"],
+            model_data["action_space"],
+            lr_schedule=lambda _: 0.0,
+            **model_data["policy_kwargs"],
+        )
+
+        policy.load_state_dict(params["policy"], strict=True)
+        policy.set_training_mode(False)
+
+        model = PPO.__new__(PPO)
+        model.policy = policy
+
+        actor = sb3_actor(model, vec)
         env = make_env_fn(cfg)()
         summary, records = evaluate_on_poses(env, actor, data['poses'][:episodes])
         nominal, _ = evaluate_on_poses(env, actor, [data['nominal_pose']])

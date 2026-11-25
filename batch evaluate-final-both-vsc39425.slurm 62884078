@@ -1,0 +1,32 @@
+[1mdiff --git a/project-files/agents/evaluate.py b/project-files/agents/evaluate.py[m
+[1mindex 51cf068..628a01a 100644[m
+[1m--- a/project-files/agents/evaluate.py[m
+[1m+++ b/project-files/agents/evaluate.py[m
+[36m@@ -37,7 +37,26 @@[m [mdef evaluate_run(run_dir: Path, *, best=False, episodes=None, output=None, eval_[m
+         vec = VecNormalize.load(str(stats_path), vec)[m
+         vec.training = False[m
+         vec.norm_reward = False[m
+[31m-        actor = sb3_actor(PPO.load(str(model_path), device='cpu'), vec)[m
+[32m+[m[32m        from stable_baselines3.common.save_util import load_from_zip_file[m
+[32m+[m
+[32m+[m[32mdata, params, _ = load_from_zip_file([m
+[32m+[m[32m    str(model_path), device="cpu"[m
+[32m+[m[32m)[m
+[32m+[m
+[32m+[m[32mpolicy = data["policy_class"]([m
+[32m+[m[32m    data["observation_space"],[m
+[32m+[m[32m    data["action_space"],[m
+[32m+[m[32m    lr_schedule=lambda _: 0.0,[m
+[32m+[m[32m    **data["policy_kwargs"],[m
+[32m+[m[32m)[m
+[32m+[m
+[32m+[m[32mpolicy.load_state_dict(params["policy"], strict=True)[m
+[32m+[m[32mpolicy.set_training_mode(False)[m
+[32m+[m
+[32m+[m[32mmodel = PPO.__new__(PPO)[m
+[32m+[m[32mmodel.policy = policy[m[41m	[m
+[32m+[m
+[32m+[m[32mactor = sb3_actor(model, vec)[m
+         env = make_env_fn(cfg)()[m
+         summary, records = evaluate_on_poses(env, actor, data['poses'][:episodes])[m
+         nominal, _ = evaluate_on_poses(env, actor, [data['nominal_pose']])[m

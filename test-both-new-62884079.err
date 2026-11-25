@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/evaluate_final_test.py", line 97, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/evaluate_final_test.py", line 67, in main
+    payload = evaluate_run(run_dir, best=False, eval_set=eval_path, output=out / f'{label}.json')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/agents/evaluate.py", line 40, in evaluate_run
+    actor = sb3_actor(PPO.load(str(model_path), device='cpu'), vec)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/.venv-aloha/lib/python3.11/site-packages/stable_baselines3/common/base_class.py", line 781, in load
+    raise e
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/.venv-aloha/lib/python3.11/site-packages/stable_baselines3/common/base_class.py", line 743, in load
+    model.set_parameters(params, exact_match=True, device=device)
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/.venv-aloha/lib/python3.11/site-packages/stable_baselines3/common/base_class.py", line 629, in set_parameters
+    attr.load_state_dict(params[name])  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/apps/leuven/rocky9/icelake/2023a/software/PyTorch/2.1.2-foss-2023a-CUDA-12.1.1/lib/python3.11/site-packages/torch/_compile.py", line 24, in inner
+    return torch._dynamo.disable(fn, recursive)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/apps/leuven/rocky9/icelake/2023a/software/PyTorch/2.1.2-foss-2023a-CUDA-12.1.1/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 328, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/apps/leuven/rocky9/icelake/2023a/software/PyTorch/2.1.2-foss-2023a-CUDA-12.1.1/lib/python3.11/site-packages/torch/optim/optimizer.py", line 730, in load_state_dict
+    raise ValueError("loaded state dict has a different number of "
+ValueError: loaded state dict has a different number of parameter groups
