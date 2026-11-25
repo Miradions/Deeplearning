@@ -1815,3 +1815,140 @@ The eval-set generator description was corrected so randomized target poses are 
 as nine-value poses with both cubes varying. Per the owner's instruction, no jobs have
 been submitted; first search current-account storage and confirm persistent `$VSC_DATA`
 quota, then obtain approval before running the pipeline.
+
+## 27. Preliminary record: fresh both-random run with gradual actor handover (2026-11-26)
+
+The owner pulled the newly pushed outputs before analysis. The fresh workflow used
+development set seed 20261197 (50 poses), demonstration seed 20261198 (600 episodes),
+and locked test seed 20261199 (200 poses). The test is separate from and does not use
+`stack_test_both_v2`.
+
+### Jobs and data
+
+| Step | Job | Result |
+|---|---:|---|
+| Expert demonstrations | 62884076 | 590/600 usable (98.3%), 69,842 transitions |
+| BC array, seeds 0/1/2 | 62884077 | completed; all three final models and development evaluations recorded |
+| Gradual PPO array, seeds 0/1/2 | 62884078 | completed; 3,072,000 steps per seed; all `.err` files empty |
+| First final-test attempt | 62884079 | failed while loading PPO optimizer state (different parameter-group count) |
+| Final-test rerun | 62901344 | completed for all three seeds on the same 200-pose test |
+
+The successful rerun loads the saved policy weights for inference without restoring the
+training optimizer. Its archive records test-set SHA-256
+`456755e41f874bebeab63109c5ef8b9ec92600e20bbad7f2f7b7b607e92e35a7`. The failed test
+attempt produced no test result; use job 62901344's archived outputs below. Checkpoints
+were not modified during this analysis.
+
+### BC start points
+
+The three BC policies reproduced exactly when PPO initialized (`REPRODUCED=True`). Their
+development-set success was 28/50 (56%), 9/50 (18%), and 8/50 (16%) for seeds 0/1/2.
+Held-out episode action MSE at epoch 40 was 0.00346, 0.00327, and 0.00308 respectively.
+The fresh demonstrations had a similar usable count to the prior both-random corpus
+(590/600 versus 594/600), but the BC seed ranking differed from the earlier 24/32/10%
+development results: seed 0 started stronger while seeds 1 and 2 started weaker.
+
+### Learning curves and critic
+
+The gradual schedule used 100 critic-only rollouts (204,800 steps), followed by a linear
+100-rollout actor learning-rate ramp to full rate (about 409,600 steps total before full
+actor rate). The 49k development evaluations reproduced the BC rates. By approximately
+250k, success had fallen to 0%, 0%, and 6% for seeds 0/1/2. At that point the recorded
+explained variance was already about 0.90, 0.86, and 0.93; near 400k it was about 0.92,
+0.94, and 0.99. Thus the longer warm-up improved the critic before full actor rate, but
+the early success collapse still occurred while critic explained variance was high.
+
+| Seed | First >=50% development success | First >=80% | Final development success | Final mean max stage / return | Longest run of zero-success evaluations after 204.8k |
+|---|---:|---:|---:|---:|---:|
+| 0 | 1.50M | 1.65M | 100% | 4.00 / -26.2 | 15 |
+| 1 | 2.90M | 2.95M | 84% | 3.62 / -71.4 | 52 |
+| 2 | Not reached | Not reached | 0% | 2.86 / -109 | 38 |
+
+Success was evaluated on the 50-pose development set approximately every 50k steps. Seed
+0 recovered first and finished strongly. Seed 1 remained at zero for most of training and
+recovered only near the budget limit. Seed 2 had intermittent low success but never
+reached 50%, and ended in a grasp/lift/align-without-release regime. Explained variance
+was generally high after the ramp period (roughly 0.8-1.0 at the final evaluations), so
+the failed seed's poor task success did not coincide with a persistently unfit value
+function.
+
+The predeclared development stability condition (no more than two consecutive zero-success
+evaluations after handover) was not met by any seed. Even counting only after the actor
+learning-rate ramp reached full rate, the longest zero runs were 11, 48, and 38 evaluations.
+This does not support the claim that gradual handover prevents collapse. It is consistent
+with a benefit from improved critic preparation followed by recovery in two seeds, but
+does not establish that the schedule caused the recovery.
+
+### Locked final test and comparison
+
+| Fresh gradual PPO seed | Final test successes / 200 | Rate | Wilson 95% interval |
+|---|---:|---:|---|
+| 0 | 196/200 | 98.0% | 95.0-99.2% |
+| 1 | 165/200 | 82.5% | 76.6-87.1% |
+| 2 | 0/200 | 0% | 0-1.9% |
+
+Two of three seeds met the fresh-test threshold of 80%, so the final-test component of
+the predeclared criterion was met. The development stability component failed, so the
+combined criterion was not met. Across the three seeds the descriptive total was 361/600
+(60.2%); the strong seed variation makes that pooled number an incomplete summary.
+
+The previous both-random PPO-from-imitation test (job 62745596) scored 0%, 99%, and 5.5%.
+The new test therefore has two seeds above 80%, versus one previously, while one new seed
+still scored 0%. These are separate training corpora and separate test sets, not a paired
+comparison. Treat the change as suggestive evidence about this fresh run, not a causal
+estimate of the actor learning-rate ramp. The new held-out results are now available, but
+one 200-pose test set does not establish generalisation beyond its stated distribution.
+
+**Preliminary interpretation:** the ramped schedule did not eliminate collapse or seed
+sensitivity. It allowed seeds 0 and 1 to recover by the end and score well on the fresh
+test; seed 2 did not recover. The high explained variance during extended zero-success
+periods suggests that critic weakness alone is not a sufficient explanation for the
+failure mode. Preserve these outcomes, including the unsuccessful seed, as recorded.
+
+Source records: `demos-both-new-62884076.out`, `stack-bc-62884077_{0,1,2}.out`,
+`ppo-gradual-62884078_{0,1,2}.out`, `test-both-new-62884079.err`,
+`test-both-new-62901344.out`, and
+`results/final-test-both-vsc39425-62901344/summary.json` plus its three per-seed JSONs.
+No follow-up experiment is declared in this section.
+
+## 28. Predeclared next step: continue fresh seed 2
+
+The preliminary analysis leaves a narrow question: the fresh seed-2 policy ended at
+0% on development and final test, but its mean maximum stage was 2.86, while the critic
+explained variance was high. Test whether additional optimization from that exact final
+checkpoint recovers stacking.
+
+**Single change:** continue seed 2 from the final checkpoint of gradual PPO job 62884078
+for 2,048,000 additional interactions, with no BC loss or new warm-up. Preserve the
+original final model, normalizer, logs, and test archive; continuation must write a new
+run directory and reproduce the source's final development success count before training.
+Use the existing continuation implementation so the optimizer state and frozen
+normalizer are carried forward.
+
+**Locked evaluation:** before submitting training, generate and commit
+`stack_test_both_vsc39425_continue_s2_v1.json` with seed 20261200, 200 poses, movable
+jitter X +/-0.05/Y +/-0.10 m, target jitter X +/-0.04/Y +/-0.10 m, zero yaw, and at least
+0.10 m separation. Evaluate the preserved seed-2 baseline and the continued final
+checkpoint once on these same poses. Do not use either existing both-random test set.
+
+Generate it from the project root after pulling `improving` on VSC:
+
+```bash
+python project-files/scripts/make_eval_set.py \
+  --name stack_test_both_vsc39425_continue_s2_v1 --seed 20261200 --n 200 \
+  --jitter-x 0.05 --jitter-y 0.10 --yaw 0 \
+  --target-jitter-x 0.04 --target-jitter-y 0.10 --min-separation 0.10
+```
+
+**Decision rule:** continuation supports the "additional time is sufficient for this
+seed" hypothesis only if the continued checkpoint reaches at least 80% on the fresh test
+and at least 80% on the existing development set. Report paired McNemar and Wilson
+intervals against the preserved baseline on the fresh poses. This is one-seed evidence;
+it does not change the three-seed result or establish generalisation beyond the tested
+distribution.
+
+Prepared launchers: `continue-vsc39425-seed2.slurm`,
+`evaluate-vsc39425-seed2-continuation.slurm`, and
+`run-vsc39425-seed2-continuation.sh`. The pipeline refuses to submit unless the fresh
+test-set file and required source artifacts exist. It has not been submitted. Generate
+and commit the dataset first, then run the pipeline on VSC under vsc39425.

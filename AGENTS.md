@@ -295,6 +295,21 @@ reported by PIRLNav (CVPR 2023).
    current-account roots first; only if needed, prepare the explicitly fresh
    demonstrations→BC→gradual PPO workflow. It uses new seeds 20261197–20261199 and does
    not reuse the reserved v2 test. No SLURM jobs are authorized or submitted.
+6. **Fresh vsc39425 both-random run (outputs pulled 2026-11-26):** jobs 62884076
+   (demonstrations), 62884077 (BC), 62884078 (gradual PPO), and 62901344 (successful
+   final-test rerun) have been recorded. The test scored 98%, 82.5%, and 0% for seeds
+   0/1/2. Two seeds met the 80% test threshold, but all seeds violated the predeclared
+   development stability condition by having more than two consecutive zero-success
+   evaluations after handover. Treat results as one fresh held-out comparison, not proof
+   of generalisation or a causal effect of the gradual schedule. Full preliminary analysis
+   and source records are in journal section 27. Do not launch another experiment based
+   only on these findings.
+7. **Prepared continuation:** journal section 28 predeclares a single-seed-2 continuation
+   from fresh PPO job 62884078 for 2,048,000 more steps and a paired comparison against
+   its preserved baseline on a new test set (seed 20261200). Launchers are
+   `continue-vsc39425-seed2.slurm`, `evaluate-vsc39425-seed2-continuation.slurm`, and
+   `run-vsc39425-seed2-continuation.sh`. Generate and commit the test set before
+   submitting. The pipeline has not been run.
 
 ---
 
