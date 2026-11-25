@@ -68,11 +68,14 @@ def main():
         poses.append([round(float(x), 5), round(float(y), 5), cfg.movable_xyz[2],
                       round(float(np.cos(yaw / 2)), 6), 0.0, 0.0,
                       round(float(np.sin(yaw / 2)), 6)])
+    description = ('Held-out movable- and target-cube start poses (x, y, z, qw, qx, qy, qz, '
+                   'target_x, target_y).' if random_target else
+                   'Held-out movable-cube start poses (x, y, z, qw, qx, qy, qz). '
+                   'Target cube is fixed at StackConfig.target_xyz.')
     payload = {
         'name': args.name,
         'created': datetime.date.today().isoformat(),
-        'description': 'Held-out movable-cube start poses (x, y, z, qw, qx, qy, qz). '
-                       'Target cube is fixed at StackConfig.target_xyz.',
+        'description': description,
         'generator': {'seed': args.seed, 'n': args.n, 'centre_xyz': list(cfg.movable_xyz),
                       'jitter_x': args.jitter_x, 'jitter_y': args.jitter_y,
                       'yaw_half_range_rad': args.yaw,

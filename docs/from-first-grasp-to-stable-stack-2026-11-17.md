@@ -1738,3 +1738,80 @@ Two independent questions, submitted together by `run-both-fixes.sh`:
 - **B** counts as better if at least 2 of 3 gradual seeds reach ≥ 80% on v2, and their development success does not fall to 0% for more than two consecutive evaluations after the hand-over.
 
 Either outcome is reported. A and B are not combined.
+
+### 25.1 Status check (2026-11-25): execution not yet established
+
+The project owner checked VSC on 2026-11-25 and verified that `run-both-fixes.sh`,
+`continue-ppo-from-bc.slurm`, `train-ppo-from-bc-gradual.slurm`,
+`evaluate-both-v2.slurm`, and `project-files/evaluation/stack_test_both_v2.json` exist.
+No matching continuation, gradual-handover, or v2 final-test logs were found in the
+result directories searched, and the expected `both-pipeline-jobs.txt` manifest was
+absent. SLURM accounting verification remains pending. These missing files are an
+incomplete search observation; they do not establish that jobs were never submitted or
+did not run. No job IDs, outcomes, or test-set use are inferred here.
+
+The checked-in launchers specify the following planned work:
+
+- **Continuation A:** array seeds 0 and 2 from PPO source job 62745595, 2,048,000
+  additional timesteps per seed, 4 CPUs, one node/task, `batch` on `wice`, account
+  `lp_deeplearning_gt_2026b`, 3-hour limit. Requires each source log and run directory,
+  including `final_model.zip`, `vecnormalize.pkl`, `config.yaml`, `eval_set.json`,
+  `eval_log.csv`, and `metadata.json`. It writes continuation runs and
+  `ppo-continue-JOB_SEED.out/.err`; the exact source final development evaluation must
+  reproduce before continuation.
+- **Gradual hand-over B:** seeds 0–2 from BC job 62745594, 3,072,000 timesteps each,
+  4 CPUs, one node/task, same partition/account, 3-hour limit. It uses the both-random
+  config, initial standard deviation 0.3, 100 critic-only rollouts, 100-rollout actor
+  learning-rate ramp, imitation coefficient 1.0 with 0.99 decay and batch 256. Requires
+  each BC source run and its final model, normalizer, config, evaluation set/result, and
+  metadata. Expected outputs include `ppo-gradual-JOB_SEED.out/.err`, a run directory,
+  model/normalizer, config, metadata, summary, evaluation log, and progress data.
+- **Paired test:** after both training branches succeed, evaluate original seeds 0/1/2,
+  gradual seeds 0/1/2, and continued seeds 0/2 (eight final policies) on the same v2
+  200-pose set. 1 CPU, one task, same partition/account, 2-hour limit. Expected outputs
+  are `final-test-both2-JOB.out/.err` and `results/final-test-both-v2-JOB/` with per-run
+  results and summary. The pipeline requests this test with `afterok` on the gradual and
+  continuation array jobs.
+
+The v2 JSON metadata records seed 20261196, 200 poses, movable jitter X ±0.05/Y ±0.10 m,
+target jitter X ±0.04/Y ±0.10 m and minimum separation 0.10 m; its `pose_format` is
+nine values including target X/Y. Its prose `description` incorrectly says the target
+is fixed and poses contain only seven values. The generator metadata and pose format
+indicate both-cube variation, but this discrepancy must be resolved against the actual
+pose records and evaluator behavior before use. Its prior use must also be checked through
+SLURM accounting and available VSC archives/logs; do not run the final evaluator or
+regenerate/overwrite the set until that check is complete.
+
+**Approval gate:** the VSC job approval request is recorded in
+`docs/vsc-job-approval-request-2026-11-25.md`. It is conditional on first checking SLURM
+accounting and all accessible project/result locations for prior submissions, outputs,
+and any use of the reserved v2 set. Missing logs alone do not satisfy this gate. No
+submission or v2 evaluation is authorized by this status entry.
+
+## 26. vsc39425 access and reproducible fresh-start plan (2026-11-25)
+
+The project owner reports that the original VSC checkpoints are under account `vsc39402`
+and the active account is `vsc39425`. The requested search of current-account VSC storage
+could not be performed from the local workspace: it has no VSC filesystem mount or
+cluster connector, and the desktop computer-use bridge was unavailable. The tracked local
+archive `results/ppo-from-bc-both-62745595/` contains metadata, summaries and evaluation
+logs, but no model `.zip` or `vecnormalize.pkl` checkpoint files. This does not establish
+whether vsc39425 can access a copy elsewhere.
+
+Prepared a new, reproducible fallback described in
+`docs/vsc39425-both-random-workflow-approval-2026-11-25.md`, with scripts/config
+`run-both-vsc39425.sh`, `collect-demonstrations-both-vsc39425.slurm`,
+`evaluate-final-both-vsc39425.slurm`, `project-files/configs/bc_stack_both_vsc39425.yaml`.
+It is a fresh demonstrations → BC → PPO-from-imitation workflow, not a continuation. It
+keeps the established both-random environment, 600 demos, BC fitting protocol, three
+seeds, 3,072,000-step PPO budget, and uses the 100-rollout critic warm-up plus 100-rollout
+actor LR ramp. The historical 99% seed-1 v1 result remains descriptive context only; the
+new evaluation is a separate three-seed result on fresh poses.
+
+Seed assignments reserved: 20261197 for a 50-pose development set, 20261198 for 600
+demonstrations, and 20261199 for a 200-pose final test. The test is not the reserved
+`stack_test_both_v2` set. Generate the sets on VSC and save/commit them before submitting.
+The eval-set generator description was corrected so randomized target poses are described
+as nine-value poses with both cubes varying. Per the owner's instruction, no jobs have
+been submitted; first search current-account storage and confirm persistent `$VSC_DATA`
+quota, then obtain approval before running the pipeline.

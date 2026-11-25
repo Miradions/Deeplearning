@@ -192,8 +192,11 @@ PIRLNav-style hand-over). `--continue-from RUN` continues a finished run for
 | 20261194 | `stack_test_both_v1` (200) — used |
 | 20261195 | both-random demonstrations |
 | 20261196 | `stack_test_both_v2` (200) — reserved for `run-both-fixes.sh` |
+| 20261197 | `stack_dev_both_vsc39425_v1` (50) — reserved for fresh current-account workflow |
+| 20261198 | fresh both-random expert demonstrations — reserved for current-account workflow |
+| 20261199 | `stack_test_both_vsc39425_v1` (200) — reserved fresh test for current-account workflow |
 
-Next free seeds: 20261197 and above.
+Next free seed: 20261200 and above.
 
 ---
 
@@ -256,9 +259,9 @@ reported by PIRLNav (CVPR 2023).
 
 ---
 
-## 9. Current state and pending work (as of 2026-11-20)
+## 9. Current state and pending work (baseline as of 2026-11-20; status checked 2026-11-25)
 
-1. **Prepared, possibly submitted:** `bash run-both-fixes.sh` (journal §25). Check
+1. **Prepared; submission/execution remains unverified as of 2026-11-25:** `bash run-both-fixes.sh` (journal §25). Check
    `both-pipeline-jobs.txt` on VSC for a `BOTH-FIXES GRADUAL=… CONTINUED=… TEST=…` line.
    - A: continue both-random seeds 0 and 2 (from 62745595) for 2,048,000 more steps
      (`continue-ppo-from-bc.slurm`, logs `ppo-continue-JOB_SEED.out`).
@@ -272,6 +275,7 @@ reported by PIRLNav (CVPR 2023).
    - After it finishes, copy small files of the training runs (config, metadata, summary,
      eval_log, progress, logs) into `results/…`, push from VSC, record the result in the
      journal (§25.1), and update this file.
+   - On 2026-11-25, the owner verified all four launch scripts and the reserved v2 dataset exist, but found no matching logs in searched result directories and no expected job manifest. SLURM accounting is pending. Do not infer non-submission from missing logs. Do not submit or use the v2 test set until accounting, prior-use checks, and the set metadata discrepancy documented in journal §25.1 are resolved. See `docs/vsc-job-approval-request-2026-11-25.md`.
 2. **Not yet done (remaining scope):** cube rotation (yaw ±45°; expert handles it 20/20
    and never reads orientation); original or random robot start pose; physical variation
    (mass, friction, size); direct-vs-curriculum and sparse-vs-shaped comparisons at equal
@@ -283,6 +287,14 @@ reported by PIRLNav (CVPR 2023).
    `docs/presentation-outline.md` is an outdated draft from 16 Nov.
 4. Earlier open items: the coach meeting was cancelled; an A100 GPU timing job (62738661)
    was never confirmed.
+5. **vsc39425 storage check and fresh workflow (2026-11-25):** the local workspace has no
+   VSC mount/connector and the computer-use bridge was unavailable, so current-account
+   VSC storage could not be searched. The local archived results for job 62745595 have no
+   model or VecNormalize checkpoints. Do not infer remote unavailability. Follow
+   `docs/vsc39425-both-random-workflow-approval-2026-11-25.md`: search all accessible
+   current-account roots first; only if needed, prepare the explicitly fresh
+   demonstrations→BC→gradual PPO workflow. It uses new seeds 20261197–20261199 and does
+   not reuse the reserved v2 test. No SLURM jobs are authorized or submitted.
 
 ---
 
