@@ -20,12 +20,14 @@
 - Jobs 62909311/12 passed expert validation at 100/100 each; jobs 62909313/14 collected 588/600 yaw and 591/600 zero-yaw usable demonstrations, both above the 570 gate. Final paired test job 62909319 used test-set SHA-256 `70870576c35584c397af07e5d60b1bda6410b660660ba6881962712ed9cf7a6d`.
 - On the shared 200-pose test, yaw seeds 0/1/2 scored 0/200 each; zero-yaw seeds scored 46/200, 91/200, and 35/200. Pooled: yaw 0/600 (0%; Wilson 95% CI 0-0.64%), zero-yaw 172/600 (28.7%; 25.2-32.4%). All three paired seed comparisons favored zero-yaw; pooled exact McNemar p=`3.3409558876152446e-52`.
 - All yaw seeds ended at 0/50 development success and had longest post-ramp zero-success streaks of 89, 95, and 61 evaluations. Zero-yaw ended at 5/50, 18/50, and 12/50 with streaks 16, 15, and 25. No seed passed the stability rule; neither arm met the >=2/3 seed development/test threshold.
-- Decision: the comparison does not support yaw randomization under this BC-to-PPO recipe. Keep reward redesign separate; next research question/design is not yet selected. Next unused seed: 20261207. See J-010 in `RESEARCH_JOURNAL.md`.
+- Decision: the comparison does not support yaw randomization under this BC-to-PPO recipe. The retention diagnostic below reserves seed 20261207. Keep reward redesign separate; any further question needs its own preregistration. Next unused seed: 20261208. See J-010 in `RESEARCH_JOURNAL.md`.
 
-## Next experiment (not selected)
+## Next experiment: PPO behavior-retention diagnostic (prepared, not submitted)
 
-- The full preregistered protocol remains at `docs/both-random-yaw-comparison.md`; outputs and logs for jobs 62909311-62909319 are committed on `improving`.
-- Reward restructuring remains a distinct future experiment for sample efficiency and prevention of policy collapse. Any follow-up requires its own preregistered design; no next run has been selected.
+- Protocol: `docs/ppo-finetuning-retention-diagnostic.md`. It compares the existing zero-yaw decaying-loss runs from job 62909318 with three matched runs using a constant BC coefficient (`bc_decay=1.0`) from the same BC checkpoints (job 62909316). All task, PPO, schedule, seed and demo settings are held fixed.
+- The protocol was motivated by the committed yaw PPO logs: `bc_mse` rose from about 0.0042 to 0.008 within roughly 20 actor updates and later reached about 2.7 as the coefficient approached zero. This is behavioral drift evidence, not causal evidence.
+- Fresh zero-yaw both-position-randomized test uses seed 20261207 (200 poses). Generate with `prepare-ppo-retention-eval-sets.sh`, validate with `project-files/scripts/validate_ppo_retention_eval.py`, commit/push the JSON, then run `run-ppo-bc-retention-diagnostic.sh`. No jobs have been submitted.
+- Reward work remains separate. Do not expand randomization until the retention diagnostic has been completed and recorded.
 
 ## Local execution state
 
