@@ -80,6 +80,16 @@
 - **Decision rule:** >=2/3 seeds per arm >=80% on final development and test; at least 2/3 per arm avoid >2 consecutive zero-success development evaluations after actor ramp. Claim consistent yaw-training gain only if all three seed-paired test differences favor yaw and pooled exact McNemar p<0.05. Final checkpoints only, same locked test, Wilson intervals and paired reporting.
 - **Status:** configs, expert validation, pose-set validation, collection, PPO, paired evaluation and submission pipeline are prepared on `improving`; no spatial-randomization jobs were submitted in this turn. See `docs/both-random-yaw-comparison.md`.
 
+### J-010 — Yaw randomization failed to improve both-random stacking
+
+- **Date and evidence:** 2026-11-26; jobs 62909311-62909319 and committed outputs, including `results/final-test-both-yaw-62909319/yaw_comparison_summary.json`.
+- **Question and predeclared criterion:** J-009 asked whether training with movable yaw +/-45 degrees improves final held-out success over a matched zero-yaw training arm; each arm needed >=2/3 seeds at >=80% development and test success, plus >=2/3 stable seeds. A consistent yaw gain additionally required all three paired seed differences to favor yaw and pooled exact McNemar p<0.05.
+- **Gates:** expert validations were 100/100 for both yaw and zero-yaw (jobs 62909311/12). Collections yielded 588/600 yaw and 591/600 zero-yaw usable episodes (jobs 62909313/14), passing the 570-episode gates. All six BC and PPO seeds and paired final evaluation completed.
+- **Locked test:** 200 shared poses, SHA-256 `70870576c35584c397af07e5d60b1bda6410b660660ba6881962712ed9cf7a6d`. Final test successes were yaw 0/200, 0/200, 0/200 and zero-yaw 46/200 (23.0%), 91/200 (45.5%), 35/200 (17.5%). Pooled yaw was 0/600 (0%, Wilson 95% CI 0-0.64%); zero-yaw was 172/600 (28.7%, 25.2-32.4%). Paired differences were -23.0, -45.5, and -17.5 percentage points; exact McNemar p-values were `2.842170943040401e-14`, `8.077935669463161e-28`, and `5.820766091346741e-11`. Pooled exact McNemar p=`3.3409558876152446e-52`.
+- **Development and stability:** yaw final development scores were 0/50 for all seeds, with post-ramp longest zero-success streaks 89/95/61 evaluations. Zero-yaw final development scores were 5/50, 18/50, 12/50; streaks 16/15/25. No seed met the stability rule, and neither arm met either >=2/3 80% threshold.
+- **Interpretation and decision:** the predeclared comparison provides no support for yaw randomization under this training recipe; all test comparisons favor the zero-yaw control, while both arms fail task viability and stability. Treat this as a negative result for the tested distributions, budgets and recipe; it does not establish why yaw training collapsed or rule out other methods. Keep reward redesign separate. Select and preregister the next experiment before another run.
+- **Artifacts:** `both-yaw-comparison-jobs.txt`, expert/demo/BC/PPO/test logs for jobs 62909311-62909319, and `results/final-test-both-yaw-62909319/`.
+
 ## Future entry template (copy only when evidence exists)
 
 ### J-NNN — Short research finding

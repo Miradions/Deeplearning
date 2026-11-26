@@ -4,7 +4,7 @@
 
 ## Task status
 
-**PREPARED, NOT SUBMITTED** — the predeclared seed-2 continuation completed and met both its development and held-out thresholds. The next planned work is a matched zero-yaw versus +/-45-degree yaw experiment while retaining both-cube position randomization. Its generated evaluation sets must be committed and pushed before submitting any jobs.
+**YAW COMPARISON COMPLETE; BOTH ARMS FAILED PREDECLARED VIABILITY.** Jobs 62909311-62909319 completed and are archived. See the latest-experiment summary below and J-010 in `RESEARCH_JOURNAL.md`.
 
 ## Verified continuation result (2026-11-26)
 
@@ -15,19 +15,22 @@
 - Both predeclared 80% criteria were met for this one continued seed. This is an **extended-training** result; it is not an equal-budget result and does not revise the prior three-seed, 3.072M-per-seed scores (98%, 82.5%, 0%). See journal J-008 and `docs/both-random-yaw-comparison.md`.
 - Source outputs and archive are committed: `ppo-continue-new-62901553_2.out`, `test-both-s2-continue-62901554.out`, and `results/final-test-both-vsc39425-seed2-continuation-62901554/`.
 
-## Next experiment
+## Latest experiment: both-random yaw comparison
 
-- Protocol: `docs/both-random-yaw-comparison.md`; journal decision J-009.
-- Matched arms: same both-cube position ranges, shaped reward, data sizes, BC/PPO settings and 5.12M total PPO steps per seed; movable yaw uniform +/-45 degrees versus fixed zero yaw. Three seeds per arm. Final checkpoints compared on the same locked test set.
-- Prepared launchers: `prepare-both-yaw-eval-sets.sh`, `run-both-yaw-comparison.sh`, `evaluate-expert-both-yaw.slurm`, `collect-demonstrations-both-yaw.slurm`, `train-ppo-both-yaw.slurm`, and `evaluate-final-test-both-yaw.slurm`.
-- Fresh evaluation seeds: 20261201 yaw expert (100); 20261203 development (50); 20261204 locked test (200); 20261206 zero-yaw expert (100). Demonstration seeds: 20261202 yaw, 20261205 zero-yaw (600 each). Next unused seed: 20261207.
-- Generate sets on VSC, validate with the included pose-set validator, commit/push all four JSONs on `improving`, then run the automated pipeline. The pipeline refuses uncommitted datasets and gates each collection on >=95/100 successful, placed expert validation episodes. No training/test jobs have been submitted for this comparison.
-- Reward restructuring remains a distinct future experiment for sample efficiency and prevention of policy collapse; do not mix reward changes into the yaw comparison.
+- Jobs 62909311/12 passed expert validation at 100/100 each; jobs 62909313/14 collected 588/600 yaw and 591/600 zero-yaw usable demonstrations, both above the 570 gate. Final paired test job 62909319 used test-set SHA-256 `70870576c35584c397af07e5d60b1bda6410b660660ba6881962712ed9cf7a6d`.
+- On the shared 200-pose test, yaw seeds 0/1/2 scored 0/200 each; zero-yaw seeds scored 46/200, 91/200, and 35/200. Pooled: yaw 0/600 (0%; Wilson 95% CI 0-0.64%), zero-yaw 172/600 (28.7%; 25.2-32.4%). All three paired seed comparisons favored zero-yaw; pooled exact McNemar p=`3.3409558876152446e-52`.
+- All yaw seeds ended at 0/50 development success and had longest post-ramp zero-success streaks of 89, 95, and 61 evaluations. Zero-yaw ended at 5/50, 18/50, and 12/50 with streaks 16, 15, and 25. No seed passed the stability rule; neither arm met the >=2/3 seed development/test threshold.
+- Decision: the comparison does not support yaw randomization under this BC-to-PPO recipe. Keep reward redesign separate; next research question/design is not yet selected. Next unused seed: 20261207. See J-010 in `RESEARCH_JOURNAL.md`.
+
+## Next experiment (not selected)
+
+- The full preregistered protocol remains at `docs/both-random-yaw-comparison.md`; outputs and logs for jobs 62909311-62909319 are committed on `improving`.
+- Reward restructuring remains a distinct future experiment for sample efficiency and prevention of policy collapse. Any follow-up requires its own preregistered design; no next run has been selected.
 
 ## Local execution state
 
 - This Windows sandbox has no Python executable or `.venv-aloha`; Python tests and MuJoCo validation were not run locally. A separate host with the project environment should run the documented tests and shell syntax checks before job submission.
-- Existing user edits may be present in other files; inspect `git status` before staging. Preserve all checkpoints and ignored run artifacts.
+- Existing user edits may be present in other files; inspect `git status` before staging. Preserve all checkpoints and ignored run artifacts. The current checkout also has local edits to `evaluate-vsc39425-seed2-continuation.slurm` and `run-vsc39425-seed2-continuation.sh`; these predate this result update and are unrelated to J-010.
 
 ## Branch guidance
 
