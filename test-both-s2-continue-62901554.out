@@ -1,0 +1,37 @@
+f97915327a86b303ea3418350f43620518618d0219d17ab0e70903c461655c8a  project-files/evaluation/stack_test_both_vsc39425_continue_s2_v1.json
+=== fresh_baseline_s2 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261125T101420077801Z
+{
+  "episodes": 200,
+  "success_rate": 0.005,
+  "mean_return": -104.26031759301306,
+  "mean_max_stage": 2.915,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 289.0,
+  "failures": 1,
+  "success_stage": 4,
+  "mean_reach": 0.9275586293947877,
+  "mean_grasp": 0.8613814479638009,
+  "mean_lift": 0.8485450428205212,
+  "mean_align": 0.7641407246519566,
+  "mean_stable": 0.18724035353977142
+}
+=== fresh_continued_s2 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_continued_seed2_20261125T235453438061Z
+{
+  "episodes": 200,
+  "success_rate": 0.875,
+  "mean_return": -56.70301773696061,
+  "mean_max_stage": 3.765,
+  "grasp_rate": 0.995,
+  "mean_steps_to_success": 87.22857142857143,
+  "failures": 0,
+  "success_stage": 4,
+  "mean_reach": 0.9093652613162029,
+  "mean_grasp": 0.5280883032557856,
+  "mean_lift": 0.4869604673955367,
+  "mean_align": 0.38414113265617106,
+  "mean_stable": 0.241581943892624
+}
+fresh_baseline_s2: 1/200 = 0.005  95% CI [0.0008831459893662054, 0.02777439986977148]  bands {'abs_dy_0_1.5cm': [1, 26], 'abs_dy_1.5_3cm': [0, 33], 'abs_dy_3_5cm': [0, 36], 'abs_dy_5_8cm': [0, 67], 'abs_dy_8_plus_cm': [0, 38]}
+fresh_continued_s2: 175/200 = 0.875  95% CI [0.8219846471534161, 0.9138808484078432]  bands {'abs_dy_0_1.5cm': [26, 26], 'abs_dy_1.5_3cm': [28, 33], 'abs_dy_3_5cm': [33, 36], 'abs_dy_5_8cm': [54, 67], 'abs_dy_8_plus_cm': [34, 38]}
+SUMMARY=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/results/final-test-both-vsc39425-seed2-continuation-62901554/summary.json
+ARCHIVE_DIR=results/final-test-both-vsc39425-seed2-continuation-62901554
