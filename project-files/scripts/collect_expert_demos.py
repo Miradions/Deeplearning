@@ -19,7 +19,8 @@ from environments.stacking_env import StackingEnv,sample_start,split_start
 from environments.scripted_policy import ScriptedStackPolicy
 
 
-def collect(config_path,output_dir,episodes=200,seed=20261126,min_success_rate=1.0):
+def collect(config_path,output_dir,episodes=200,seed=20261126,min_success_rate=1.0,
+            exclude_pose_sets=()):
     if episodes<2:raise ValueError('At least two demonstration episodes required')
     if not 0<min_success_rate<=1:raise ValueError('min_success_rate must be in (0, 1]')
     config_path=repo_path(config_path)
@@ -32,7 +33,14 @@ def collect(config_path,output_dir,episodes=200,seed=20261126,min_success_rate=1
     def as_start(p):
         # Compare starts as movable pose + target xy, so 7- and 9-value sets mix safely.
         m,t=split_start(cfg,p);return np.concatenate([m,t[:2]])
-    excluded=np.vstack([as_start(p) for p in [*evaluation['poses'],evaluation['nominal_pose']]])
+    excluded_poses=[*evaluation['poses'],evaluation['nominal_pose']]
+    excluded_paths=[]
+    for path in exclude_pose_sets:
+        exclusion_path=repo_path(path)
+        exclusion=load_eval_set(exclusion_path)
+        excluded_poses.extend([*exclusion['poses'],exclusion['nominal_pose']])
+        excluded_paths.append(exclusion_path)
+    excluded=np.vstack([as_start(p) for p in excluded_poses])
     output=repo_path(output_dir)
     output.mkdir(parents=True,exist_ok=False)
     (output/'config.yaml').write_text(yaml.safe_dump(config,sort_keys=False),encoding='utf-8')
@@ -90,6 +98,8 @@ def collect(config_path,output_dir,episodes=200,seed=20261126,min_success_rate=1
                   collection_transitions=len(obs_rows),wall_seconds=time.perf_counter()-began,
                   training_validation_reset_pose_overlap=False,pose_exclusion_atol=1e-7,
                   validation_path=str(validation),validation_sha256=hashlib.sha256(validation.read_bytes()).hexdigest(),
+                  excluded_pose_sets=[{'path':str(path),'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
+                                      for path in excluded_paths],
                   dataset_sha256=hashlib.sha256((output/'demonstrations.npz').read_bytes()).hexdigest(),
                   source_config_path=str(config_path),
                   config_sha256=hashlib.sha256(config_path.read_bytes()).hexdigest(),
@@ -118,4 +128,6 @@ if __name__=='__main__':
     p.add_argument('--seed',type=int,default=20261126)
     p.add_argument('--min-success-rate',type=float,default=1.0,
                    help='gate on usable (successful, placed) episodes; default requires all')
-    a=p.parse_args();collect(a.config,a.output_dir,a.episodes,a.seed,a.min_success_rate)
+    p.add_argument('--exclude-pose-set',type=Path,action='append',default=[],
+                   help='additional evaluation pose set to exclude from demonstration resets (repeatable)')
+    a=p.parse_args();collect(a.config,a.output_dir,a.episodes,a.seed,a.min_success_rate,a.exclude_pose_set)

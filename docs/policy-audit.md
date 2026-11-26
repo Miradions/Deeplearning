@@ -1,6 +1,6 @@
 # Checkpoint audit before further training
 
-Submit `sbatch audit-policies.slurm` from the VSC project root after pulling `lito`.
+Submit `sbatch audit-policies.slurm` from the VSC project root after pulling `improving`.
 The launcher has no array and requests one CPU for serial, non-rendering diagnostics.
 Default sources are the best matching model/normalizer pairs from KL-threshold runs
 62733307 (seed 0) and 62733308 (seed 2). Override with `JOB:SEED` arguments if needed.

@@ -3,7 +3,7 @@
 
 **Project:** PPO block stacking with Gym-ALOHA, MuJoCo and VSC wICE  
 **Status date:** 17 November 2026, including completed behavior-cloning baseline 62740395
-**Repository:** https://github.com/Miradions/Deeplearning — branch `lito`  
+**Repository:** https://github.com/Miradions/Deeplearning — historical branch `lito` (2026-11-17); current working branch is `improving`
 **Local workspace:** `C:\Deeplearning`  
 **VSC workspace:** `/data/leuven/394/vsc39402/deep_learning/project`  
 **Prepared from:** the conversation, pasted VSC logs, repository code and the attached *Deep Learning Project — Goals, Gaps and Action Plan* (16 November 2026).
@@ -1238,7 +1238,7 @@ Grasp rate stays 100% and mean maximum stage is unchanged (2.20–2.32).
 **To run on VSC:**
 
 ```bash
-git pull origin lito
+git pull --ff-only origin improving
 sbatch train-bc-stdfloor.slurm runs/demonstrations/stack4cm-62740340
 ```
 
@@ -1392,7 +1392,7 @@ Fallback if it does not beat the PPO controls: residual RL on the scripted exper
 **To run on VSC:**
 
 ```bash
-git pull origin lito
+git pull --ff-only origin improving
 sbatch train-ppo-from-bc.slurm 62740395
 ```
 
@@ -1567,7 +1567,7 @@ Reported per model: success with Wilson intervals, success by distance band, and
 **To run on VSC:**
 
 ```bash
-git pull origin lito
+git pull --ff-only origin improving
 bash run-wide-pipeline.sh
 ```
 
@@ -1662,7 +1662,7 @@ This checks the code path only.
 **To run on VSC:**
 
 ```bash
-git pull origin lito
+git pull --ff-only origin improving
 bash run-both-pipeline.sh
 ```
 

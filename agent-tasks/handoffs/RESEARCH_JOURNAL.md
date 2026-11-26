@@ -53,6 +53,33 @@
 - **Action:** inspect VSC registry/accounting and archive actual results before further claims or duplicate submissions.
 - **Source:** `AGENTS.md` §9 and lab journal §25.
 
+### J-007 — Fresh both-random gradual handover remained seed-sensitive
+
+- **Date and evidence:** 2026-11-26; local copies of jobs 62884076–62884078 and successful final-test rerun 62901344; full source analysis in lab journal §27.
+- **Question and criterion:** did 100 critic-only rollouts plus a 100-rollout actor learning-rate ramp produce reliable both-random stacking? Required at least 2/3 final-test seeds >=80% and no more than two consecutive zero-success development evaluations after handover.
+- **Results:** on the fixed 200-pose seed-20261199 test, seeds 0/1/2 scored 196/200 (98%), 165/200 (82.5%), and 0/200. Two seeds met the test threshold, but all three violated the development stability condition. The successful archived evaluation is `results/final-test-both-vsc39425-62901344/`; job 62884079 failed to produce a test result.
+- **Interpretation:** gradual handover did not prevent collapse or establish a causal improvement. This is one fresh training corpus and one held-out test; retain the failed seed and do not claim generalization beyond the tested distribution.
+- **Decision:** preserve the predeclared one-seed-2 continuation question from lab journal §28. Its fresh paired test set (seed 20261200) is locked and committed at `fe1da8d`; VSC submission requires explicit approval and remote preflight.
+
+### J-008 — Extended seed-2 continuation recovered on development and held-out test
+
+- **Date and evidence:** 2026-11-26; pulled VSC outputs for continuation job 62901553 and paired final evaluation 62901554; test archive `results/final-test-both-vsc39425-seed2-continuation-62901554/`.
+- **Predeclared question and criterion:** continue only seed 2 from job 62884078 by 2,048,000 further interactions and require at least 80% on both its fixed 50-pose development set and fresh 200-pose paired test. The test is seed 20261200, SHA-256 `f97915327a86b303ea3418350f43620518618d0219d17ab0e70903c461655c8a`.
+- **Development curve:** initial evaluation was 0/50 at total timestep 3,123,200; first nonzero was 1/50 (2%) at 3,272,704; it reached 18/50 (36%) at 3,473,408. First crossed 80% at 40/50 at timestep 3,772,416, about 700k additional steps into continuation. The curve then fluctuated; final evaluation at 5,120,000 total steps was 48/50 (96%). Development criterion passed.
+- **Paired held-out result:** preserved baseline 1/200 (0.5%; Wilson 95% interval 0.09–2.78%); continued checkpoint 175/200 (87.5%; 82.20–91.39%). On shared poses, 174 were continuation-only successes, zero baseline-only, and one success was shared; exact McNemar p = `8.35238971903811e-53`. Held-out criterion passed.
+- **Interpretation:** both predeclared thresholds were met for this seed. This is a predeclared extended-training result, not an equal-budget result or a three-seed estimate. The earlier equal-budget three-seed run ended after 3.072M steps per seed with 98%, 82.5%, and 0% test rates; the additional 2.048M for seed 2 cannot be treated as an equal-budget comparison.
+- **Decision:** prepare a matched yaw-randomization experiment with a fresh zero-yaw control. Both arms use BC then PPO from imitation, 5.12M total PPO steps per seed, identical reward and position ranges; only movable yaw training distribution differs. Keep reward restructuring as separate future work on sample efficiency and collapse. Protocol: `docs/both-random-yaw-comparison.md`.
+- **Artifacts:** `both-vsc39425-seed2-continuation-jobs.txt`, `ppo-continue-new-62901553_2.out`, `test-both-s2-continue-62901554.out`, and the archive above.
+
+### J-009 — Predeclared matched both-random yaw comparison (prepared, not submitted)
+
+- **Date:** 2026-11-26.
+- **Question:** does adding movable yaw +/-45 degrees to both-cube position randomization improve held-out stacking versus a matched zero-yaw control?
+- **Design:** two arms, 600 expert episodes each; expert usability gate >=95/100 on independent validation sets and >=570/600 usable demonstrations; three BC and three PPO-from-BC seeds per arm; 5,120,000 PPO interactions per seed including 100 critic-only and 100 actor-ramp rollouts. Reward, geometry, position distributions and PPO settings are fixed.
+- **Independent sets:** yaw expert seed 20261201 (100), yaw demonstrations seed 20261202 (600), development seed 20261203 (50), locked test seed 20261204 (200), zero-yaw demonstrations seed 20261205 (600), zero-yaw expert seed 20261206 (100). Evaluation sets must be generated, validated disjoint, committed and pushed before jobs.
+- **Decision rule:** >=2/3 seeds per arm >=80% on final development and test; at least 2/3 per arm avoid >2 consecutive zero-success development evaluations after actor ramp. Claim consistent yaw-training gain only if all three seed-paired test differences favor yaw and pooled exact McNemar p<0.05. Final checkpoints only, same locked test, Wilson intervals and paired reporting.
+- **Status:** configs, expert validation, pose-set validation, collection, PPO, paired evaluation and submission pipeline are prepared on `improving`; no spatial-randomization jobs were submitted in this turn. See `docs/both-random-yaw-comparison.md`.
+
 ## Future entry template (copy only when evidence exists)
 
 ### J-NNN — Short research finding

@@ -2,33 +2,33 @@
 
 > Reconcile this file when verified state changes. It is not a session log. Keep experimental evidence in `RESEARCH_JOURNAL.md` only after a run produces new verified results.
 
-## Current objective
+## Task status
 
-Advance from the existing two-block randomized-placement baseline toward reliable multi-block tower construction, as defined in `agent-tasks/RESEARCH_GOAL.md`.
+**PREPARED, NOT SUBMITTED** — the predeclared seed-2 continuation completed and met both its development and held-out thresholds. The next planned work is a matched zero-yaw versus +/-45-degree yaw experiment while retaining both-cube position randomization. Its generated evaluation sets must be committed and pushed before submitting any jobs.
 
-## Verified local state (2026-11-22)
+## Verified continuation result (2026-11-26)
 
-- Verified repository root is `C:/Users/Malep/Documents/ChatGPT/deeplearning/deeplearning`, remote is `https://github.com/miradions/deeplearning.git`, and current branch is `improving` tracking `origin/improving`.
-- At verification, `HEAD` and `origin/improving` were both `2babef0` (`changes`) and the working tree was clean. This handoff refresh is now the only uncommitted change. No live VSC status or results have been verified.
-- The start file's historical task assets exist on this branch: `project-files/orchestration/submit.py` and `experiments/manifests/ppo-both-random.yaml`.
-- `submit.py` only exposes an `sbatch()` Python helper; it has no CLI, manifest reader, validation, dry-run, registry, or duplicate-submission protection.
-- The manifest specifies only the gradual training launcher and evaluation launcher. It does not define the BC job/source argument required by `train-ppo-from-bc-gradual.slurm`, the continuation runs, or the dependency chain used by `run-both-fixes.sh`; it is not a complete runnable pipeline as written.
-- Local `run-both-fixes.sh` records submissions in `both-pipeline-jobs.txt`, but that registry and VSC output logs/results are absent from this checkout.
-- `ssh.exe` is available, but `sbatch`, `squeue`, and `sacct` are not installed locally. No remote VSC job status or historical submission has been verified.
-- No job was submitted and no new experimental evidence was generated. The research journal remains unchanged.
+- Branch is `improving`; repository work must remain on this branch.
+- Continuation job `62901553` extended only seed 2 from PPO job `62884078` by 2,048,000 interactions, for 5,120,000 total.
+- Its 50-pose development curve began at 0% at 3,123,200 total timesteps, first reached 80% (40/50) at 3,772,416, and ended at 96% (48/50) at 5,120,000. Recovery was gradual and nonmonotonic.
+- Paired test job `62901554` scored 175/200 (87.5%, Wilson 95% CI 82.20–91.39%) versus 1/200 (0.5%, 0.09–2.78%) for the preserved baseline. Discordant pairs: 174 continuation-only, 0 baseline-only; exact McNemar p=`8.35238971903811e-53`.
+- Both predeclared 80% criteria were met for this one continued seed. This is an **extended-training** result; it is not an equal-budget result and does not revise the prior three-seed, 3.072M-per-seed scores (98%, 82.5%, 0%). See journal J-008 and `docs/both-random-yaw-comparison.md`.
+- Source outputs and archive are committed: `ppo-continue-new-62901553_2.out`, `test-both-s2-continue-62901554.out`, and `results/final-test-both-vsc39425-seed2-continuation-62901554/`.
 
-## Evidence carried forward
+## Next experiment
 
-- Historical both-cubes-random experiment: 0%, 99%, and 5.5% success across three seeds; not reliable by the predeclared criterion. Gradual-handover and continuation follow-ups were prepared, but their actual submission/results remain unknown.
-- Historical follow-up details and methodology are in `AGENTS.md` and `RESEARCH_JOURNAL.md`; these are reported historical results, not independently rechecked in this session.
+- Protocol: `docs/both-random-yaw-comparison.md`; journal decision J-009.
+- Matched arms: same both-cube position ranges, shaped reward, data sizes, BC/PPO settings and 5.12M total PPO steps per seed; movable yaw uniform +/-45 degrees versus fixed zero yaw. Three seeds per arm. Final checkpoints compared on the same locked test set.
+- Prepared launchers: `prepare-both-yaw-eval-sets.sh`, `run-both-yaw-comparison.sh`, `evaluate-expert-both-yaw.slurm`, `collect-demonstrations-both-yaw.slurm`, `train-ppo-both-yaw.slurm`, and `evaluate-final-test-both-yaw.slurm`.
+- Fresh evaluation seeds: 20261201 yaw expert (100); 20261203 development (50); 20261204 locked test (200); 20261206 zero-yaw expert (100). Demonstration seeds: 20261202 yaw, 20261205 zero-yaw (600 each). Next unused seed: 20261207.
+- Generate sets on VSC, validate with the included pose-set validator, commit/push all four JSONs on `improving`, then run the automated pipeline. The pipeline refuses uncommitted datasets and gates each collection on >=95/100 successful, placed expert validation episodes. No training/test jobs have been submitted for this comparison.
+- Reward restructuring remains a distinct future experiment for sample efficiency and prevention of policy collapse; do not mix reward changes into the yaw comparison.
 
-## Next actions
+## Local execution state
 
-1. Obtain the actual VSC registry/accounting output for `run-both-fixes.sh` (job IDs, states, and results) before considering any repeat submission. This session could not verify VSC access or status.
-2. Before using the manifest, repair or document its missing BC/source arguments and dependency chain; add explicit manifest validation and duplicate-submit protection to the orchestration entry point.
-3. Do not submit expensive training from an unverified manifest or without confirmed job history and an explicitly authorized, verified submission path.
-4. After VSC evidence arrives, record only verified outcomes in the journal, reconcile this snapshot, and select the next independent task toward multi-block stable-height optimization.
+- This Windows sandbox has no Python executable or `.venv-aloha`; Python tests and MuJoCo validation were not run locally. A separate host with the project environment should run the documented tests and shell syntax checks before job submission.
+- Existing user edits may be present in other files; inspect `git status` before staging. Preserve all checkpoints and ignored run artifacts.
 
 ## Branch guidance
 
-This checkout follows the user's explicit starting branch `improving`. The historical `AGENTS.md` names `lito` and the supplied operational snapshot named `learning`; neither was used as the checkout branch. Reconcile branch instructions with the user before any later branch change.
+Work exclusively on `improving`. Pull from `origin improving` before work. Do not push to `main` or force-push.

@@ -27,7 +27,7 @@ not recovered within 3M steps; two follow-up experiments are prepared (section 1
 
 ## 2. People, repository, branches, workflow
 
-- GitHub: `https://github.com/Miradions/Deeplearning`. **Work on branch `lito`** (default
+- GitHub: `https://github.com/Miradions/Deeplearning`. **Work on branch `improving`** (default
   branch is `main`; do not push to `main` or force-push without asking).
 - Local machine: Windows, repo at `c:\Deeplearning`. Python env with all dependencies:
   `.venv-aloha\Scripts\python.exe` (the plain `.venv` and system Python lack SB3/MuJoCo).
@@ -42,12 +42,14 @@ not recovered within 3M steps; two follow-up experiments are prepared (section 1
 - Versions: Python 3.11, torch 2.1.2, **stable-baselines3 2.4.1** (the fine-tuning trainer
   copies SB3 2.4.1's `PPO.train` and refuses other versions), MuJoCo via dm_control.
 - **Division of labour that has worked:**
-  - Code is written and tested **locally**, then committed and pushed to `lito`. The
+  - Code is written and tested **locally**, then committed and pushed to `improving`. If
+    the local runtime cannot run the tests, commit and push the tests with clear run
+    instructions so a separate host can execute them. The
     project owner wants the assistant to commit and push local work itself, without asking.
-  - The user runs on VSC: `git pull origin lito`, then `sbatch …` or one of the
+  - The user runs on VSC: `git pull origin improving`, then `sbatch …` or one of the
     `run-*.sh` pipeline scripts.
   - Results are copied into `results/<name>-<JOB>/` **on VSC**, committed and pushed from
-    there. Always `git pull origin lito` on VSC **before** committing results, to avoid
+    there. Always `git pull origin improving` on VSC **before** committing results, to avoid
     merges.
   - Large artifacts (`runs/`, `*.zip` models, checkpoints) stay on VSC and are git-ignored.
     Only small JSON/CSV/logs and presentation videos go into Git.
@@ -195,8 +197,15 @@ PIRLNav-style hand-over). `--continue-from RUN` continues a finished run for
 | 20261197 | `stack_dev_both_vsc39425_v1` (50) — reserved for fresh current-account workflow |
 | 20261198 | fresh both-random expert demonstrations — reserved for current-account workflow |
 | 20261199 | `stack_test_both_vsc39425_v1` (200) — reserved fresh test for current-account workflow |
+| 20261200 | `stack_test_both_vsc39425_continue_s2_v1` (200) — used once by paired continuation test 62901554 |
+| 20261201 | yaw-randomized scripted-expert validation set (100) — prepared for matched spatial-randomization comparison |
+| 20261202 | yaw-randomized expert demonstrations (600) — reserved |
+| 20261203 | both-random yaw development set (50) — reserved |
+| 20261204 | both-random yaw locked test set (200) — reserved; commit before training/use |
+| 20261205 | zero-yaw matched-control demonstrations (600) — reserved |
+| 20261206 | zero-yaw expert validation set (100) — reserved |
 
-Next free seed: 20261200 and above.
+Next free seed: 20261207 and above.
 
 ---
 
@@ -259,60 +268,15 @@ reported by PIRLNav (CVPR 2023).
 
 ---
 
-## 9. Current state and pending work (baseline as of 2026-11-20; status checked 2026-11-25)
+## 9. Current state and pending work (updated 2026-11-26)
 
-1. **Prepared; submission/execution remains unverified as of 2026-11-25:** `bash run-both-fixes.sh` (journal §25). Check
-   `both-pipeline-jobs.txt` on VSC for a `BOTH-FIXES GRADUAL=… CONTINUED=… TEST=…` line.
-   - A: continue both-random seeds 0 and 2 (from 62745595) for 2,048,000 more steps
-     (`continue-ppo-from-bc.slurm`, logs `ppo-continue-JOB_SEED.out`).
-   - B: new runs from BC 62745594 with 100 critic-only rollouts + actor LR ramp over 100
-     rollouts, 3,072,000 steps (`train-ppo-from-bc-gradual.slurm`, logs `ppo-gradual-*`).
-   - Test: `evaluate-both-v2.slurm` on fresh `stack_test_both_v2` (seed 20261196); output
-     `final-test-both2-JOB.out`, archive `results/final-test-both-v2-JOB/`.
-   - Pre-declared: A succeeds if both continued seeds ≥ 80%; B is better if ≥ 2/3 gradual
-     seeds ≥ 80% and dev success never stays at 0% for > 2 consecutive evaluations after
-     the hand-over.
-   - After it finishes, copy small files of the training runs (config, metadata, summary,
-     eval_log, progress, logs) into `results/…`, push from VSC, record the result in the
-     journal (§25.1), and update this file.
-   - On 2026-11-25, the owner verified all four launch scripts and the reserved v2 dataset exist, but found no matching logs in searched result directories and no expected job manifest. SLURM accounting is pending. Do not infer non-submission from missing logs. Do not submit or use the v2 test set until accounting, prior-use checks, and the set metadata discrepancy documented in journal §25.1 are resolved. See `docs/vsc-job-approval-request-2026-11-25.md`.
-2. **Not yet done (remaining scope):** cube rotation (yaw ±45°; expert handles it 20/20
-   and never reads orientation); original or random robot start pose; physical variation
-   (mass, friction, size); direct-vs-curriculum and sparse-vs-shaped comparisons at equal
-   budget for pure PPO.
-3. **Presentation for the teacher:** wanted. Planned content: slides (task, method 1 and
-   its ±4 cm wall, blind-grasp finding, why imitation alone fails, method 3, ±4 cm
-   untouched test, wide result, both-random result and collapse diagnosis, next steps),
-   two charts (method-3 learning curves; untouched-test bars), the three videos.
-   `docs/presentation-outline.md` is an outdated draft from 16 Nov.
-4. Earlier open items: the coach meeting was cancelled; an A100 GPU timing job (62738661)
-   was never confirmed.
-5. **vsc39425 storage check and fresh workflow (2026-11-25):** the local workspace has no
-   VSC mount/connector and the computer-use bridge was unavailable, so current-account
-   VSC storage could not be searched. The local archived results for job 62745595 have no
-   model or VecNormalize checkpoints. Do not infer remote unavailability. Follow
-   `docs/vsc39425-both-random-workflow-approval-2026-11-25.md`: search all accessible
-   current-account roots first; only if needed, prepare the explicitly fresh
-   demonstrations→BC→gradual PPO workflow. It uses new seeds 20261197–20261199 and does
-   not reuse the reserved v2 test. No SLURM jobs are authorized or submitted.
-6. **Fresh vsc39425 both-random run (outputs pulled 2026-11-26):** jobs 62884076
-   (demonstrations), 62884077 (BC), 62884078 (gradual PPO), and 62901344 (successful
-   final-test rerun) have been recorded. The test scored 98%, 82.5%, and 0% for seeds
-   0/1/2. Two seeds met the 80% test threshold, but all seeds violated the predeclared
-   development stability condition by having more than two consecutive zero-success
-   evaluations after handover. Treat results as one fresh held-out comparison, not proof
-   of generalisation or a causal effect of the gradual schedule. Full preliminary analysis
-   and source records are in journal section 27. Do not launch another experiment based
-   only on these findings.
-7. **Prepared continuation:** journal section 28 predeclares a single-seed-2 continuation
-   from fresh PPO job 62884078 for 2,048,000 more steps and a paired comparison against
-   its preserved baseline on a new test set (seed 20261200). Launchers are
-   `continue-vsc39425-seed2.slurm`, `evaluate-vsc39425-seed2-continuation.slurm`, and
-   `run-vsc39425-seed2-continuation.sh`. Generate and commit the test set before
-   submitting. The pipeline has not been run.
+1. **Seed-2 continuation completed (jobs 62901553/62901554):** final development 48/50 (96%), final locked paired test 175/200 (87.5%) versus 1/200 for its preserved baseline. It first reached 80% development success at 3,772,416 total steps and finished at 5,120,000. Both declared thresholds passed for one extended-training seed. Do not present this as equal-budget evidence or as a three-seed result; retain the prior 3.072M-per-seed three-seed results separately. See `agent-tasks/handoffs/RESEARCH_JOURNAL.md` J-008 and `agent-tasks/handoffs/LIVE_STATE.MD`.
+2. **Prepared next experiment, not submitted:** matched zero-yaw vs movable yaw +/-45 degrees while keeping both-cube position randomization, shaped reward and PPO settings fixed. Both arms receive 600 expert episodes, three BC/PPO seeds, 5.12M PPO steps per seed, and share a fresh locked test. Expert gates, independent data seeds, thresholds, stability rule and McNemar comparison are predeclared in `docs/both-random-yaw-comparison.md` (J-009). Run `prepare-both-yaw-eval-sets.sh` on VSC, validate, commit and push all four JSONs to `improving`, then `run-both-yaw-comparison.sh`. No jobs are authorized as submitted by this preparation.
+3. **Reward work is separate:** do not alter reward functions or failure penalties in the yaw comparison. A later experiment may focus on sample efficiency and preventing collapse, with a separate preregistered design.
+4. Remaining research scope includes robot start-pose variation, physical parameter variation, pure-PPO direct-vs-curriculum and sparse-vs-shaped comparisons, and the multi-block tower objective. The teacher presentation is still wanted; `docs/presentation-outline.md` remains an old draft.
+5. Current branch is `improving`; do not work on or push to `main`. Pull `origin/improving` on VSC before running jobs or archiving results.
 
 ---
-
 ## 10. Known pitfalls (read before running anything)
 
 - **VSC terminal folder:** commands fail with "No such file" when run from `~`;
