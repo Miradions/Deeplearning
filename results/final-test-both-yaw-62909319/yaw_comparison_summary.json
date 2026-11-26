@@ -1,0 +1,151 @@
+{
+  "eval_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/results/final-test-both-yaw-62909319",
+  "episodes_per_seed": 200,
+  "ramp_end_timesteps": 409600,
+  "runs": {
+    "yaw_seed0": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T120235776692Z",
+      "test_successes": 0,
+      "test_rate": 0.0,
+      "test_wilson95": [
+        0.0,
+        0.018846005918320894
+      ],
+      "final_dev_rate": 0.0,
+      "final_dev_successes": 0,
+      "dev_evaluations": 103,
+      "longest_zero_dev_streak_after_ramp": 89,
+      "dev_stability_pass": false
+    },
+    "yaw_seed1": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261126T120242468933Z",
+      "test_successes": 0,
+      "test_rate": 0.0,
+      "test_wilson95": [
+        0.0,
+        0.018846005918320894
+      ],
+      "final_dev_rate": 0.0,
+      "final_dev_successes": 0,
+      "dev_evaluations": 103,
+      "longest_zero_dev_streak_after_ramp": 95,
+      "dev_stability_pass": false
+    },
+    "yaw_seed2": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261126T120242468934Z",
+      "test_successes": 0,
+      "test_rate": 0.0,
+      "test_wilson95": [
+        0.0,
+        0.018846005918320894
+      ],
+      "final_dev_rate": 0.0,
+      "final_dev_successes": 0,
+      "dev_evaluations": 103,
+      "longest_zero_dev_streak_after_ramp": 61,
+      "dev_stability_pass": false
+    },
+    "zero_seed0": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T120242511442Z",
+      "test_successes": 46,
+      "test_rate": 0.23,
+      "test_wilson95": [
+        0.1770925624139232,
+        0.2930842807819702
+      ],
+      "final_dev_rate": 0.1,
+      "final_dev_successes": 5,
+      "dev_evaluations": 103,
+      "longest_zero_dev_streak_after_ramp": 16,
+      "dev_stability_pass": false
+    },
+    "zero_seed1": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261126T120242511422Z",
+      "test_successes": 91,
+      "test_rate": 0.455,
+      "test_wilson95": [
+        0.38748099090226035,
+        0.5242151496303886
+      ],
+      "final_dev_rate": 0.36,
+      "final_dev_successes": 18,
+      "dev_evaluations": 103,
+      "longest_zero_dev_streak_after_ramp": 15,
+      "dev_stability_pass": false
+    },
+    "zero_seed2": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261126T120242545611Z",
+      "test_successes": 35,
+      "test_rate": 0.175,
+      "test_wilson95": [
+        0.12860441174608936,
+        0.23364549210081922
+      ],
+      "final_dev_rate": 0.24,
+      "final_dev_successes": 12,
+      "dev_evaluations": 103,
+      "longest_zero_dev_streak_after_ramp": 25,
+      "dev_stability_pass": false
+    }
+  },
+  "paired_by_seed": {
+    "0": {
+      "yaw_rate": 0.0,
+      "zero_yaw_rate": 0.23,
+      "difference": -0.23,
+      "only_yaw": 0,
+      "only_zero_yaw": 46,
+      "exact_mcnemar_p": 2.842170943040401e-14
+    },
+    "1": {
+      "yaw_rate": 0.0,
+      "zero_yaw_rate": 0.455,
+      "difference": -0.455,
+      "only_yaw": 0,
+      "only_zero_yaw": 91,
+      "exact_mcnemar_p": 8.077935669463161e-28
+    },
+    "2": {
+      "yaw_rate": 0.0,
+      "zero_yaw_rate": 0.175,
+      "difference": -0.175,
+      "only_yaw": 0,
+      "only_zero_yaw": 35,
+      "exact_mcnemar_p": 5.820766091346741e-11
+    }
+  },
+  "eval_set_sha256": "70870576c35584c397af07e5d60b1bda6410b660660ba6881962712ed9cf7a6d",
+  "pooled_paired": {
+    "yaw_successes": 0,
+    "zero_yaw_successes": 172,
+    "episodes_per_arm": 600,
+    "yaw_rate": 0.0,
+    "zero_yaw_rate": 0.2866666666666667,
+    "yaw_wilson95": [
+      0.0,
+      0.006361933328210577
+    ],
+    "zero_yaw_wilson95": [
+      0.2519297424242994,
+      0.32411801579573724
+    ],
+    "only_yaw": 0,
+    "only_zero_yaw": 172,
+    "exact_mcnemar_p": 3.3409558876152446e-52,
+    "consistent_yaw_gain": false
+  },
+  "criteria": {
+    "yaw": {
+      "final_dev_seeds_at_least_80pct": 0,
+      "final_test_seeds_at_least_80pct": 0,
+      "stable_seeds": 0,
+      "arm_pass": false
+    },
+    "zero": {
+      "final_dev_seeds_at_least_80pct": 0,
+      "final_test_seeds_at_least_80pct": 0,
+      "stable_seeds": 0,
+      "arm_pass": false
+    }
+  }
+}
