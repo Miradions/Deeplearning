@@ -78,158 +78,61 @@ loads no policy, runs no episodes and starts no training. The diagnostic evaluat
 also checks that normalization is observation-only, `VecNormalize.training` is
 false, and every run uses the same configured success thresholds.
 
-## Complete VSC sequence
+## Preflight SLURM job
 
-Run this from a clean VSC checkout. It deliberately stops on local changes instead
-of overwriting them. Review the preflight report; `sbatch` is the final command and
-is run by the user, not by this preparation task.
+From the VSC project root, first confirm the checkout is on the latest `improving`
+branch and inspect `git status --short`; preserve any existing local changes. Then
+submit the preflight job and capture its ID:
 
 ```bash
-set -euo pipefail
-cd "$VSC_DATA/deep_learning/project"
+job_id=$(sbatch --parsable preflight-yaw-failure-diagnostic.slurm)
+printf 'Preflight job: %s\n' "$job_id"
+```
 
-if [[ -n "$(git status --porcelain)" ]]; then
-  echo "Stop: preserve or resolve existing VSC worktree changes before continuing." >&2
-  git status --short
-  exit 1
-fi
-git fetch origin
-git switch improving
-git pull --ff-only origin improving
-test "$(git rev-parse HEAD)" = "$(git rev-parse origin/improving)"
+The job runs the yaw-plan, yaw-diagnostic and final-reporting test modules; it fails
+if any test fails or is skipped, including the four simulator-dependent tests. It
+then resolves the twelve checkpoint directories from the tracked job logs, checks
+checkpoint artifacts, generates the fixed-seed pose set only if it does not already
+exist, and runs the full `preflight` command. An existing pose set is never replaced:
+it is validated and either reused or causes the preflight to fail. The job neither
+commits files nor submits the evaluation or starts training.
 
-module load PyTorch-bundle/2.1.2-foss-2023a-CUDA-12.1.1
-module load Mesa/23.1.4-GCCcore-12.3.0
-source .venv-aloha/bin/activate
-export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa
-export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONUNBUFFERED=1
-test "$(python -c 'import stable_baselines3; print(stable_baselines3.__version__)')" = "2.4.1"
-PYTHONPATH=project-files python -c 'from agents.common import StackingEnv; print("MuJoCo runtime import OK")'
+It requests one CPU, 8 GB RAM and two hours. Output is written to
+`yaw-failure-preflight-${job_id}.out` and `.err`; the final line is
+`YAW_DIAGNOSTIC_PREFLIGHT=PASS` or `...=FAIL`. A nonzero job exit means do not submit
+the evaluation:
 
-# Run exactly the four integration tests that were skipped on Windows.
-cd project-files/tests
-python -m unittest -v \
-  test_yaw_failure_diagnostic.YawFailureDiagnosticTests.test_paired_pose_set_is_repeatable_and_keeps_contexts_matched \
-  test_yaw_failure_diagnostic.YawFailureDiagnosticTests.test_pose_validator_rejects_mismatched_target_and_reused_seeds \
-  test_yaw_failure_diagnostic.YawFailureDiagnosticTests.test_terminal_success_predicates_separate_release_contact_and_motion \
-  test_yaw_failure_diagnostic.YawFailureDiagnosticTests.test_environment_status_exposes_terminal_predicates
-cd ../..
+```bash
+sacct -j "$job_id" --format=JobID,State,ExitCode
+grep 'YAW_DIAGNOSTIC_PREFLIGHT=' "yaw-failure-preflight-${job_id}.out"
+```
 
-# Confirm the registry before consuming the two reserved seeds.
-grep -nE '20261207|20261208|20261209|Next free seed' AGENTS.md
+After a PASS, inspect the output, the existing worktree status and pose-set hash:
 
-run_from_log() {
-  local log="$1"
-  local -a matches=()
-  [[ -s "$log" ]] || { echo "Missing run log: $log" >&2; return 1; }
-  mapfile -t matches < <(sed -n 's/^RUN_DIR=//p' "$log")
-  [[ ${#matches[@]} -eq 1 && -n "${matches[0]}" ]] || {
-    echo "Expected exactly one RUN_DIR in $log" >&2; return 1;
-  }
-  [[ -d "${matches[0]}" ]] || {
-    echo "Saved run directory unavailable: ${matches[0]}" >&2; return 1;
-  }
-  printf '%s\n' "${matches[0]}"
-}
+```bash
+git status --short
+sha256sum project-files/evaluation/stack_yaw_diagnostic_pairs_v1.json
+```
 
-runs=()
-for seed in 0 1 2; do
-  log="stack-bc-62909315_${seed}.out"
-  run="$(run_from_log "$log")"
-  runs+=("yaw_bc_s${seed}=$run")
-done
-for seed in 0 1 2; do
-  log="stack-bc-62909316_${seed}.out"
-  run="$(run_from_log "$log")"
-  runs+=("zero_bc_s${seed}=$run")
-done
-for seed in 0 1 2; do
-  log="ppo-both-yaw-62909317_${seed}.out"
-  run="$(run_from_log "$log")"
-  runs+=("yaw_ppo_s${seed}=$run")
-done
-for seed in 0 1 2; do
-  log="ppo-both-yaw-62909318_${seed}.out"
-  run="$(run_from_log "$log")"
-  runs+=("zero_ppo_s${seed}=$run")
-done
+If the pose set was newly generated, manually review, commit and push that exact
+file before evaluation; no launcher does this automatically:
 
-eval_set=project-files/evaluation/stack_yaw_diagnostic_pairs_v1.json
-if [[ -e "$eval_set" ]]; then
-  echo "Stop: refusing to replace an existing diagnostic pose set: $eval_set" >&2
-  exit 1
-fi
-python project-files/scripts/yaw_failure_diagnostic.py prepare \
-  --config project-files/configs/bc_stack_both_yaw.yaml --output "$eval_set"
-python project-files/scripts/yaw_failure_diagnostic.py preflight \
-  --eval-set "$eval_set" "${runs[@]}"
-sha256sum "$eval_set"
-
-# Inspect the preflight output above. Only an explicit terminal confirmation continues.
-read -r -p "If the tests and preflight are clean, type SUBMIT to continue: " confirmation </dev/tty
-[[ "$confirmation" == "SUBMIT" ]] || { echo "Stopped before commit/submission."; exit 1; }
-
-# Lock and publish the exact pose set before evaluation.
-git add -- "$eval_set"
+```bash
+git add -- project-files/evaluation/stack_yaw_diagnostic_pairs_v1.json
 git commit -m "Add paired pose set for yaw failure diagnostic"
 git push origin improving
-test -z "$(git status --porcelain)"
+```
 
-# User submission step; this does not train or modify any checkpoint.
+Then submit the actual evaluation separately:
+
+```bash
 sbatch run-yaw-failure-diagnostic.slurm
 ```
 
-If the test invocation reports any of the four cases as skipped, stop; do not submit.
-If `preflight` fails, repair only the missing/mismatched input provenance and rerun
-preflight; do not regenerate the fixed-seed pose set under the same name.
-
-## Prepare and lock the paired set
-
-Run on the project environment after pulling `improving`, passing the four-test and
-preflight gates above:
-
-```bash
-python project-files/scripts/yaw_failure_diagnostic.py prepare \
-  --config project-files/configs/bc_stack_both_yaw.yaml \
-  --output project-files/evaluation/stack_yaw_diagnostic_pairs_v1.json
-```
-
-The command refuses to overwrite an existing set. Review and commit the generated
-JSON before evaluation; do not generate or evaluate a replacement under the same name.
-
-## Batch-evaluate all saved checkpoints
-
-The SLURM launcher `run-yaw-failure-diagnostic.slurm` resolves the twelve fixed
-`RUN_DIR=` logs, rechecks required checkpoint files, loads the prescribed VSC
-environment and runs one batched evaluation. Submit it only after the pose set is
-committed and the VSC preflight succeeds.
-
-From the repository root, collect each checkpoint directory from the corresponding
-`RUN_DIR=` line. Run one command with exactly these twelve unique labels; replace each
-`RUN_DIR_FROM_LOG` with its matching saved run directory:
-
-```bash
-python project-files/scripts/yaw_failure_diagnostic.py evaluate \
-  --eval-set project-files/evaluation/stack_yaw_diagnostic_pairs_v1.json \
-  --output-dir results/yaw-failure-diagnostic \
-  yaw_bc_s0=RUN_DIR_FROM_LOG \
-  yaw_bc_s1=RUN_DIR_FROM_LOG \
-  yaw_bc_s2=RUN_DIR_FROM_LOG \
-  zero_bc_s0=RUN_DIR_FROM_LOG \
-  zero_bc_s1=RUN_DIR_FROM_LOG \
-  zero_bc_s2=RUN_DIR_FROM_LOG \
-  yaw_ppo_s0=RUN_DIR_FROM_LOG \
-  yaw_ppo_s1=RUN_DIR_FROM_LOG \
-  yaw_ppo_s2=RUN_DIR_FROM_LOG \
-  zero_ppo_s0=RUN_DIR_FROM_LOG \
-  zero_ppo_s1=RUN_DIR_FROM_LOG \
-  zero_ppo_s2=RUN_DIR_FROM_LOG
-```
-
-The evaluator creates per-policy JSONs and one `summary.json`; it refuses an existing
-output directory. Python does not submit a job; the copy-paste sequence's final,
-user-run `sbatch` command submits the prepared evaluation. This diagnostic is not a
-new untouched generalization test and should not be used for checkpoint selection.
+That launcher rechecks the twelve `RUN_DIR`s and executes all policies in one job.
+It writes `results/yaw-failure-diagnostic-${SLURM_JOB_ID}/` with 13 per-policy
+episode JSONs and `summary.json`, plus SLURM stdout/stderr. Do not select or retrain
+a checkpoint from this diagnostic; it is not a new untouched generalization test.
 
 ## Batched regression tests
 

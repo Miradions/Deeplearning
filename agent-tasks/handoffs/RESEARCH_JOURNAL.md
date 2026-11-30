@@ -146,6 +146,13 @@
 - **Execution package:** added `run-yaw-failure-diagnostic.slurm` (one CPU, 8 GB, four-hour cap), the `preflight` CLI, and an exact VSC copy-paste sequence including the four previously skipped simulator tests, pose-set lock/commit, preflight, and user-run `sbatch`. Expected output is 13 per-policy episode JSON files plus `summary.json`, SLURM stdout/stderr, and the separately committed paired-pose JSON.
 - **Decision:** wait for the user to run the clean-checkout, integration-test, pose-generation, and preflight sequence on VSC. Do not submit a job, train, overwrite the fixed-seed pose set, or inspect new evaluation results from this agent.
 
+### J-016 — Single-job VSC preflight launcher
+
+- **Date and authorization:** 2026-11-30. Implemented the requested preflight-only SLURM job; no VSC job was submitted by this agent.
+- **Launcher:** `preflight-yaw-failure-diagnostic.slurm` loads the VSC runtime, runs all current yaw-plan/diagnostic/reporting tests and treats any skipped test as failure, resolves/checks the twelve tracked run-log entries, generates the reserved paired pose set only if absent, then runs the full input preflight. Existing pose sets are reused for validation and never replaced. A shell EXIT trap prints a final PASS/FAIL summary; failures exit nonzero.
+- **Safety boundary:** launcher performs no git add/commit/push, submits no follow-up job, loads no policy for inference, runs no diagnostic episodes, and invokes no training code. Manual pose-set review/commit and the actual evaluation submission remain separate user actions documented in `docs/yaw-failure-diagnostic.md`.
+- **Validation and limits:** shell syntax and whitespace checks passed locally. VSC integration tests and remote artifact checks remain unrun; the user's next step is `sbatch --parsable preflight-yaw-failure-diagnostic.slurm` on VSC. A PASS log is required before manual pose-set commit and submission of `run-yaw-failure-diagnostic.slurm`.
+
 ## Future entry template (copy only when evidence exists)
 
 ### J-NNN — Short research finding
