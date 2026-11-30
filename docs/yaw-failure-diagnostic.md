@@ -133,8 +133,21 @@ The diagnostic evaluator also has a two-episode `smoke` mode. It loads a real sa
 checkpoint and its frozen normalizer, evaluates the first matched zero/random-yaw
 context, verifies that the pose-set hash is exactly the previously locked
 `9f8e80b9260f65ffd7c83626cf94e2bfb6cb34bcaec72fab364c8322ac9b35a3`, and writes
-the same per-policy normalization metrics and a JSON summary. Run it from a VSC
-project shell after the code is updated and the preflight passes:
+the same per-policy normalization metrics and a JSON summary. To run it as a VSC
+batch job that also validates both JSON files before reporting success, submit:
+
+```bash
+sbatch smoke-yaw-failure-diagnostic.slurm
+```
+
+The job uses the yaw-trained seed-0 BC checkpoint and writes to a unique
+`results/yaw-failure-diagnostic-smoke-${SLURM_JOB_ID}/` directory. Its final
+`SMOKE_JSON=PASS` line is emitted only after the pose hash, checkpoint artifacts,
+paired episode records, normalization diagnostics and JSON summary are validated.
+It exits nonzero on any failure and never generates poses or changes checkpoints.
+
+Alternatively, run the evaluator directly from a VSC project shell after the code
+is updated and the preflight passes:
 
 ```bash
 module load PyTorch-bundle/2.1.2-foss-2023a-CUDA-12.1.1
