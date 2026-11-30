@@ -30,7 +30,8 @@ unset PYTHONHOME PYTHONUSERBASE
 source .venv-aloha/bin/activate
 export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONUNBUFFERED=1
-export PYTHONPATH="$PWD/project-files${PYTHONPATH:+:$PYTHONPATH}"
+source project-files/scripts/diagnostic_environment.sh
+filter_diagnostic_pythonpath
 
 python project-files/scripts/check_diagnostic_runtime.py
 python -c \

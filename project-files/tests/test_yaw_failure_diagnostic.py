@@ -1,7 +1,6 @@
 """Batch checks for matched yaw poses and diagnostic reporting."""
 from __future__ import annotations
 
-import base64
 import copy
 import dataclasses
 import hashlib
@@ -48,8 +47,7 @@ class YawFailureDiagnosticTests(unittest.TestCase):
     def test_preflight_pythonpath_preserves_module_dependency_paths(self):
         launcher = PROJECT_FILES.parent / 'preflight-yaw-failure-diagnostic.slurm'
         contents = launcher.read_text(encoding='utf-8')
-        assignment = 'export PYTHONPATH="$PWD/project-files${PYTHONPATH:+:$PYTHONPATH}"'
-        self.assertIn(assignment, contents)
+        self.assertIn('source project-files/scripts/diagnostic_environment.sh', contents)
         self.assertNotIn('PYTHONPATH=project-files python', contents)
 
         bash = None
@@ -66,10 +64,12 @@ class YawFailureDiagnosticTests(unittest.TestCase):
             self.skipTest('POSIX Bash is unavailable for launcher environment regression')
         environment = os.environ.copy()
         environment['PYTHONPATH'] = '/vsc/module/python:/vsc/scipy-bundle/python'
-        script = f'{assignment}; printf "%s\\n" "$PYTHONPATH"'
-        encoded_script = base64.b64encode(script.encode('utf-8')).decode('ascii')
+        script = (
+            'source project-files/scripts/diagnostic_environment.sh; '
+            'filter_diagnostic_pythonpath; printf "%s\\n" "$PYTHONPATH"'
+        )
         result = subprocess.run(
-            [bash, '-c', f"printf '%s' '{encoded_script}' | base64 -d | bash"],
+            [bash, '-c', script],
             cwd=PROJECT_FILES.parent,
             env=environment,
             check=True,
@@ -80,6 +80,62 @@ class YawFailureDiagnosticTests(unittest.TestCase):
         self.assertTrue(actual.endswith(
             '/project-files:/vsc/module/python:/vsc/scipy-bundle/python'
         ))
+
+    def test_all_launchers_filter_only_conflicting_paths_after_activation(self):
+        root = PROJECT_FILES.parent
+        launchers = (
+            root / 'preflight-yaw-failure-diagnostic.slurm',
+            root / 'smoke-yaw-failure-diagnostic.slurm',
+            root / 'run-yaw-failure-diagnostic.slurm',
+        )
+        for launcher in launchers:
+            contents = launcher.read_text(encoding='utf-8')
+            activation = contents.index('source .venv-aloha/bin/activate')
+            last_module_load = contents.rindex('module load Mesa/23.1.4-GCCcore-12.3.0')
+            helper = contents.index('source project-files/scripts/diagnostic_environment.sh')
+            filtering = contents.index('filter_diagnostic_pythonpath', helper)
+            self.assertLess(activation, helper, launcher.name)
+            self.assertLess(last_module_load, helper, launcher.name)
+            self.assertLess(helper, filtering, launcher.name)
+
+        bash = None
+        if os.name == 'nt':
+            bash_candidates = [
+                Path(os.environ.get('ProgramFiles', 'C:\\Program Files')) / 'Git' / 'bin' / 'bash.exe',
+                Path(os.environ.get('ProgramFiles', 'C:\\Program Files')) / 'Git' / 'usr' / 'bin' / 'bash.exe',
+                Path(os.environ.get('ProgramFiles(x86)', 'C:\\Program Files (x86)')) / 'Git' / 'bin' / 'bash.exe',
+            ]
+            bash = next((str(candidate) for candidate in bash_candidates if candidate.is_file()), None)
+        else:
+            bash = shutil.which('bash')
+        if bash is None:
+            self.skipTest('POSIX Bash is unavailable for PYTHONPATH filter regression')
+
+        module_yaml = '/vsc/software/PyYAML/6.0-GCCcore-12.3.0/lib/python3.11/site-packages'
+        keep_paths = '/vsc/software/Protobuf/4.24.0/lib/python3.11/site-packages:/vsc/software/SciPy/1.11.1/lib/python3.11/site-packages'
+        environment = os.environ.copy()
+        script = (
+            f'venv_site="$PWD/.venv-aloha/lib/python3.11/site-packages"; '
+            f'export PYTHONPATH="{module_yaml}:$venv_site:{keep_paths}:{module_yaml}"; '
+            'source project-files/scripts/diagnostic_environment.sh; '
+            'filter_diagnostic_pythonpath; '
+            f'module() {{ export PYTHONPATH="$PYTHONPATH:{module_yaml}"; }}; '
+            'module load PyYAML; filter_diagnostic_pythonpath; '
+            'module load PyYAML; filter_diagnostic_pythonpath; '
+            'filter_diagnostic_pythonpath; '
+            'printf "%s\\n" "$PYTHONPATH"'
+        )
+        result = subprocess.run(
+            [bash, '-c', script], cwd=root, env=environment,
+            check=True, capture_output=True, text=True,
+        )
+        actual = result.stdout.strip().replace('\\', '/')
+        paths = actual.split(':')
+        self.assertEqual(sum(path.endswith('/project-files') for path in paths), 1)
+        self.assertEqual(paths.count('/vsc/software/Protobuf/4.24.0/lib/python3.11/site-packages'), 1)
+        self.assertEqual(paths.count('/vsc/software/SciPy/1.11.1/lib/python3.11/site-packages'), 1)
+        self.assertFalse(any('/PyYAML/6.0-GCCcore-12.3.0/' in path for path in paths))
+        self.assertFalse(any('/.venv-aloha/lib/python3.11/site-packages' in path for path in paths))
 
     def test_slurm_smoke_covers_bc_and_ppo_with_export_all(self):
         root = PROJECT_FILES.parent

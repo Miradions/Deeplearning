@@ -103,6 +103,7 @@ job_id=$(
   unset SLURM_GET_USER_ENV SLURM_EXPORT_ENV
   sbatch --parsable --export=ALL preflight-yaw-failure-diagnostic.slurm
 )
+job_id=${job_id%%;*}  # --parsable may return JOB_ID;CLUSTER
 printf 'Preflight job: %s\n' "$job_id"
 ```
 
@@ -115,10 +116,12 @@ exist, and runs the full `preflight` command. An existing pose set is never repl
 it is validated and either reused or causes the preflight to fail. The job neither
 commits files nor submits the evaluation or starts training.
 
-The launcher adds the repository's `project-files` directory to the front of
-`PYTHONPATH` while preserving module-provided paths already in that variable. This
-is required because the VSC environment supplies dependencies (including SciPy)
-through the loaded modules. Before activation it clears inherited `PYTHONHOME` and
+After module loading and virtual-environment activation, the launcher removes only
+the module's stale `/PyYAML/6.0-GCCcore-12.3.0/` path and the activated venv's
+`lib/python3.11/site-packages` entry from `PYTHONPATH`. It preserves unrelated module
+paths, including SciPy and Protobuf, then adds the repository's `project-files`
+directory at the front. Prioritizing the whole virtual environment on `PYTHONPATH`
+would select an incompatible Protobuf. Before activation it clears inherited `PYTHONHOME` and
 `PYTHONUSERBASE`, then runs `scripts/check_diagnostic_runtime.py` to fail fast unless
 Python 3.11 and every directly used pinned dependency match `requirements-common.txt`.
 The smoke and full-evaluation launchers perform the same version check.
@@ -219,6 +222,9 @@ After smoke passes, manually submit the full diagnostic with:
 )
 ```
 
+If you capture a returned `--parsable` value for tracking, it can include a
+cluster suffix such as `123456;wice`. Strip it before using the value as a job ID.
+
 Smoke job 62989253 tested only BC and therefore did not exercise the optimizer-group
 loading issue. Full diagnostic job 62999272 reached all three yaw BC checkpoints, then
 failed on yaw PPO seed 0 with a parameter-group mismatch. The diagnostic and shared
@@ -232,7 +238,13 @@ PPO fixture, exact restored state/action parity, and strict rejection of a missi
 policy weight. The miniature full evaluator wrote and validated all 13 per-policy
 files and the final summary; the dual BC/PPO smoke wrote and validated four episodes.
 These are local engineering fixtures only. Do not treat jobs 62999272 or 63002611 as
-research evidence.
+research evidence. Later preflight jobs 63002967 and 63003021 failed the runtime guard:
+the module-provided PyYAML 6.0 path shadowed the venv's installed PyYAML 6.0.3. The
+confirmed targeted fix filters that stale module path and the venv site-packages entry
+while retaining unrelated module paths; the interactive VSC shell verified PyYAML
+6.0.3, Protobuf 4.24.0, the runtime guard, and `pip check` after applying it. These
+jobs did not produce policy results. The Flatpak/libmount warning also appeared in
+63003021, but remains a separate, undiagnosed issue and was not the terminating error.
 
 ### SLURM user-environment retrieval holds
 
