@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import copy
+import os
+import shutil
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -30,6 +33,31 @@ class YawFailureDiagnosticTests(unittest.TestCase):
         if SIM_RUNTIME_AVAILABLE:
             cls.config = load_config(PROJECT_FILES / 'configs' / 'bc_stack_both_yaw.yaml')
             cls.env_config = make_stack_config(cls.config['env'])
+
+    def test_preflight_pythonpath_preserves_module_dependency_paths(self):
+        launcher = PROJECT_FILES.parent / 'preflight-yaw-failure-diagnostic.slurm'
+        contents = launcher.read_text(encoding='utf-8')
+        assignment = 'export PYTHONPATH="$PWD/project-files${PYTHONPATH:+:$PYTHONPATH}"'
+        self.assertIn(assignment, contents)
+        self.assertNotIn('PYTHONPATH=project-files python', contents)
+
+        bash = shutil.which('bash')
+        if bash is None or os.name == 'nt':
+            self.skipTest('POSIX Bash is unavailable for launcher environment regression')
+        environment = os.environ.copy()
+        environment['PYTHONPATH'] = '/vsc/module/python:/vsc/scipy-bundle/python'
+        result = subprocess.run(
+            [bash, '-c', f'{assignment}; printf "%s\\n" "$PYTHONPATH"'],
+            cwd=PROJECT_FILES.parent,
+            env=environment,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        actual = result.stdout.strip().replace('\\', '/')
+        self.assertTrue(actual.endswith(
+            '/project-files:/vsc/module/python:/vsc/scipy-bundle/python'
+        ))
 
     @unittest.skipUnless(SIM_RUNTIME_AVAILABLE, 'MuJoCo project environment is unavailable')
     def test_paired_pose_set_is_repeatable_and_keeps_contexts_matched(self):

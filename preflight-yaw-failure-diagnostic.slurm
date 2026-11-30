@@ -28,13 +28,14 @@ module load Mesa/23.1.4-GCCcore-12.3.0
 source .venv-aloha/bin/activate
 export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONUNBUFFERED=1
+export PYTHONPATH="$PWD/project-files${PYTHONPATH:+:$PYTHONPATH}"
 
 sb3_version=$(python -c 'import stable_baselines3; print(stable_baselines3.__version__)')
 [[ "$sb3_version" == "2.4.1" ]] || {
     echo "Expected stable-baselines3 2.4.1; found $sb3_version" >&2
     exit 1
 }
-PYTHONPATH=project-files python -c \
+python -c \
     'from agents.common import StackingEnv; print("MUJOCO_RUNTIME=available")'
 
 phase=regression-tests

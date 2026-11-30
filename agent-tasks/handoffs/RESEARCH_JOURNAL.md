@@ -153,6 +153,13 @@
 - **Safety boundary:** launcher performs no git add/commit/push, submits no follow-up job, loads no policy for inference, runs no diagnostic episodes, and invokes no training code. Manual pose-set review/commit and the actual evaluation submission remain separate user actions documented in `docs/yaw-failure-diagnostic.md`.
 - **Validation and limits:** shell syntax and whitespace checks passed locally. VSC integration tests and remote artifact checks remain unrun; the user's next step is `sbatch --parsable preflight-yaw-failure-diagnostic.slurm` on VSC. A PASS log is required before manual pose-set commit and submission of `run-yaw-failure-diagnostic.slurm`.
 
+### J-017 — Preserve VSC module paths in preflight PYTHONPATH
+
+- **Date and evidence:** 2026-11-30. User confirmed the experimental diagnosis for failed preflight job 62988306: NumPy imports without an override, but fail under `PYTHONPATH=project-files`; the original environment variable contains VSC module dependency directories, including SciPy-bundle.
+- **Correction:** `preflight-yaw-failure-diagnostic.slurm` now exports `PYTHONPATH="$PWD/project-files${PYTHONPATH:+:$PYTHONPATH}"` and removes the destructive command-scoped override. Inspection found no other `PYTHONPATH` assignments in `run-yaw-failure-diagnostic.slurm` or the associated project test scripts.
+- **Regression coverage:** the diagnostic tests assert the launcher uses the preserving assignment and, on POSIX, execute that assignment with sentinel module paths, verifying both survive after the project path is prepended. On this Windows host the Bash execution case is skipped; the POSIX test will run in the VSC preflight suite.
+- **Limits/decision:** no dependencies were installed, no protocol/checkpoint/training code changed, and no job was submitted. The local targeted suite passed 15 tests with five expected skips (four unavailable MuJoCo tests and the POSIX-only environment test). Both launcher syntax checks passed. Rerun the preflight SLURM job on VSC and require an explicit PASS before evaluating.
+
 ## Future entry template (copy only when evidence exists)
 
 ### J-NNN — Short research finding

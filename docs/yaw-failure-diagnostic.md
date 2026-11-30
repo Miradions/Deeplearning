@@ -97,6 +97,11 @@ exist, and runs the full `preflight` command. An existing pose set is never repl
 it is validated and either reused or causes the preflight to fail. The job neither
 commits files nor submits the evaluation or starts training.
 
+The launcher adds the repository's `project-files` directory to the front of
+`PYTHONPATH` while preserving module-provided paths already in that variable. This
+is required because the VSC environment supplies dependencies (including SciPy)
+through the loaded modules.
+
 It requests one CPU, 8 GB RAM and two hours. Output is written to
 `yaw-failure-preflight-${job_id}.out` and `.err`; the final line is
 `YAW_DIAGNOSTIC_PREFLIGHT=PASS` or `...=FAIL`. A nonzero job exit means do not submit
