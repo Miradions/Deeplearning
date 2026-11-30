@@ -3,6 +3,7 @@
 #SBATCH --clusters=wice
 #SBATCH --partition=batch
 #SBATCH --account=lp_deeplearning_gt_2026b
+#SBATCH --export=ALL
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=8G

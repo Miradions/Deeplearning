@@ -26,6 +26,7 @@ from scripts.yaw_failure_diagnostic import (  # noqa: E402
     phase_action_disagreement, quaternion_clip_summary, smoke_evaluate,
     validate_paired_pose_set, _write_policy_result,
 )
+from agents.inference import load_sb3_policy_for_inference  # noqa: E402
 
 try:
     from agents.common import OBS_LAYOUT, StackingEnv, load_config, make_stack_config  # noqa: E402
@@ -65,6 +66,15 @@ class YawFailureDiagnosticTests(unittest.TestCase):
         self.assertTrue(actual.endswith(
             '/project-files:/vsc/module/python:/vsc/scipy-bundle/python'
         ))
+
+    def test_slurm_smoke_covers_bc_and_ppo_with_export_all(self):
+        root = PROJECT_FILES.parent
+        smoke = (root / 'smoke-yaw-failure-diagnostic.slurm').read_text(encoding='utf-8')
+        diagnostic = (root / 'run-yaw-failure-diagnostic.slurm').read_text(encoding='utf-8')
+        self.assertIn('#SBATCH --export=ALL', smoke)
+        self.assertIn('#SBATCH --export=ALL', diagnostic)
+        self.assertIn('--run "yaw_bc_s0=$bc_run_dir"', smoke)
+        self.assertIn('--run "yaw_ppo_s0=$ppo_run_dir"', smoke)
 
     @unittest.skipUnless(SIM_RUNTIME_AVAILABLE, 'MuJoCo project environment is unavailable')
     def test_paired_pose_set_is_repeatable_and_keeps_contexts_matched(self):
@@ -128,8 +138,6 @@ class YawFailureDiagnosticTests(unittest.TestCase):
                     raise AssertionError('Diagnostic inference must be deterministic')
                 return np.zeros(4, dtype=np.float32), None
 
-        fake_sb3 = types.ModuleType('stable_baselines3')
-        fake_sb3.PPO = types.SimpleNamespace(load=lambda *args, **kwargs: FakeModel())
         fake_common = types.ModuleType('agents.common')
         fake_common.OBS_LAYOUT = {'cube_quat': slice(19, 23)}
         fake_torch = types.SimpleNamespace(set_num_threads=lambda count: None)
@@ -154,9 +162,10 @@ class YawFailureDiagnosticTests(unittest.TestCase):
         with (
             mock.patch.dict(sys.modules, {
                 'torch': fake_torch,
-                'stable_baselines3': fake_sb3,
                 'agents.common': fake_common,
             }),
+            mock.patch('scripts.yaw_failure_diagnostic.load_sb3_policy_for_inference',
+                       return_value=FakeModel()),
             mock.patch('scripts.yaw_failure_diagnostic._load_normalizer',
                        return_value=FakeNormalizer()),
             mock.patch('scripts.yaw_failure_diagnostic.rollout_diagnostic',
@@ -167,6 +176,77 @@ class YawFailureDiagnosticTests(unittest.TestCase):
         self.assertEqual(result['normalization']['quaternion_mean'], mean[19:23].tolist())
         self.assertEqual(result['normalization']['quaternion_std'], [2.0] * 4)
         self.assertEqual(result['normalization']['quaternion_preclip']['observations'], 2)
+
+    def test_inference_loader_ignores_multigroup_optimizer_and_preserves_actions(self):
+        class FakePolicy:
+            def __init__(self, observation_space, action_space, lr_schedule, device='auto'):
+                self.device = device
+                self.training = True
+                self.weights = None
+
+            def to(self, device):
+                self.device = device
+                return self
+
+            def load_state_dict(self, state_dict, strict):
+                if not strict:
+                    raise AssertionError('Policy weights must load strictly')
+                self.weights = state_dict['weights'].copy()
+
+            def set_training_mode(self, training):
+                self.training = training
+
+            def predict(self, observation, deterministic=False):
+                if not deterministic:
+                    raise AssertionError('Inference action must be deterministic')
+                return np.asarray(observation)[:4] * self.weights, None
+
+        weights = np.asarray([0.25, -0.5, 0.75, -1.0], dtype=np.float32)
+        multi_group_optimizer_state = {
+            'param_groups': [
+                {'params': [0, 1], 'lr': 0.00015},
+                {'params': [2, 3], 'lr': 0.0003},
+            ],
+            'state': {},
+        }
+        model_data = {
+            'policy_class': FakePolicy,
+            'observation_space': object(),
+            'action_space': object(),
+            'policy_kwargs': {},
+        }
+        params = {
+            'policy': {'weights': weights},
+            'policy.optimizer': multi_group_optimizer_state,
+        }
+        save_util = types.ModuleType('stable_baselines3.common.save_util')
+        load_from_zip_file = mock.Mock(return_value=(model_data, params, {}))
+        save_util.load_from_zip_file = load_from_zip_file
+        sb3_common = types.ModuleType('stable_baselines3.common')
+        sb3_common.save_util = save_util
+        sb3 = types.ModuleType('stable_baselines3')
+        sb3.common = sb3_common
+
+        observation = np.asarray([0.2, -0.4, 0.6, -0.8, 0.1], dtype=np.float32)
+        reference_policy = FakePolicy(None, None, lambda _: 0.0)
+        reference_policy.load_state_dict({'weights': weights}, strict=True)
+        expected_action, _ = reference_policy.predict(observation, deterministic=True)
+
+        with mock.patch.dict(sys.modules, {
+            'stable_baselines3': sb3,
+            'stable_baselines3.common': sb3_common,
+            'stable_baselines3.common.save_util': save_util,
+        }):
+            policy = load_sb3_policy_for_inference('multi-group-checkpoint.zip')
+
+        actual_action, _ = policy.predict(observation, deterministic=True)
+        np.testing.assert_array_equal(actual_action, expected_action)
+        np.testing.assert_array_equal(policy.weights, weights)
+        self.assertFalse(policy.training)
+        self.assertEqual(policy.device, 'cpu')
+        self.assertEqual(len(params['policy.optimizer']['param_groups']), 2)
+        load_from_zip_file.assert_called_once_with(
+            'multi-group-checkpoint.zip', device='cpu')
 
     def test_smoke_evaluation_writes_policy_and_summary_json(self):
         @dataclasses.dataclass
@@ -190,19 +270,31 @@ class YawFailureDiagnosticTests(unittest.TestCase):
         common.write_json = write_json
         train_ppo = types.ModuleType('agents.train_ppo')
         train_ppo.repo_path = lambda path: Path(path).resolve()
-        fake_run = {
-            'label': 'yaw_bc_s0',
-            'run_dir': Path('checkpoint').resolve(),
-            'env_config': FakeEnvConfig(),
+        fake_runs = {
+            'yaw_bc_s0': {
+                'label': 'yaw_bc_s0', 'kind': 'bc',
+                'run_dir': Path('checkpoint-bc').resolve(),
+                'env_config': FakeEnvConfig(),
+            },
+            'yaw_ppo_s0': {
+                'label': 'yaw_ppo_s0', 'kind': 'ppo',
+                'run_dir': Path('checkpoint-ppo').resolve(),
+                'env_config': FakeEnvConfig(),
+            },
         }
-        records = [
-            {'condition': condition, 'success': condition == 'zero_yaw'}
-            for condition in ('zero_yaw', 'random_yaw')
-        ]
-        normalization = {
-            'quaternion_mean': [0.0, 0.0, 0.0, 0.0],
-            'quaternion_std': [1.0, 1.0, 1.0, 1.0],
-            'quaternion_preclip': {'observations': 2},
+        results = {
+            label: {
+                'records': [
+                    {'condition': condition, 'success': condition == 'zero_yaw'}
+                    for condition in ('zero_yaw', 'random_yaw')
+                ],
+                'normalization': {
+                    'quaternion_mean': [0.0, 0.0, 0.0, 0.0],
+                    'quaternion_std': [1.0, 1.0, 1.0, 1.0],
+                    'quaternion_preclip': {'observations': 2},
+                },
+            }
+            for label in fake_runs
         }
 
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -217,22 +309,28 @@ class YawFailureDiagnosticTests(unittest.TestCase):
                     'agents.train_ppo': train_ppo,
                 }),
                 mock.patch('scripts.yaw_failure_diagnostic._load_run',
-                           return_value=fake_run),
+                           side_effect=lambda label, _: fake_runs[label]),
                 mock.patch('scripts.yaw_failure_diagnostic.validate_paired_pose_set'),
                 mock.patch('scripts.yaw_failure_diagnostic._run_actor',
-                           return_value={'records': records, 'normalization': normalization}),
+                           side_effect=lambda _, run, *__: results[run['label']]),
             ):
                 summary = smoke_evaluate(
-                    eval_set, output_dir, 'yaw_bc_s0=checkpoint',
+                    eval_set, output_dir,
+                    ['yaw_bc_s0=checkpoint-bc', 'yaw_ppo_s0=checkpoint-ppo'],
                     expected_sha256=expected_hash,
                 )
 
-            self.assertEqual(summary['episodes_run'], 2)
+            self.assertEqual(summary['episodes_run'], 4)
             self.assertEqual(summary['eval_set_sha256'], expected_hash)
             self.assertTrue((output_dir / 'yaw_bc_s0.json').is_file())
+            self.assertTrue((output_dir / 'yaw_ppo_s0.json').is_file())
             self.assertTrue((output_dir / 'summary.json').is_file())
             saved = json.loads((output_dir / 'summary.json').read_text(encoding='utf-8'))
-            self.assertEqual(saved['normalization_diagnostics'], normalization)
+            self.assertEqual(set(saved['policies']), set(fake_runs))
+            self.assertEqual(
+                saved['policies']['yaw_ppo_s0']['normalization_diagnostics'],
+                results['yaw_ppo_s0']['normalization'],
+            )
 
     def test_policy_result_writer_writes_json(self):
         common = types.ModuleType('agents.common')

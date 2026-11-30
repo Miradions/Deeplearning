@@ -7,7 +7,6 @@ import sys
 from pathlib import Path
 
 import torch
-from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 
 PROJECT_FILES = Path(__file__).resolve().parents[1]
@@ -18,6 +17,7 @@ from agents.common import (  # noqa: E402
     evaluate_on_poses, load_config, load_eval_set, make_env_fn, make_stack_config,
     sb3_actor, write_json,
 )
+from agents.inference import load_sb3_policy_for_inference  # noqa: E402
 from agents.train_ppo import repo_path, source_files  # noqa: E402
 
 
@@ -37,26 +37,8 @@ def evaluate_run(run_dir: Path, *, best=False, episodes=None, output=None, eval_
         vec = VecNormalize.load(str(stats_path), vec)
         vec.training = False
         vec.norm_reward = False
-        from stable_baselines3.common.save_util import load_from_zip_file
-
-        model_data, params, _ = load_from_zip_file(
-            str(model_path), device="cpu"
-        )
-
-        policy = model_data["policy_class"](
-            model_data["observation_space"],
-            model_data["action_space"],
-            lr_schedule=lambda _: 0.0,
-            **model_data["policy_kwargs"],
-        )
-
-        policy.load_state_dict(params["policy"], strict=True)
-        policy.set_training_mode(False)
-
-        model = PPO.__new__(PPO)
-        model.policy = policy
-
-        actor = sb3_actor(model, vec)
+        policy = load_sb3_policy_for_inference(model_path, device='cpu')
+        actor = sb3_actor(policy, vec)
         env = make_env_fn(cfg)()
         summary, records = evaluate_on_poses(env, actor, data['poses'][:episodes])
         nominal, _ = evaluate_on_poses(env, actor, [data['nominal_pose']])

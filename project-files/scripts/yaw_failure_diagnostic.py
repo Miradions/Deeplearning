@@ -35,6 +35,7 @@ if str(PROJECT_FILES) not in sys.path:
     sys.path.insert(0, str(PROJECT_FILES))
 
 from agents.statistics import exact_mcnemar, wilson  # noqa: E402
+from agents.inference import load_sb3_policy_for_inference  # noqa: E402
 
 if TYPE_CHECKING:
     from agents.common import StackingEnv
@@ -590,7 +591,6 @@ def _load_normalizer(run: dict, env_config):
 
 def _run_actor(env: StackingEnv, run: dict, eval_config, pairs: list[dict]) -> dict:
     import torch
-    from stable_baselines3 import PPO
     from agents.common import OBS_LAYOUT
 
     quaternion_slice = OBS_LAYOUT['cube_quat']
@@ -599,9 +599,10 @@ def _run_actor(env: StackingEnv, run: dict, eval_config, pairs: list[dict]) -> d
     normalizer = _load_normalizer(run, eval_config)
     all_q_values = []
     records = []
-    model = None
+    policy = None
     try:
-        model = PPO.load(str(run['run_dir'] / 'final_model.zip'), device='cpu')
+        policy = load_sb3_policy_for_inference(
+            run['run_dir'] / 'final_model.zip', device='cpu')
         mean = np.asarray(normalizer.obs_rms.mean, dtype=np.float64).copy()
         variance = np.asarray(normalizer.obs_rms.var, dtype=np.float64).copy()
         epsilon = float(normalizer.epsilon)
@@ -614,7 +615,7 @@ def _run_actor(env: StackingEnv, run: dict, eval_config, pairs: list[dict]) -> d
             if not np.allclose(normalized, clipped, atol=2e-5, rtol=2e-5):
                 raise RuntimeError('Local normalization calculation differs from VecNormalize')
             q_values = raw[quaternion_slice].copy()
-            action, _ = model.predict(normalized, deterministic=True)
+            action, _ = policy.predict(normalized, deterministic=True)
             return np.asarray(action, dtype=np.float32).reshape(-1), q_values
 
         actor.clip_obs = clip_obs
@@ -630,8 +631,8 @@ def _run_actor(env: StackingEnv, run: dict, eval_config, pairs: list[dict]) -> d
         observation_count = float(normalizer.obs_rms.count)
     finally:
         normalizer.close()
-        if model is not None:
-            del model
+        if policy is not None:
+            del policy
 
     q_matrix = np.asarray(all_q_values, dtype=np.float64)
     q_summary = quaternion_clip_summary(q_matrix, clip_obs)
@@ -657,9 +658,9 @@ def _run_actor(env: StackingEnv, run: dict, eval_config, pairs: list[dict]) -> d
     }}
 
 
-def smoke_evaluate(eval_set_path: Path, output_dir: Path, run_spec: str,
+def smoke_evaluate(eval_set_path: Path, output_dir: Path, run_specs: list[str],
                    *, expected_sha256: str) -> dict:
-    """Evaluate one checkpoint on one matched pair to exercise inference and output."""
+    """Evaluate BC and PPO checkpoints on one matched pair to exercise inference."""
     from agents.common import StackingEnv, write_json
     from agents.train_ppo import repo_path
 
@@ -670,44 +671,73 @@ def smoke_evaluate(eval_set_path: Path, output_dir: Path, run_spec: str,
     if actual_sha256.lower() != expected_sha256.lower():
         raise ValueError(
             f'Evaluation pose-set hash mismatch: expected {expected_sha256}, got {actual_sha256}')
-    label, separator, run_dir = run_spec.partition('=')
-    if not separator or not run_dir or not LABEL_RE.fullmatch(label):
-        raise ValueError('Smoke checkpoint must be LABEL=RUN_DIR for a known diagnostic label')
-    run = _load_run(label, Path(run_dir))
+    if not run_specs:
+        raise ValueError('Smoke evaluation requires at least one checkpoint')
+    runs = {}
+    base_config = None
+    for run_spec in run_specs:
+        label, separator, run_dir = run_spec.partition('=')
+        if not separator or not run_dir or not LABEL_RE.fullmatch(label):
+            raise ValueError('Smoke checkpoints must use LABEL=RUN_DIR for known diagnostic labels')
+        if label in runs:
+            raise ValueError(f'Duplicate smoke checkpoint label {label!r}')
+        run = _load_run(label, Path(run_dir))
+        candidate_config = dataclasses.replace(run['env_config'], spawn_yaw_jitter=0.0)
+        if base_config is None:
+            base_config = candidate_config
+        elif candidate_config != base_config:
+            raise ValueError('Smoke checkpoints must use matched environment configurations')
+        runs[label] = run
+    if {run['kind'] for run in runs.values()} != {'bc', 'ppo'}:
+        raise ValueError('Smoke evaluation must include both BC and PPO checkpoints')
+
     data = json.loads(eval_set_path.read_text(encoding='utf-8'))
-    validate_paired_pose_set(data, run['env_config'], expected_count=N_CONTEXTS)
-    base_config = dataclasses.replace(run['env_config'], spawn_yaw_jitter=0.0)
+    validate_paired_pose_set(data, runs[next(iter(runs))]['env_config'],
+                             expected_count=N_CONTEXTS)
     env = StackingEnv(config=base_config)
+    results = {}
     try:
-        result = _run_actor(env, run, base_config, data['pairs'][:1])
+        for label, run in runs.items():
+            result = _run_actor(env, run, base_config, data['pairs'][:1])
+            records = result['records']
+            if (len(records) != 2
+                    or {row['condition'] for row in records} != {'zero_yaw', 'random_yaw'}):
+                raise RuntimeError(
+                    f'Smoke evaluation for {label} did not produce both matched episodes')
+            results[label] = result
     finally:
         env.close()
 
-    records = result['records']
-    if len(records) != 2 or {row['condition'] for row in records} != {'zero_yaw', 'random_yaw'}:
-        raise RuntimeError('Smoke evaluation did not produce both episodes in the matched pair')
     output_dir.mkdir(parents=True, exist_ok=False)
-    policy_path = output_dir / f'{label}.json'
-    write_json(policy_path, {
-        'run_dir': str(run['run_dir']),
-        'checkpoint': str(run['run_dir'] / 'final_model.zip'),
-        'normalization': str(run['run_dir'] / 'vecnormalize.pkl'),
-        'eval_set': str(eval_set_path),
-        'eval_set_sha256': actual_sha256,
-        'episodes': records,
-        'normalization_diagnostics': result['normalization'],
-    })
+    policy_summaries = {}
+    for label, result in results.items():
+        run = runs[label]
+        policy_path = output_dir / f'{label}.json'
+        write_json(policy_path, {
+            'run_dir': str(run['run_dir']),
+            'checkpoint': str(run['run_dir'] / 'final_model.zip'),
+            'normalization': str(run['run_dir'] / 'vecnormalize.pkl'),
+            'eval_set': str(eval_set_path),
+            'eval_set_sha256': actual_sha256,
+            'episodes': result['records'],
+            'normalization_diagnostics': result['normalization'],
+        })
+        policy_summaries[label] = {
+            'episodes_run': len(result['records']),
+            'successes': sum(row['success'] for row in result['records']),
+            'normalization_diagnostics': result['normalization'],
+            'policy_output': str(policy_path),
+        }
     summary = {
         'smoke_test': True,
-        'policy': label,
-        'episodes_run': len(records),
-        'successes': sum(row['success'] for row in records),
+        'policies': policy_summaries,
+        'episodes_run': sum(row['episodes_run'] for row in policy_summaries.values()),
+        'successes': sum(row['successes'] for row in policy_summaries.values()),
         'eval_set_sha256': actual_sha256,
-        'normalization_diagnostics': result['normalization'],
-        'policy_output': str(policy_path),
     }
     write_json(output_dir / 'summary.json', summary)
-    print(f'SMOKE_SUMMARY={output_dir / "summary.json"} EPISODES={len(records)}', flush=True)
+    print(f'SMOKE_SUMMARY={output_dir / "summary.json"} '
+          f'EPISODES={summary["episodes_run"]}', flush=True)
     return summary
 
 
@@ -1098,11 +1128,11 @@ def main(argv=None) -> int:
     preflight.add_argument('runs', nargs='+', metavar='LABEL=RUN_DIR')
     preflight.set_defaults(func=_preflight)
     smoke = subparsers.add_parser(
-        'smoke', help='evaluate one saved checkpoint on one matched position/yaw pair')
+        'smoke', help='evaluate BC and PPO checkpoints on one matched position/yaw pair')
     smoke.add_argument('--eval-set', type=Path, required=True)
     smoke.add_argument('--expected-sha256', required=True)
     smoke.add_argument('--output-dir', type=Path, required=True)
-    smoke.add_argument('--run', required=True, metavar='LABEL=RUN_DIR')
+    smoke.add_argument('--run', action='append', required=True, metavar='LABEL=RUN_DIR')
     smoke.set_defaults(func=_smoke)
     args = parser.parse_args(argv)
     try:

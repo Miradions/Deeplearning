@@ -4,12 +4,14 @@ This is an evaluation-only follow-up to journal entry J-013. It does not train,
 select, or modify any policy. One invocation evaluates all twelve existing BC and
 final-PPO checkpoints plus the scripted expert on one matched 100-pose set. The
 preflight passed on VSC (job 62988744), and the paired pose set is locked. The
-two-episode checkpoint smoke passed on VSC (job 62989253), including JSON validation
-and the expected pose-set hash. The subsequent full diagnostic (job 62989290) failed
-after the first policy's 100 episodes when its result writer raised
-`NameError: write_json is not defined`. The writer scope is fixed locally with a
-regression test; the full diagnostic produced no complete policy results and must be
-rerun only after explicit user approval.
+two-episode BC smoke passed on VSC (job 62989253), including JSON validation and the
+expected pose-set hash. Diagnostic job 62999272 progressed through yaw BC seeds 0–2,
+then failed loading yaw PPO seed 0 because the saved optimizer has multiple parameter
+groups while a standard `PPO.load` constructs a one-group optimizer. The diagnostic
+now uses a shared inference-only loader that restores policy weights without touching
+optimizer state. The updated smoke checks one BC and one PPO checkpoint on the same
+matched pair, and validates both JSON outputs. The full diagnostic has produced no
+complete results and must be resubmitted manually after the smoke passes.
 
 ## Design
 
@@ -132,22 +134,27 @@ The pose JSON was committed separately as `64d34f4`; its byte-for-byte SHA-256 i
 the value above. Preserve other local VSC changes and do not use `git clean`,
 regenerate the pose set, or overwrite it.
 
-The diagnostic evaluator also has a two-episode `smoke` mode. It loads a real saved
-checkpoint and its frozen normalizer, evaluates the first matched zero/random-yaw
-context, verifies that the pose-set hash is exactly the previously locked
+The diagnostic evaluator also has a `smoke` mode. It loads real BC and PPO checkpoints
+and their frozen normalizers, evaluates the first matched zero/random-yaw context for
+each, verifies that the pose-set hash is exactly the previously locked
 `9f8e80b9260f65ffd7c83626cf94e2bfb6cb34bcaec72fab364c8322ac9b35a3`, and writes
-the same per-policy normalization metrics and a JSON summary. To run it as a VSC
-batch job that also validates both JSON files before reporting success, submit:
+per-policy normalization metrics and a JSON summary. The PPO is essential: it exercises
+loading a fine-tuned checkpoint whose optimizer state has multiple parameter groups.
+To run it as a VSC batch job that validates both policies and all output files before
+reporting success:
 
 ```bash
-sbatch smoke-yaw-failure-diagnostic.slurm
+(
+  unset SLURM_GET_USER_ENV SLURM_EXPORT_ENV
+  sbatch --export=ALL smoke-yaw-failure-diagnostic.slurm
+)
 ```
 
-The job uses the yaw-trained seed-0 BC checkpoint and writes to a unique
+The job uses the yaw-trained seed-0 BC and PPO checkpoints and writes to a unique
 `results/yaw-failure-diagnostic-smoke-${SLURM_JOB_ID}/` directory. Its final
-`SMOKE_JSON=PASS` line is emitted only after the pose hash, checkpoint artifacts,
-paired episode records, normalization diagnostics and JSON summary are validated.
-It exits nonzero on any failure and never generates poses or changes checkpoints.
+`SMOKE_JSON=PASS` line is emitted only after the pose hash, both checkpoint artifacts,
+four paired episode records, both normalizers and the JSON summary are validated. It
+exits nonzero on any failure and never generates poses or changes checkpoints.
 
 Alternatively, run the evaluator directly from a VSC project shell after the code
 is updated and the preflight passes:
@@ -164,37 +171,77 @@ eval_set=project-files/evaluation/stack_yaw_diagnostic_pairs_v1.json
 expected_sha256=9f8e80b9260f65ffd7c83626cf94e2bfb6cb34bcaec72fab364c8322ac9b35a3
 actual_sha256=$(sha256sum "$eval_set" | awk '{print $1}')
 test "$actual_sha256" = "$expected_sha256"
-run_dir=$(sed -n 's/^RUN_DIR=//p' stack-bc-62909315_0.out)
-test -n "$run_dir"
-test -f "$run_dir/final_model.zip"
-test -f "$run_dir/vecnormalize.pkl"
-test ! -e results/yaw-failure-diagnostic-smoke-62988784
+smoke_out="results/yaw-failure-diagnostic-smoke-manual-$(date -u +%Y%m%dT%H%M%SZ)"
+test ! -e "$smoke_out"
+bc_run_dir=$(sed -n 's/^RUN_DIR=//p' stack-bc-62909315_0.out)
+ppo_run_dir=$(sed -n 's/^RUN_DIR=//p' ppo-both-yaw-62909317_0.out)
+test -n "$bc_run_dir" && test -n "$ppo_run_dir"
+test -f "$bc_run_dir/final_model.zip" && test -f "$bc_run_dir/vecnormalize.pkl"
+test -f "$ppo_run_dir/final_model.zip" && test -f "$ppo_run_dir/vecnormalize.pkl"
 
 python project-files/scripts/yaw_failure_diagnostic.py smoke \
   --eval-set "$eval_set" \
   --expected-sha256 "$expected_sha256" \
-  --output-dir results/yaw-failure-diagnostic-smoke-62988784 \
-  --run "yaw_bc_s0=$run_dir"
-python -c 'import json; p="results/yaw-failure-diagnostic-smoke-62988784/summary.json"; d=json.load(open(p, encoding="utf-8")); assert d["episodes_run"] == 2; assert d["eval_set_sha256"] == "9f8e80b9260f65ffd7c83626cf94e2bfb6cb34bcaec72fab364c8322ac9b35a3"; assert len(d["normalization_diagnostics"]["quaternion_mean"]) == 4; print("SMOKE_JSON=PASS")'
+  --output-dir "$smoke_out" \
+  --run "yaw_bc_s0=$bc_run_dir" \
+  --run "yaw_ppo_s0=$ppo_run_dir"
 ```
 
 The smoke command refuses to overwrite its output directory or use a pose set with
-any other hash. It runs only the first matched pair (two episodes) and does not
-modify the pose set, checkpoint, or normalizer. Inspect both JSONs and require the
-`SMOKE_JSON=PASS` check before the full diagnostic.
+any other hash. It runs only the first matched pair per checkpoint (four episodes)
+and does not modify the pose set, checkpoints, or normalizers. Inspect both per-policy
+JSON files and require the `SMOKE_JSON=PASS` check before the full diagnostic.
 
-After smoke passes and the user explicitly approves VSC computation, submit the full diagnostic with:
+After smoke passes, manually submit the full diagnostic with:
 
 ```bash
-sbatch run-yaw-failure-diagnostic.slurm
+(
+  unset SLURM_GET_USER_ENV SLURM_EXPORT_ENV
+  sbatch --export=ALL run-yaw-failure-diagnostic.slurm
+)
 ```
 
-The user's smoke job 62989253 passed both episode-count and JSON checks. The user's
-full diagnostic job 62989290 did not produce research results: it stopped while
-writing the first checkpoint's result file because `_write_policy_result` could not
-see the `write_json` imported inside `evaluate_diagnostic`. The helper now imports
-the shared writer in its own scope, and a regression test covers JSON output. Do not
-resubmit the full job until the user explicitly approves VSC computation.
+Smoke job 62989253 tested only BC and therefore did not exercise the optimizer-group
+loading issue. Full diagnostic job 62999272 reached all three yaw BC checkpoints, then
+failed on yaw PPO seed 0 with a parameter-group mismatch. The diagnostic and shared
+evaluator now load only saved policy parameters; optimizer state is ignored. The new
+smoke runs both BC and PPO and tests strict policy-weight restoration/action parity
+locally. Do not treat job 62999272 as research evidence.
+
+### SLURM user-environment retrieval holds
+
+The reported `user env retrieval failed requeued held` message is not emitted by this
+Python evaluator, and no job stderr, `scontrol` record, or submit-shell environment
+for this scheduler failure is present in the checkout. Slurm documents login
+environment reconstruction through [`--get-user-env`](https://slurm.schedmd.com/sbatch.html#OPT_get-user-env).
+One plausible trigger is an interactive session exporting `SLURM_GET_USER_ENV=1`
+and/or `SLURM_EXPORT_ENV=NONE`; a later `sbatch` can inherit those variables and ask
+the compute node to reconstruct a login environment. The diagnostic launchers now
+explicitly request `--export=ALL`, but that alone does not establish whether either
+variable was present in the user's submission shell. Submit from a clean subshell:
+
+```bash
+(
+  unset SLURM_GET_USER_ENV SLURM_EXPORT_ENV
+  sbatch --export=ALL smoke-yaw-failure-diagnostic.slurm
+)
+```
+
+If the hold recurs, capture the submit-shell variable values and scheduler records
+before resubmitting; do not repeatedly retry a held job:
+
+```bash
+printf 'SLURM_GET_USER_ENV=%s\nSLURM_EXPORT_ENV=%s\n' \
+  "${SLURM_GET_USER_ENV-<unset>}" "${SLURM_EXPORT_ENV-<unset>}"
+read -r -p 'Held job ID: ' held_job_id
+scontrol show job -dd "$held_job_id"
+sacct -j "$held_job_id" --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
+```
+
+This symptom may also be cluster-side identity/LDAP or compute-node environment
+retrieval failure. If the variables are unset and the reason persists, provide the
+captured records to VSC support; a login-node shell-script edit cannot repair a
+failure before the batch script starts.
 
 That launcher rechecks the twelve `RUN_DIR`s and executes all policies in one job.
 It writes `results/yaw-failure-diagnostic-${SLURM_JOB_ID}/` with 13 per-policy
@@ -211,5 +258,6 @@ python -m unittest discover -s project-files/tests
 ```
 
 The new diagnostic tests cover paired pose generation/validation, all-checkpoint
-input validation, normalization/clipping reporting, phase-action disagreement,
-terminal predicates, and paired statistics.
+input validation, optimizer-independent policy loading/action equivalence, the BC+PPO
+smoke outputs, normalization/clipping reporting, phase-action disagreement, terminal
+predicates, and paired statistics.
