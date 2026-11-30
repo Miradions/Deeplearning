@@ -207,9 +207,11 @@ PIRLNav-style hand-over). `--continue-from RUN` continues a finished run for
 | 20261206 | zero-yaw expert validation set (100) — reserved |
 | 20261207 | `stack_test_both_retention_v1` (200) — used by jobs 62920697/62953591 |
 | 20261208 | yaw-failure diagnostic matched position/target contexts (50) — reserved |
-| 20261209 | yaw-failure diagnostic movable-yaw draws (50) — reserved |
+| 20261209 | yaw-failure diagnostic movable-yaw draws (50) — used by job 63003283 |
+| 20261210 | `stack_dev_both_sustained_bc_v1` (50) — reserved for sustained-BC comparison |
+| 20261211 | `stack_test_both_sustained_bc_v1` (200) — reserved fresh locked test for sustained-BC comparison |
 
-Next free seed: 20261210 and above.
+Next free seed: 20261212 and above.
 
 ---
 
@@ -345,3 +347,8 @@ reported by PIRLNav (CVPR 2023).
    dev/test sets with `--yaw 0.785` and fresh seeds, demonstrations, BC, method 3).
 6. Keep every new experiment single-factor, pre-declared, evaluated on a fresh test set,
    and recorded in the journal with job IDs, wall times and the decision.
+7. Job 63003283 completed the yaw-failure diagnostic (J-023). The next prepared test
+   changes only `bc_decay` from 0.99 to 1.0; read `docs/sustained-bc-comparison.md` for
+   the curve-based limitation, thresholds, reserved seeds and user-run submission steps.
+   No sustained-BC VSC jobs have been submitted; generate, validate, commit and push its
+   fresh evaluation sets on VSC before using the documented launchers.

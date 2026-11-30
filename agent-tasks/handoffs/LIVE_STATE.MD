@@ -2,6 +2,14 @@
 
 > Reconcile this file when verified state changes. It is not a session log. Keep experimental evidence in `RESEARCH_JOURNAL.md` only after a run produces new verified results.
 
+## Completed yaw-failure diagnostic and next controlled question (2026-11-30)
+
+VSC job 63003283 completed 1,300 episodes and emitted 14 JSON files with `YAW_DIAGNOSTIC=PASS`; archive commit 5153680 is pulled on `improving`. Independent local parsing verified the hashes, 13 policy outputs × 100 matched episodes, and the diagnostic's predeclared decisions. Random-yaw BC scored 60%, 22%, 52%; random-yaw PPO 0% for all seeds; zero-yaw PPO on random yaw 20%, 44%, 16%. Expert performance was 100% random yaw and 96% zero yaw. PPO degradation was supported 3/3 seeds; physical yaw difficulty and added phase ambiguity were not supported. Quaternion normalization was not evaluable because yaw PPO had no successes. Terminal records show 112/150 yaw-PPO random-yaw episodes reached stage 3, 149/150 timed out without release, and 141/150 ended with robot contact. The separate Flatpak/libmount stderr warning is not the terminating Python diagnostic error.
+
+Training-curve/config audit found all six old PPO runs at 0% held-out development success by 249,856 steps, with actor LR ramp at 22%, `bc_coef=0.81`, and explained variance 0.457–0.921. This timing does not support a weak-critic explanation and means `bc_decay=1.0` is a long-tail/recovery test, not a direct fix for the initial hand-over collapse. A preregistered single-factor follow-up is prepared in `docs/sustained-bc-comparison.md`: yaw-only seeds 0–2, same BC sources, checkpoints, reward, normalizer, PPO schedule and 5.12M budget; only decay changes 0.99→1.0. Fresh development/test seeds 20261210/20261211 are reserved but must be generated and committed on VSC before submission. No jobs were submitted.
+
+Launchers, result analyzer, set validator and a miniature BC-to-PPO train/evaluate integration regression are prepared. Git Bash syntax checks, selective PYTHONPATH repeated-filter simulation, and `git diff --check` passed. This host has no Python executable, so the requested pinned runtime, unittest suite and miniature train/evaluate integration could not be executed here; the VSC protocol requires zero skipped tests before a user submits. Existing continuation-script edits remain untouched and must stay unstaged.
+
 ## Task status
 ### Latest diagnostic environment failure and correction
 
