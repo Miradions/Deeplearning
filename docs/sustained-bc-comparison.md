@@ -145,6 +145,28 @@ python project-files/scripts/validate_sustained_bc_eval_sets.py \
   --test project-files/evaluation/stack_test_both_sustained_bc_v1.json
 ```
 
+Immediately before scheduling, run the comprehensive source-artifact and lineage
+validator once for all three seeds:
+
+```bash
+python project-files/scripts/validate_sustained_bc_inputs.py --phase training
+```
+
+It resolves each BC and decay-PPO directory only through its tracked `RUN_DIR` log,
+checks that each baseline log names its corresponding BC run, verifies BC's required
+`evaluation.json` separately from PPO's outputs, validates the referenced demonstration
+datasets and provenance hashes, checks completed baseline summaries/settings, and confirms
+both fresh evaluation files are valid and committed. The evaluator repeats source checks
+and validates all three completed treatment runs with:
+
+```bash
+python project-files/scripts/validate_sustained_bc_inputs.py \
+  --phase evaluation --train-job ARRAY_JOB_ID
+```
+
+Replace `ARRAY_JOB_ID` with the numeric master ID printed by `sbatch --parsable` after
+stripping any `;cluster` suffix. Do not schedule if either phase reports an error.
+
 If tests fail or skip, stop before submission. After all gates pass, submit the matched
 three-seed training array and its dependent evaluation job:
 
