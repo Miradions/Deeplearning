@@ -4,7 +4,7 @@
 
 ## Task status
 
-**PPO–BC RETENTION DIAGNOSTIC COMPLETE.** Training job 62920696 and evaluation job 62920697 completed and are archived. Persistent imitation loss reduced demonstration-action MSE by about 99% for each seed, but the predeclared paired-success criterion failed. See J-011 in `RESEARCH_JOURNAL.md`.
+**PPO–BC RETENTION DIAGNOSTIC AND BC BASELINE FOLLOW-UP COMPLETE.** Jobs 62920696/62920697 tested decaying versus persistent imitation loss; persistent loss reduced demonstration-action MSE by about 99% per seed but failed the predeclared paired-success criterion. Evaluation job 62953591 then scored the original BC checkpoints on the same previously used 200-pose diagnostic set. All artifacts are archived; see J-011 and J-012 in `RESEARCH_JOURNAL.md`.
 
 ## Verified continuation result (2026-11-26)
 
@@ -27,14 +27,14 @@
 - Protocol: `docs/ppo-finetuning-retention-diagnostic.md`; results and decision in J-011. Constant `bc_decay=1.0` versus matched `bc_decay=0.99`, jobs 62920696/62920697, test seed 20261207 (200 poses, SHA-256 `625ae494ac112b935036d735da23289d23ac72dd90a68a7951ebfe4f6b130080`).
 - Execution completed for all three training seeds and all six final model evaluations. Final held-out rates: decay 99%, 100%, 96%; persistent 99.5%, 99.5%, 99%. Final-ten-rollout BC MSE fell by 99.40%, 99.46%, 99.23%; all seeds meet the action-MSE criterion. Paired success differences do not meet the preregistered criterion (seed 1 favors decay; pooled exact McNemar p=0.1796).
 - Initial BC success logged on its 50-pose yaw-randomized development set was 0/50, 1/50, 0/50, so it cannot be compared directly with the zero-yaw locked test. Held-out per-episode diagnostics show remaining failures at stages 1–3; see J-011 for counts and limits.
-- Decision: do not adopt persistent loss as an established stacking-success fix. The recommended follow-up is prepared but not yet run: evaluate original BC seeds 0/1/2 alongside decay and persistent PPO on the same already exposed 200-pose set. It uses deterministic actions, frozen per-run normalizers and the saved environment configuration; it performs no training. Exact BC paths and results are documented in J-011. Once this diagnostic runs, any later test claim requires new poses.
+- Decision: do not adopt persistent loss as an established stacking-success fix. The BC-baseline follow-up is complete (job 62953591); it evaluated BC, decay, and persistent PPO on the same already exposed set with deterministic actions and frozen per-run normalizers. See J-012 for results and limits. Any later test claim requires new poses.
 
-## Pending VSC diagnostic evaluation
+## Completed VSC BC baseline follow-up evaluation
 
-- Exact BC run directories are `runs/bc_seed0_20261126T120129026727Z`, `runs/bc_seed1_20261126T120132142230Z`, and `runs/bc_seed2_20261126T120129070569Z`; each checkpoint is `final_model.zip` and its corresponding normalizer is `vecnormalize.pkl` in that same directory. Matched PPO runs are discovered from the existing logs for jobs 62909318 and 62920696.
-- Launcher: `evaluate-ppo-bc-retention-bc-diagnostic.slurm`; postprocessor: `project-files/scripts/summarize_policy_diagnostic.py`. Both are prepared on `improving` and have not been submitted.
-- On VSC, after `git pull origin improving` and changing to `$VSC_DATA/deep_learning/project`, submit exactly: `sbatch evaluate-ppo-bc-retention-bc-diagnostic.slurm`.
-- Results will go to `results/ppo-bc-retention-bc-diagnostic-<JOB>/`, including per-pose JSON, matched-seed McNemar tests, Wilson success intervals, grasp/lift/placement/completion rates, episode lengths and failure-stage counts. The seed-20261207 pose set has already been used by job 62920697 and must be reported as diagnostic only, never as untouched test evidence.
+- Evaluation job `62953591` scored all three original BC final checkpoints alongside their matched decay and persistent-loss PPO final checkpoints, using the same frozen normalizers and 200 poses per policy. No training was submitted for this follow-up.
+- Archive: `eval-ppo-bc-retention-bc-diagnostic-62953591.out`, empty `.err`, and `results/ppo-bc-retention-bc-diagnostic-62953591/` (nine per-pose JSONs, `summary.json`, and `phase_metrics.json`). The evaluation set is seed 20261207, SHA-256 `625ae494ac112b935036d735da23289d23ac72dd90a68a7951ebfe4f6b130080`; it was previously used by job 62920697 and is not an untouched test.
+- Scores (BC / decay / persistent): 91/200, 11/200, 53/200 / 198/200, 200/200, 192/200 / 199/200, 199/200, 198/200. All BC policies grasped all poses; 371/600 BC episodes stopped after lift-clear but before target placement. Paired tests and Wilson intervals are in `phase_metrics.json`.
+- Local verification confirmed 200 episodes per policy, matching ordered start poses across each seed's policies, paired discordant counts matching the summary, and empty stderr. These are diagnostic results only. No further VSC work is authorized or requested; any new experiment needs preregistration, fresh poses, and explicit user approval.
 
 ## Local execution state
 
