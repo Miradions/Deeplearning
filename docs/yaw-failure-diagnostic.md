@@ -115,20 +115,57 @@ grep 'YAW_DIAGNOSTIC_PREFLIGHT=' "yaw-failure-preflight-${job_id}.out"
 After a PASS, inspect the output, the existing worktree status and pose-set hash:
 
 ```bash
+cd "$VSC_DATA/deep_learning/project"
 git status --short
 sha256sum project-files/evaluation/stack_yaw_diagnostic_pairs_v1.json
+git pull --ff-only origin improving
+test "$(sha256sum project-files/evaluation/stack_yaw_diagnostic_pairs_v1.json | awk '{print $1}')" \
+  = "9f8e80b9260f65ffd7c83626cf94e2bfb6cb34bcaec72fab364c8322ac9b35a3"
 ```
 
-If the pose set was newly generated, manually review, commit and push that exact
-file before evaluation; no launcher does this automatically:
+The pose JSON was committed separately as `64d34f4`; its byte-for-byte SHA-256 is
+the value above. Preserve other local VSC changes and do not use `git clean`,
+regenerate the pose set, or overwrite it.
+
+The diagnostic evaluator also has a two-episode `smoke` mode. It loads a real saved
+checkpoint and its frozen normalizer, evaluates the first matched zero/random-yaw
+context, verifies that the pose-set hash is exactly the previously locked
+`9f8e80b9260f65ffd7c83626cf94e2bfb6cb34bcaec72fab364c8322ac9b35a3`, and writes
+the same per-policy normalization metrics and a JSON summary. Run it from a VSC
+project shell after the code is updated and the preflight passes:
 
 ```bash
-git add -- project-files/evaluation/stack_yaw_diagnostic_pairs_v1.json
-git commit -m "Add paired pose set for yaw failure diagnostic"
-git push origin improving
+module load PyTorch-bundle/2.1.2-foss-2023a-CUDA-12.1.1
+module load Mesa/23.1.4-GCCcore-12.3.0
+source .venv-aloha/bin/activate
+export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONUNBUFFERED=1
+export PYTHONPATH="$PWD/project-files${PYTHONPATH:+:$PYTHONPATH}"
+
+eval_set=project-files/evaluation/stack_yaw_diagnostic_pairs_v1.json
+expected_sha256=9f8e80b9260f65ffd7c83626cf94e2bfb6cb34bcaec72fab364c8322ac9b35a3
+actual_sha256=$(sha256sum "$eval_set" | awk '{print $1}')
+test "$actual_sha256" = "$expected_sha256"
+run_dir=$(sed -n 's/^RUN_DIR=//p' stack-bc-62909315_0.out)
+test -n "$run_dir"
+test -f "$run_dir/final_model.zip"
+test -f "$run_dir/vecnormalize.pkl"
+test ! -e results/yaw-failure-diagnostic-smoke-62988784
+
+python project-files/scripts/yaw_failure_diagnostic.py smoke \
+  --eval-set "$eval_set" \
+  --expected-sha256 "$expected_sha256" \
+  --output-dir results/yaw-failure-diagnostic-smoke-62988784 \
+  --run "yaw_bc_s0=$run_dir"
+python -c 'import json; p="results/yaw-failure-diagnostic-smoke-62988784/summary.json"; d=json.load(open(p, encoding="utf-8")); assert d["episodes_run"] == 2; assert d["eval_set_sha256"] == "9f8e80b9260f65ffd7c83626cf94e2bfb6cb34bcaec72fab364c8322ac9b35a3"; assert len(d["normalization_diagnostics"]["quaternion_mean"]) == 4; print("SMOKE_JSON=PASS")'
 ```
 
-Then submit the actual evaluation separately:
+The smoke command refuses to overwrite its output directory or use a pose set with
+any other hash. It runs only the first matched pair (two episodes) and does not
+modify the pose set, checkpoint, or normalizer. Inspect both JSONs and require the
+`SMOKE_JSON=PASS` check before the full diagnostic.
+
+After smoke passes, submit the full diagnostic with:
 
 ```bash
 sbatch run-yaw-failure-diagnostic.slurm

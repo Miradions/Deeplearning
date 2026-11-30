@@ -651,10 +651,64 @@ def _run_actor(env: StackingEnv, run: dict, eval_config, pairs: list[dict]) -> d
     )
     return {'records': records, 'normalization': {
         'observation_count': observation_count,
-        'quaternion_mean': mean[QUATERNION_SLICE].tolist(),
-        'quaternion_std': np.sqrt(variance[QUATERNION_SLICE]).tolist(),
+        'quaternion_mean': mean[quaternion_slice].tolist(),
+        'quaternion_std': np.sqrt(variance[quaternion_slice]).tolist(),
         'quaternion_preclip': q_summary,
     }}
+
+
+def smoke_evaluate(eval_set_path: Path, output_dir: Path, run_spec: str,
+                   *, expected_sha256: str) -> dict:
+    """Evaluate one checkpoint on one matched pair to exercise inference and output."""
+    from agents.common import StackingEnv, write_json
+    from agents.train_ppo import repo_path
+
+    eval_set_path, output_dir = repo_path(eval_set_path), repo_path(output_dir)
+    if output_dir.exists():
+        raise FileExistsError(f'Smoke output directory already exists: {output_dir}')
+    actual_sha256 = hashlib.sha256(eval_set_path.read_bytes()).hexdigest()
+    if actual_sha256.lower() != expected_sha256.lower():
+        raise ValueError(
+            f'Evaluation pose-set hash mismatch: expected {expected_sha256}, got {actual_sha256}')
+    label, separator, run_dir = run_spec.partition('=')
+    if not separator or not run_dir or not LABEL_RE.fullmatch(label):
+        raise ValueError('Smoke checkpoint must be LABEL=RUN_DIR for a known diagnostic label')
+    run = _load_run(label, Path(run_dir))
+    data = json.loads(eval_set_path.read_text(encoding='utf-8'))
+    validate_paired_pose_set(data, run['env_config'], expected_count=N_CONTEXTS)
+    base_config = dataclasses.replace(run['env_config'], spawn_yaw_jitter=0.0)
+    env = StackingEnv(config=base_config)
+    try:
+        result = _run_actor(env, run, base_config, data['pairs'][:1])
+    finally:
+        env.close()
+
+    records = result['records']
+    if len(records) != 2 or {row['condition'] for row in records} != {'zero_yaw', 'random_yaw'}:
+        raise RuntimeError('Smoke evaluation did not produce both episodes in the matched pair')
+    output_dir.mkdir(parents=True, exist_ok=False)
+    policy_path = output_dir / f'{label}.json'
+    write_json(policy_path, {
+        'run_dir': str(run['run_dir']),
+        'checkpoint': str(run['run_dir'] / 'final_model.zip'),
+        'normalization': str(run['run_dir'] / 'vecnormalize.pkl'),
+        'eval_set': str(eval_set_path),
+        'eval_set_sha256': actual_sha256,
+        'episodes': records,
+        'normalization_diagnostics': result['normalization'],
+    })
+    summary = {
+        'smoke_test': True,
+        'policy': label,
+        'episodes_run': len(records),
+        'successes': sum(row['success'] for row in records),
+        'eval_set_sha256': actual_sha256,
+        'normalization_diagnostics': result['normalization'],
+        'policy_output': str(policy_path),
+    }
+    write_json(output_dir / 'summary.json', summary)
+    print(f'SMOKE_SUMMARY={output_dir / "summary.json"} EPISODES={len(records)}', flush=True)
+    return summary
 
 
 def _run_expert(env: StackingEnv, env_config, pairs: list[dict]) -> list[dict]:
@@ -1014,6 +1068,16 @@ def _preflight(args) -> int:
     return 0
 
 
+def _smoke(args) -> int:
+    smoke_evaluate(
+        args.eval_set,
+        args.output_dir,
+        args.run,
+        expected_sha256=args.expected_sha256,
+    )
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest='command', required=True)
@@ -1031,6 +1095,13 @@ def main(argv=None) -> int:
     preflight.add_argument('--eval-set', type=Path, required=True)
     preflight.add_argument('runs', nargs='+', metavar='LABEL=RUN_DIR')
     preflight.set_defaults(func=_preflight)
+    smoke = subparsers.add_parser(
+        'smoke', help='evaluate one saved checkpoint on one matched position/yaw pair')
+    smoke.add_argument('--eval-set', type=Path, required=True)
+    smoke.add_argument('--expected-sha256', required=True)
+    smoke.add_argument('--output-dir', type=Path, required=True)
+    smoke.add_argument('--run', required=True, metavar='LABEL=RUN_DIR')
+    smoke.set_defaults(func=_smoke)
     args = parser.parse_args(argv)
     try:
         return args.func(args)

@@ -160,6 +160,15 @@
 - **Regression coverage:** the diagnostic tests assert the launcher uses the preserving assignment and, on POSIX, execute that assignment with sentinel module paths, verifying both survive after the project path is prepended. On this Windows host the Bash execution case is skipped; the POSIX test will run in the VSC preflight suite.
 - **Limits/decision:** no dependencies were installed, no protocol/checkpoint/training code changed, and no job was submitted. The local targeted suite passed 15 tests with five expected skips (four unavailable MuJoCo tests and the POSIX-only environment test). Both launcher syntax checks passed. Rerun the preflight SLURM job on VSC and require an explicit PASS before evaluating.
 
+### J-018 — Fix quaternion normalization report and add a real-checkpoint smoke path
+
+- **Date and evidence:** 2026-11-30. User reports preflight job 62988744 passed with all 15 then-current regression tests, all 12 checkpoints/datasets verified, normalizers loaded/frozen, and pose set generated. Diagnostic job 62988784 failed during `yaw_bc_s0` with `NameError: QUATERNION_SLICE` at `_run_actor` normalization metrics.
+- **Root cause/fix:** `_run_actor` already derives the quaternion slice from `OBS_LAYOUT['cube_quat']` but used a nonexistent global when serializing the mean/std. Both metrics now use that same authoritative slice (indices 19:23 as declared in the environment observation layout).
+- **Tests and smoke:** added unit coverage executing `_run_actor` through deterministic inference and normalization diagnostics; added smoke-output JSON coverage; added CLI `smoke`, which loads one actual checkpoint and its frozen normalizer and evaluates the first matched zero/random-yaw pair (2 episodes). It checks the expected pose-file SHA before execution and writes policy plus summary JSON without touching the pose set/checkpoint/normalizer. VSC instructions include the exact SHA and subsequent full-evaluation submission.
+- **Pose-set preservation:** verified the committed VSC pose JSON blob in commit `64d34f4` has SHA-256 `9f8e80b9260f65ffd7c83626cf94e2bfb6cb34bcaec72fab364c8322ac9b35a3`. No local pose file was generated or modified; the evaluator smoke command rejects any other hash.
+- **Local validation:** targeted tests: 17 run, 12 passed and 5 skipped (four MuJoCo/Gym integration tests and one POSIX Bash check unavailable on Windows). The full project discovery command attempted 24 tests but errored importing seven unrelated suites because local Python lacks torch, stable-baselines3, and gymnasium; no dependency was installed. `py_compile` and both SLURM Bash syntax checks passed. Actual checkpoint/simulator smoke remains to be run on VSC before the 1,300-episode evaluation.
+- **Decision/status:** no VSC job, training, or checkpoint modification was performed by this agent. Preserve the hash-locked pose set; run the documented two-episode smoke successfully before submitting `run-yaw-failure-diagnostic.slurm`.
+
 ## Future entry template (copy only when evidence exists)
 
 ### J-NNN — Short research finding

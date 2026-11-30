@@ -2,12 +2,18 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
+import hashlib
+import json
 import os
 import shutil
 import subprocess
 import sys
+import tempfile
+import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -15,9 +21,10 @@ PROJECT_FILES = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_FILES))
 
 from scripts.yaw_failure_diagnostic import (  # noqa: E402
-    CONTEXT_SEED, RUN_LABELS, YAW_SEED, _paired_outcomes, _summarize_results,
+    CONTEXT_SEED, RUN_LABELS, YAW_SEED, _paired_outcomes, _run_actor, _summarize_results,
     _terminal_predicates, build_paired_pose_set, normalize_observation, parse_run_specs,
-    phase_action_disagreement, quaternion_clip_summary, validate_paired_pose_set,
+    phase_action_disagreement, quaternion_clip_summary, smoke_evaluate,
+    validate_paired_pose_set,
 )
 
 try:
@@ -95,6 +102,137 @@ class YawFailureDiagnosticTests(unittest.TestCase):
             parse_run_specs(specs[:-1])
         with self.assertRaisesRegex(ValueError, 'Duplicate'):
             parse_run_specs(specs + [specs[0]])
+
+    def test_run_actor_uses_authoritative_quaternion_slice_for_metrics(self):
+        mean = np.arange(51, dtype=np.float64)
+        variance = np.full(51, 4.0, dtype=np.float64)
+
+        class FakeNormalizer:
+            obs_rms = types.SimpleNamespace(mean=mean, var=variance, count=123.0)
+            epsilon = 1e-8
+            clip_obs = 10.0
+            norm_obs = True
+            norm_reward = False
+
+            def normalize_obs(self, observation):
+                return normalize_observation(
+                    observation, mean, variance, epsilon=self.epsilon,
+                    clip_obs=self.clip_obs)[1]
+
+            def close(self):
+                pass
+
+        class FakeModel:
+            def predict(self, observation, deterministic):
+                if not deterministic:
+                    raise AssertionError('Diagnostic inference must be deterministic')
+                return np.zeros(4, dtype=np.float32), None
+
+        fake_sb3 = types.ModuleType('stable_baselines3')
+        fake_sb3.PPO = types.SimpleNamespace(load=lambda *args, **kwargs: FakeModel())
+        fake_common = types.ModuleType('agents.common')
+        fake_common.OBS_LAYOUT = {'cube_quat': slice(19, 23)}
+        fake_torch = types.SimpleNamespace(set_num_threads=lambda count: None)
+        run = {'label': 'yaw_bc_s0', 'run_dir': Path('fake-run')}
+        pair = {
+            'context_id': 0,
+            'zero_yaw_pose': [0.2, 0.5, 0.02, 1, 0, 0, 0, 0.08, 0.5],
+            'random_yaw_pose': [0.2, 0.5, 0.02, 0.9, 0, 0, 0.4, 0.08, 0.5],
+        }
+
+        def fake_rollout(env, act, pose, *, context_id, condition, **kwargs):
+            observation = np.ones(51, dtype=np.float32)
+            action, q_values = act(observation)
+            self.assertEqual(action.shape, (4,))
+            return ({
+                'condition': condition,
+                'context_id': context_id,
+                'success': condition == 'zero_yaw',
+                'quaternion_clip_fraction': 0.0,
+            }, [q_values])
+
+        with (
+            mock.patch.dict(sys.modules, {
+                'torch': fake_torch,
+                'stable_baselines3': fake_sb3,
+                'agents.common': fake_common,
+            }),
+            mock.patch('scripts.yaw_failure_diagnostic._load_normalizer',
+                       return_value=FakeNormalizer()),
+            mock.patch('scripts.yaw_failure_diagnostic.rollout_diagnostic',
+                       side_effect=fake_rollout),
+        ):
+            result = _run_actor(object(), run, object(), [pair])
+
+        self.assertEqual(result['normalization']['quaternion_mean'], mean[19:23].tolist())
+        self.assertEqual(result['normalization']['quaternion_std'], [2.0] * 4)
+        self.assertEqual(result['normalization']['quaternion_preclip']['observations'], 2)
+
+    def test_smoke_evaluation_writes_policy_and_summary_json(self):
+        @dataclasses.dataclass
+        class FakeEnvConfig:
+            spawn_yaw_jitter: float = 0.7853981633974483
+
+        common = types.ModuleType('agents.common')
+
+        class FakeEnv:
+            def __init__(self, config):
+                self.config = config
+
+            def close(self):
+                pass
+
+        def write_json(path, payload):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(payload), encoding='utf-8')
+
+        common.StackingEnv = FakeEnv
+        common.write_json = write_json
+        train_ppo = types.ModuleType('agents.train_ppo')
+        train_ppo.repo_path = lambda path: Path(path).resolve()
+        fake_run = {
+            'label': 'yaw_bc_s0',
+            'run_dir': Path('checkpoint').resolve(),
+            'env_config': FakeEnvConfig(),
+        }
+        records = [
+            {'condition': condition, 'success': condition == 'zero_yaw'}
+            for condition in ('zero_yaw', 'random_yaw')
+        ]
+        normalization = {
+            'quaternion_mean': [0.0, 0.0, 0.0, 0.0],
+            'quaternion_std': [1.0, 1.0, 1.0, 1.0],
+            'quaternion_preclip': {'observations': 2},
+        }
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            eval_set = root / 'eval.json'
+            eval_set.write_text(json.dumps({'pairs': [{'context_id': 0}]}), encoding='utf-8')
+            expected_hash = hashlib.sha256(eval_set.read_bytes()).hexdigest()
+            output_dir = root / 'smoke-output'
+            with (
+                mock.patch.dict(sys.modules, {
+                    'agents.common': common,
+                    'agents.train_ppo': train_ppo,
+                }),
+                mock.patch('scripts.yaw_failure_diagnostic._load_run',
+                           return_value=fake_run),
+                mock.patch('scripts.yaw_failure_diagnostic.validate_paired_pose_set'),
+                mock.patch('scripts.yaw_failure_diagnostic._run_actor',
+                           return_value={'records': records, 'normalization': normalization}),
+            ):
+                summary = smoke_evaluate(
+                    eval_set, output_dir, 'yaw_bc_s0=checkpoint',
+                    expected_sha256=expected_hash,
+                )
+
+            self.assertEqual(summary['episodes_run'], 2)
+            self.assertEqual(summary['eval_set_sha256'], expected_hash)
+            self.assertTrue((output_dir / 'yaw_bc_s0.json').is_file())
+            self.assertTrue((output_dir / 'summary.json').is_file())
+            saved = json.loads((output_dir / 'summary.json').read_text(encoding='utf-8'))
+            self.assertEqual(saved['normalization_diagnostics'], normalization)
 
     def test_normalization_returns_clipped_values_and_component_rates(self):
         observation = np.zeros(51)
