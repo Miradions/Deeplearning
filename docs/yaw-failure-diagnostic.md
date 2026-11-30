@@ -3,8 +3,10 @@
 This is an evaluation-only follow-up to journal entry J-013. It does not train,
 select, or modify any policy. One invocation evaluates all twelve existing BC and
 final-PPO checkpoints plus the scripted expert on one matched 100-pose set. The
-tooling is implemented; the paired set has not been generated and no evaluation
-or VSC job has been run.
+preflight passed on VSC (job 62988744), and the paired pose set is locked. The first
+diagnostic attempt (job 62988784) stopped on an evaluator `NameError`; the fix and
+two-episode smoke mode are now available. The smoke and full diagnostic have not
+been rerun after that fix.
 
 ## Design
 
