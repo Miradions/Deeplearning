@@ -165,6 +165,10 @@ python project-files/scripts/yaw_failure_diagnostic.py preflight \
   --eval-set "$eval_set" "${runs[@]}"
 sha256sum "$eval_set"
 
+# Inspect the preflight output above. Only an explicit terminal confirmation continues.
+read -r -p "If the tests and preflight are clean, type SUBMIT to continue: " confirmation </dev/tty
+[[ "$confirmation" == "SUBMIT" ]] || { echo "Stopped before commit/submission."; exit 1; }
+
 # Lock and publish the exact pose set before evaluation.
 git add -- "$eval_set"
 git commit -m "Add paired pose set for yaw failure diagnostic"
