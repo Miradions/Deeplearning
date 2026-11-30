@@ -181,3 +181,84 @@ The train array uses 4 CPUs and a 6-hour cap per seed. The dependent evaluator s
 six final checkpoints on both fresh sets (at most 1,500 episodes / 450,000 environment
 steps), writes the paired 200-pose report and applies the predeclared rule. Preserve all
 stdout/stderr and source checkpoints; archive result summaries on `improving` after review.
+
+## Verified outcome: jobs 63006616 / 63006617
+
+The requested archive was pulled from `origin/improving` at commit `af959a3`. Training
+array 63006616 completed all three seeds; dependent evaluation job 63006617 wrote the
+development and locked-test summaries. The locked file
+[`stack_test_both_sustained_bc_v1.json`](../project-files/evaluation/stack_test_both_sustained_bc_v1.json)
+has SHA-256
+`d053864863f57e961795fa89fb8207561c349e4170971b1ceb93272d13459f53`. Independent local
+checks reproduced this digest and confirmed that the evaluation summary and analysis
+report cite it. All six per-policy outputs cite the locked evaluation-set path and contain
+200 ordered episodes; their model paths match the run directories recorded in the summary
+and end in `final_model.zip`.
+Outcome arrays were compared episode by episode against their matched decay run and the
+locked pose ordering. Every baseline scored 0/200; all discordances favored sustained BC.
+
+| Seed | Decay baseline | Sustained BC | 95% Wilson interval | Paired wins (T/B) | Exact McNemar p |
+|---|---:|---:|---:|---:|---:|
+| 0 | 0/200 (0%) | 198/200 (99%) | 96.43–99.73% | 198/0 | 4.978e-60 |
+| 1 | 0/200 (0%) | 192/200 (96%) | 92.31–97.96% | 192/0 | 3.186e-58 |
+| 2 | 0/200 (0%) | 176/200 (88%) | 82.77–91.80% | 176/0 | 2.088e-53 |
+
+The mean across the three seed-specific rates is 94.33% (566/600). All three seeds meet
+the >=80% viability criterion, all three improve by at least 20 percentage points with
+paired p<0.05, and no seed regresses. The preregistered primary decision is supported.
+The pooled exact test is not a three-seed population estimate: it is descriptive because
+the same 200 contexts recur across seeds. The inferential unit for the design remains the
+three training seeds, not 600 independent poses.
+
+The archived `.out` files were parsed into all 103 held-out development evaluations per
+run (every ~50k steps, including the final evaluation), with 618 records total. The full
+curves for evaluation success, BC coefficient, actor LR scale, BC MSE, explained variance,
+and approximate KL are stored in
+[`training-curves.csv`](../results/sustained-bc-locked-test-63006617/training-curves.csv)
+and plotted in
+[`training-curves.svg`](../results/sustained-bc-locked-test-63006617/training-curves.svg).
+They can be regenerated from the tracked SLURM output logs with
+[`export_sustained_bc_curves.ps1`](../project-files/scripts/export_sustained_bc_curves.ps1).
+The held-out development success is measured on the reused original BC development poses;
+it is monitoring evidence, not the locked-test score.
+
+All three sustained runs reproduce the same early collapse pattern. At 251,904 steps,
+after the actor LR ramp began, development success was 0/50, 0/50, and 1/50 (2%) for
+seeds 0, 1, and 2. At that point the sustained coefficient was 1.0, actor LR scale was
+0.22, and explained variance was 0.897, 0.774, and 0.902. This is not consistent with an
+initial collapse caused solely by the coefficient decaying, nor does the high explained
+variance support a simple weak-critic explanation. Each run first returned to >=80%
+development success at 1,400,832, 1,800,192, and 3,000,320 steps, respectively. Their
+decay baselines remained at 0% on the final development evaluation. Recovery is late and
+seed-dependent; sustained supervision improved the long tail and final retention, but it
+did not prevent the early hand-over collapse.
+
+The preregistered post-ramp stability criterion was applied to evaluations strictly after
+409,600 steps. The longest consecutive zero-success streaks were 1, 1, and 4 evaluations
+for sustained seeds 0, 1, and 2. Thus two of three runs avoid a streak longer than two,
+and the secondary criterion passes at its declared two-of-three threshold. The seed-2
+streak is retained as a meaningful adverse result.
+
+The 34 treatment failures counted across the three seed-specific tests (2, 8, and 24)
+all timed out at 300 steps. Because each seed reuses the same pose set, these are
+seed-episode failures, not necessarily 34 unique contexts. Thirty never exceeded maximum
+stage 2; four reached stage 3 but not the success stage 4. From the corresponding locked
+pose records, the 34 failures comprise 20 with absolute yaw <=15 degrees, 10 at 15–30
+degrees, and 4 above 30 degrees; absolute movable-cube offsets averaged 2.73 cm in X and
+4.68 cm in Y, while target offsets averaged 1.91 cm in X and 7.09 cm in Y. These small,
+repeated counts are descriptive and do not establish which feature caused failure.
+The archived episode JSON does not contain terminal contact, gripper-open, or release
+predicates, so those requested terminal-predicate counts cannot be reconstructed. It also
+does not contain checkpoint bytes or SHA-256 hashes. The output validates the `final`
+label and exact VSC `final_model.zip` paths recorded by the trainer/evaluator, but bytewise
+checkpoint identity cannot be independently rehashed from this archive. No locked-test
+checkpoint selection or tuning was performed.
+
+The next research direction should target the early hand-over, because `bc_decay=1.0`
+improved recovery and final performance without changing the 251,904-step collapse. A
+separate preregistered comparison should alter one hand-over factor—most directly, a
+longer or smoother actor LR ramp—while retaining the sustained-BC schedule and all other
+settings. Use fresh development and locked test sets, preserve the current checkpoints,
+and evaluate the early collapse, recovery time, late zero streaks, and final paired
+performance. This is a recommendation only; no follow-up experiment has been implemented
+or scheduled.
