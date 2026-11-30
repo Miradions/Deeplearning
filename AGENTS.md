@@ -204,8 +204,11 @@ PIRLNav-style hand-over). `--continue-from RUN` continues a finished run for
 | 20261204 | both-random yaw locked test set (200) — reserved; commit before training/use |
 | 20261205 | zero-yaw matched-control demonstrations (600) — reserved |
 | 20261206 | zero-yaw expert validation set (100) — reserved |
+| 20261207 | `stack_test_both_retention_v1` (200) — used by jobs 62920697/62953591 |
+| 20261208 | yaw-failure diagnostic matched position/target contexts (50) — reserved |
+| 20261209 | yaw-failure diagnostic movable-yaw draws (50) — reserved |
 
-Next free seed: 20261207 and above.
+Next free seed: 20261210 and above.
 
 ---
 

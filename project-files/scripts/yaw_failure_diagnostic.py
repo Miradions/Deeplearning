@@ -24,6 +24,7 @@ import json
 import math
 import re
 import sys
+import zipfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -570,11 +571,20 @@ def _load_normalizer(run: dict, env_config):
         str(run['run_dir'] / 'vecnormalize.pkl'),
         DummyVecEnv([make_env_fn(env_config)]),
     )
-    vec.training = False
-    vec.norm_reward = False
-    if not vec.norm_obs:
+    normalize_config = run['config']['normalize']
+    if not vec.norm_obs or vec.norm_reward:
         vec.close()
-        raise ValueError(f'{run["label"]}: saved normalizer does not normalize observations')
+        raise ValueError(f'{run["label"]}: saved normalizer must use observation-only normalization')
+    if not np.isclose(vec.clip_obs, normalize_config['clip_obs'], atol=1e-8):
+        vec.close()
+        raise ValueError(f'{run["label"]}: saved normalizer clip_obs differs from config')
+    if (vec.obs_rms.mean.shape != (51,) or vec.obs_rms.var.shape != (51,)
+            or not np.isfinite(vec.obs_rms.mean).all()
+            or not np.isfinite(vec.obs_rms.var).all()
+            or np.any(vec.obs_rms.var < 0)):
+        vec.close()
+        raise ValueError(f'{run["label"]}: saved observation statistics are invalid')
+    vec.training = False
     return vec
 
 
@@ -666,6 +676,127 @@ def _run_expert(env: StackingEnv, env_config, pairs: list[dict]) -> list[dict]:
 
 def _write_policy_result(output_dir: Path, label: str, payload: dict) -> None:
     write_json(output_dir / f'{label}.json', payload)
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open('rb') as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _validate_run_matrix(loaded_runs: dict[str, dict]) -> tuple[dict, object]:
+    from agents.common import load_config, make_stack_config
+    from agents.train_ppo import repo_path
+
+    reference = loaded_runs['yaw_bc_s0']
+    base_config = dataclasses.replace(reference['env_config'], spawn_yaw_jitter=0.0)
+    for label, run in loaded_runs.items():
+        if dataclasses.replace(run['env_config'], spawn_yaw_jitter=0.0) != base_config:
+            raise ValueError(f'{label}: environment differs beyond the declared yaw randomization')
+        if run['config']['normalize'] != reference['config']['normalize']:
+            raise ValueError(f'{label}: observation normalization config differs from the control')
+
+    for arm in ('yaw', 'zero'):
+        bc = loaded_runs[f'{arm}_bc_s0']
+        dataset = repo_path(bc['metadata']['dataset'])
+        dataset_config = load_config(dataset / 'config.yaml')
+        dataset_metadata = json.loads((dataset / 'metadata.json').read_text(encoding='utf-8'))
+        if make_stack_config(dataset_config['env']) != bc['env_config']:
+            raise ValueError(f'{arm}: demonstration config differs from BC checkpoint config')
+        if make_stack_config(dataset_metadata['env_config']) != bc['env_config']:
+            raise ValueError(f'{arm}: demonstration metadata environment differs from its checkpoints')
+        expected_demo_hash = bc['metadata'].get('dataset_sha256', {}).get('demonstrations.npz')
+        if not expected_demo_hash or _sha256_file(dataset / 'demonstrations.npz') != expected_demo_hash:
+            raise ValueError(f'{arm}: demonstration archive does not match checkpoint provenance')
+        for seed in range(3):
+            bc_run = loaded_runs[f'{arm}_bc_s{seed}']
+            ppo_run = loaded_runs[f'{arm}_ppo_s{seed}']
+            if repo_path(bc_run['metadata']['dataset']) != dataset:
+                raise ValueError(f'{bc_run["label"]}: demonstration dataset differs within BC seeds')
+            bc_hash = bc_run['metadata'].get('dataset_sha256', {}).get('demonstrations.npz')
+            if bc_hash != expected_demo_hash:
+                raise ValueError(f'{bc_run["label"]}: dataset hash differs within BC seeds')
+            if repo_path(ppo_run['metadata']['dataset']) != dataset:
+                raise ValueError(f'{ppo_run["label"]}: dataset differs from its BC initialization')
+            if repo_path(ppo_run['metadata'].get('source_run', '')) != bc_run['run_dir']:
+                raise ValueError(f'{ppo_run["label"]}: source BC run does not match its seed')
+            source_hashes = ppo_run['metadata'].get('source_sha256', {})
+            for name in ('final_model.zip', 'vecnormalize.pkl', 'config.yaml'):
+                expected_hash = source_hashes.get(name)
+                if not expected_hash or _sha256_file(bc_run['run_dir'] / name) != expected_hash:
+                    raise ValueError(f'{ppo_run["label"]}: source BC artifact hash mismatch for {name}')
+    return reference, base_config
+
+
+def preflight_diagnostic(eval_set_path: Path, run_specs: list[str]) -> dict:
+    """Verify all saved inputs and normalizers without evaluating or training."""
+    from agents.train_ppo import repo_path
+
+    runs = parse_run_specs(run_specs)
+    eval_set_path = repo_path(eval_set_path)
+    if not eval_set_path.is_file():
+        raise FileNotFoundError(f'Diagnostic pose set is missing: {eval_set_path}')
+    data = json.loads(eval_set_path.read_text(encoding='utf-8'))
+    loaded_runs = {label: _load_run(label, path) for label, path in runs.items()}
+    reference, base_config = _validate_run_matrix(loaded_runs)
+    validate_paired_pose_set(data, reference['env_config'], expected_count=N_CONTEXTS)
+
+    datasets = {}
+    for label, run in loaded_runs.items():
+        dataset = repo_path(run['metadata']['dataset'])
+        for name in ('demonstrations.npz', 'metadata.json', 'config.yaml'):
+            artifact = dataset / name
+            if not artifact.is_file() or artifact.stat().st_size == 0:
+                raise FileNotFoundError(f'{label}: required dataset artifact is missing or empty: {artifact}')
+        datasets[str(dataset)] = dataset
+    for arm in ('yaw', 'zero'):
+        demo = _load_demo_dataset(loaded_runs[f'{arm}_bc_s0'])
+        if not np.isfinite(demo['observations']).all() or not np.isfinite(demo['actions']).all():
+            raise ValueError(f'{arm}: demonstration arrays contain nonfinite values')
+
+    normalizer_checks = {}
+    for label in RUN_LABELS:
+        run = loaded_runs[label]
+        model_path = run['run_dir'] / 'final_model.zip'
+        if model_path.stat().st_size == 0:
+            raise FileNotFoundError(f'{label}: checkpoint is empty: {model_path}')
+        try:
+            with zipfile.ZipFile(model_path) as archive:
+                corrupt_member = archive.testzip()
+        except zipfile.BadZipFile as error:
+            raise ValueError(f'{label}: checkpoint is not a valid ZIP archive') from error
+        if corrupt_member is not None:
+            raise ValueError(f'{label}: checkpoint member is corrupt: {corrupt_member}')
+        normalizer = _load_normalizer(run, base_config)
+        try:
+            normalizer_checks[label] = {
+                'path': str(run['run_dir'] / 'vecnormalize.pkl'),
+                'observation_count': float(normalizer.obs_rms.count),
+                'clip_obs': float(normalizer.clip_obs),
+                'training': bool(normalizer.training),
+                'norm_obs': bool(normalizer.norm_obs),
+                'norm_reward': bool(normalizer.norm_reward),
+            }
+        finally:
+            normalizer.close()
+
+    return {
+        'eval_set': str(eval_set_path),
+        'contexts': len(data['pairs']),
+        'checkpoints': {
+            label: {
+                'run_dir': str(loaded_runs[label]['run_dir']),
+                'dataset': loaded_runs[label]['metadata']['dataset'],
+            }
+            for label in RUN_LABELS
+        },
+        'unique_datasets': sorted(datasets),
+        'normalizers': normalizer_checks,
+        'training_started': False,
+        'episodes_run': 0,
+    }
 
 
 def _summarize_results(policy_records: dict[str, list[dict]], expert_records: list[dict],
@@ -796,14 +927,7 @@ def evaluate_diagnostic(eval_set_path: Path, output_dir: Path,
         raise FileExistsError(f'Output directory already exists: {output_dir}')
     data = json.loads(eval_set_path.read_text(encoding='utf-8'))
     loaded_runs = {label: _load_run(label, path) for label, path in runs.items()}
-
-    reference = loaded_runs['yaw_bc_s0']
-    base_config = dataclasses.replace(reference['env_config'], spawn_yaw_jitter=0.0)
-    for label, run in loaded_runs.items():
-        if dataclasses.replace(run['env_config'], spawn_yaw_jitter=0.0) != base_config:
-            raise ValueError(f'{label}: environment differs beyond the declared yaw randomization')
-        if run['config']['normalize'] != reference['config']['normalize']:
-            raise ValueError(f'{label}: observation normalization config differs from the control')
+    reference, base_config = _validate_run_matrix(loaded_runs)
     validate_paired_pose_set(data, reference['env_config'], expected_count=N_CONTEXTS)
 
     demos = {}
@@ -883,6 +1007,13 @@ def _evaluate(args) -> int:
     return 0
 
 
+def _preflight(args) -> int:
+    report = preflight_diagnostic(args.eval_set, args.runs)
+    print(json.dumps(report, indent=2))
+    print('PREFLIGHT_OK CHECKPOINTS=12 EPISODES_RUN=0 TRAINING_STARTED=False', flush=True)
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest='command', required=True)
@@ -896,6 +1027,10 @@ def main(argv=None) -> int:
     evaluate.add_argument('--output-dir', type=Path, required=True)
     evaluate.add_argument('runs', nargs='+', metavar='LABEL=RUN_DIR')
     evaluate.set_defaults(func=_evaluate)
+    preflight = subparsers.add_parser('preflight', help='verify saved inputs without running episodes')
+    preflight.add_argument('--eval-set', type=Path, required=True)
+    preflight.add_argument('runs', nargs='+', metavar='LABEL=RUN_DIR')
+    preflight.set_defaults(func=_preflight)
     args = parser.parse_args(argv)
     try:
         return args.func(args)
