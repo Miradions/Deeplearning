@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/yaw_failure_diagnostic.py", line 1043, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/yaw_failure_diagnostic.py", line 1036, in main
+    return args.func(args)
+           ^^^^^^^^^^^^^^^
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/yaw_failure_diagnostic.py", line 1006, in _evaluate
+    evaluate_diagnostic(args.eval_set, args.output_dir, args.runs)
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/yaw_failure_diagnostic.py", line 946, in evaluate_diagnostic
+    result = _run_actor(env, run, base_config, data['pairs'])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/yaw_failure_diagnostic.py", line 654, in _run_actor
+    'quaternion_mean': mean[QUATERNION_SLICE].tolist(),
+                            ^^^^^^^^^^^^^^^^
+NameError: name 'QUATERNION_SLICE' is not defined

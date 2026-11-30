@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/yaw_failure_diagnostic.py", line 1114, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/yaw_failure_diagnostic.py", line 1107, in main
+    return args.func(args)
+           ^^^^^^^^^^^^^^^
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/yaw_failure_diagnostic.py", line 1060, in _evaluate
+    evaluate_diagnostic(args.eval_set, args.output_dir, args.runs)
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/yaw_failure_diagnostic.py", line 1003, in evaluate_diagnostic
+    _write_policy_result(output_dir, label, {
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/yaw_failure_diagnostic.py", line 732, in _write_policy_result
+    write_json(output_dir / f'{label}.json', payload)
+    ^^^^^^^^^^
+NameError: name 'write_json' is not defined
