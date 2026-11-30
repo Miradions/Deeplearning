@@ -3,10 +3,13 @@
 This is an evaluation-only follow-up to journal entry J-013. It does not train,
 select, or modify any policy. One invocation evaluates all twelve existing BC and
 final-PPO checkpoints plus the scripted expert on one matched 100-pose set. The
-preflight passed on VSC (job 62988744), and the paired pose set is locked. The first
-diagnostic attempt (job 62988784) stopped on an evaluator `NameError`; the fix and
-two-episode smoke mode are now available. The smoke and full diagnostic have not
-been rerun after that fix.
+preflight passed on VSC (job 62988744), and the paired pose set is locked. The
+two-episode checkpoint smoke passed on VSC (job 62989253), including JSON validation
+and the expected pose-set hash. The subsequent full diagnostic (job 62989290) failed
+after the first policy's 100 episodes when its result writer raised
+`NameError: write_json is not defined`. The writer scope is fixed locally with a
+regression test; the full diagnostic produced no complete policy results and must be
+rerun only after explicit user approval.
 
 ## Design
 
@@ -180,11 +183,18 @@ any other hash. It runs only the first matched pair (two episodes) and does not
 modify the pose set, checkpoint, or normalizer. Inspect both JSONs and require the
 `SMOKE_JSON=PASS` check before the full diagnostic.
 
-After smoke passes, submit the full diagnostic with:
+After smoke passes and the user explicitly approves VSC computation, submit the full diagnostic with:
 
 ```bash
 sbatch run-yaw-failure-diagnostic.slurm
 ```
+
+The user's smoke job 62989253 passed both episode-count and JSON checks. The user's
+full diagnostic job 62989290 did not produce research results: it stopped while
+writing the first checkpoint's result file because `_write_policy_result` could not
+see the `write_json` imported inside `evaluate_diagnostic`. The helper now imports
+the shared writer in its own scope, and a regression test covers JSON output. Do not
+resubmit the full job until the user explicitly approves VSC computation.
 
 That launcher rechecks the twelve `RUN_DIR`s and executes all policies in one job.
 It writes `results/yaw-failure-diagnostic-${SLURM_JOB_ID}/` with 13 per-policy

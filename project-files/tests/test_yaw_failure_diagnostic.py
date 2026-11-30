@@ -24,7 +24,7 @@ from scripts.yaw_failure_diagnostic import (  # noqa: E402
     CONTEXT_SEED, RUN_LABELS, YAW_SEED, _paired_outcomes, _run_actor, _summarize_results,
     _terminal_predicates, build_paired_pose_set, normalize_observation, parse_run_specs,
     phase_action_disagreement, quaternion_clip_summary, smoke_evaluate,
-    validate_paired_pose_set,
+    validate_paired_pose_set, _write_policy_result,
 )
 
 try:
@@ -233,6 +233,22 @@ class YawFailureDiagnosticTests(unittest.TestCase):
             self.assertTrue((output_dir / 'summary.json').is_file())
             saved = json.loads((output_dir / 'summary.json').read_text(encoding='utf-8'))
             self.assertEqual(saved['normalization_diagnostics'], normalization)
+
+    def test_policy_result_writer_writes_json(self):
+        common = types.ModuleType('agents.common')
+
+        def write_json(path, payload):
+            path.write_text(json.dumps(payload), encoding='utf-8')
+
+        common.write_json = write_json
+        payload = {'episodes': [{'success': True}]}
+        with tempfile.TemporaryDirectory() as temp_dir:
+            output_dir = Path(temp_dir)
+            with mock.patch.dict(sys.modules, {'agents.common': common}):
+                _write_policy_result(output_dir, 'yaw_bc_s0', payload)
+
+            saved = json.loads((output_dir / 'yaw_bc_s0.json').read_text(encoding='utf-8'))
+            self.assertEqual(saved, payload)
 
     def test_normalization_returns_clipped_values_and_component_rates(self):
         observation = np.zeros(51)

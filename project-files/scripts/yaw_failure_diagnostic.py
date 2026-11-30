@@ -729,6 +729,8 @@ def _run_expert(env: StackingEnv, env_config, pairs: list[dict]) -> list[dict]:
 
 
 def _write_policy_result(output_dir: Path, label: str, payload: dict) -> None:
+    from agents.common import write_json
+
     write_json(output_dir / f'{label}.json', payload)
 
 

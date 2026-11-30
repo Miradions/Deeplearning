@@ -169,6 +169,13 @@
 - **Local validation:** targeted tests: 17 run, 12 passed and 5 skipped (four MuJoCo/Gym integration tests and one POSIX Bash check unavailable on Windows). The full project discovery command attempted 24 tests but errored importing seven unrelated suites because local Python lacks torch, stable-baselines3, and gymnasium; no dependency was installed. `py_compile` and both SLURM Bash syntax checks passed. Actual checkpoint/simulator smoke remains to be run on VSC before the 1,300-episode evaluation.
 - **Decision/status:** no VSC job, training, or checkpoint modification was performed by this agent. Preserve the hash-locked pose set; run the documented two-episode smoke successfully before submitting `run-yaw-failure-diagnostic.slurm`.
 
+### J-019 — Repair diagnostic result serialization after failed full invocation
+
+- **Date and evidence:** 2026-11-30. Committed VSC output for smoke job 62989253 reports `SMOKE_JSON=PASS`, two episodes, and pose-set SHA-256 `9f8e80b9260f65ffd7c83626cf94e2bfb6cb34bcaec72fab364c8322ac9b35a3`; the archived summary confirms the same hash. Full diagnostic job 62989290 logged `=== yaw_bc_s0: 100 episodes` and then failed with `NameError: name 'write_json' is not defined` in `_write_policy_result`.
+- **Interpretation:** job 62989290 is an engineering failure, not a completed evaluation or a research result. No complete per-policy outputs or summary were produced.
+- **Correction and local checks:** `_write_policy_result` now imports the shared JSON writer in its own scope. Added a regression test that verifies policy output JSON is written. Targeted diagnostic suite: 13 tests run, 8 passed, 5 skipped (four simulator-runtime checks and the POSIX-only Bash check unavailable on Windows). `py_compile` passed for the evaluator and test module.
+- **Decision/status:** no VSC job was submitted by this agent. A full rerun still requires explicit user approval; preserve the committed pose set and all existing VSC artifacts.
+
 ## Future entry template (copy only when evidence exists)
 
 ### J-NNN — Short research finding
