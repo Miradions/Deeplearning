@@ -4,7 +4,7 @@
 
 ## Task status
 
-**PPO–BC RETENTION DIAGNOSTIC AND BC BASELINE FOLLOW-UP COMPLETE.** Jobs 62920696/62920697 tested decaying versus persistent imitation loss; persistent loss reduced demonstration-action MSE by about 99% per seed but failed the predeclared paired-success criterion. Evaluation job 62953591 then scored the original BC checkpoints on the same previously used 200-pose diagnostic set. All artifacts are archived; see J-011 and J-012 in `RESEARCH_JOURNAL.md`.
+**RETROSPECTIVE OF THE FAILED BOTH-RANDOM YAW COMPARISON COMPLETE; NEXT DIAGNOSTIC AWAITS APPROVAL.** J-013 records verified evidence, ranked hypotheses, and a proposed evaluation-only paired test. No algorithm was changed and no new evaluation or VSC job was run. Do not implement or submit the proposal unless explicitly approved. The preceding retention diagnostic and BC baseline follow-up remain complete; see J-011/J-012.
 
 ## Verified continuation result (2026-11-26)
 
@@ -21,6 +21,12 @@
 - On the shared 200-pose test, yaw seeds 0/1/2 scored 0/200 each; zero-yaw seeds scored 46/200, 91/200, and 35/200. Pooled: yaw 0/600 (0%; Wilson 95% CI 0-0.64%), zero-yaw 172/600 (28.7%; 25.2-32.4%). All three paired seed comparisons favored zero-yaw; pooled exact McNemar p=`3.3409558876152446e-52`.
 - All yaw seeds ended at 0/50 development success and had longest post-ramp zero-success streaks of 89, 95, and 61 evaluations. Zero-yaw ended at 5/50, 18/50, and 12/50 with streaks 16, 15, and 25. No seed passed the stability rule; neither arm met the >=2/3 seed development/test threshold.
 - Decision: the comparison does not support yaw randomization under this BC-to-PPO recipe. Seed 20261207 was subsequently used for the retention diagnostic (J-011); that pose set is now diagnostic, not untouched. Keep reward redesign separate; any further question needs its own preregistration. Next unused seed: 20261208. See J-010 in `RESEARCH_JOURNAL.md`.
+
+## Yaw retrospective and approval-pending proposal
+
+- **Verified diagnosis:** yaw BC scored 27/50, 7/50, 24/50 on the shared yaw-randomized development set before PPO; zero-yaw BC scored 0/50, 1/50, 0/50. Despite this, all yaw PPO seeds scored 0/200 on the paired final test and stayed at 0/50 development success. Of 600 yaw test failures, 420 reached stage 3 (`on_target`); all timed out at 300 steps, and 347/420 ended within final XY/Z success tolerances. The archived per-episode JSONs do not retain the terminal release/contact/tilt/velocity predicates, so the precise failure condition is unknown.
+- The expert does not read quaternion or cube angular velocity directly, but it does use contacts/physical state and has hidden phase/waypoint memory. Quaternion sign is canonicalized; exact per-run `VecNormalize` moments and normalized clipping rates cannot be recovered from local artifacts.
+- **Proposed, not authorized:** evaluation-only paired comparison of saved BC and final PPO checkpoints (yaw and zero-yaw, three seeds) plus the scripted expert on 50 fresh matched position/target contexts at yaw 0 and random ±45°. Capture all success predicates, quaternion normalization/clipping, and offline phase-conditioned demo action disagreement. Proposed seeds: 20261208 for contexts and 20261209 for yaw draws; neither has been generated or consumed. Budget: 1 CPU task, 4-hour cap, at most 1,300 episodes / 390,000 simulation steps, no training. Full metrics and predeclared interpretation criteria are in J-013. Wait for explicit approval before implementation or submission.
 
 ## Latest experiment: PPO behavior-retention diagnostic
 
