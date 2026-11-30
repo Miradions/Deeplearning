@@ -1,6 +1,7 @@
 """Batch checks for matched yaw poses and diagnostic reporting."""
 from __future__ import annotations
 
+import base64
 import copy
 import dataclasses
 import hashlib
@@ -12,6 +13,8 @@ import sys
 import tempfile
 import types
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 from unittest import mock
 
@@ -24,9 +27,9 @@ from scripts.yaw_failure_diagnostic import (  # noqa: E402
     CONTEXT_SEED, RUN_LABELS, YAW_SEED, _paired_outcomes, _run_actor, _summarize_results,
     _terminal_predicates, build_paired_pose_set, normalize_observation, parse_run_specs,
     phase_action_disagreement, quaternion_clip_summary, smoke_evaluate,
-    validate_paired_pose_set, _write_policy_result,
+    validate_paired_pose_set, _read_output_json, _write_policy_result,
 )
-from agents.inference import load_sb3_policy_for_inference  # noqa: E402
+from scripts.check_diagnostic_runtime import main as check_diagnostic_runtime  # noqa: E402
 
 try:
     from agents.common import OBS_LAYOUT, StackingEnv, load_config, make_stack_config  # noqa: E402
@@ -49,13 +52,24 @@ class YawFailureDiagnosticTests(unittest.TestCase):
         self.assertIn(assignment, contents)
         self.assertNotIn('PYTHONPATH=project-files python', contents)
 
-        bash = shutil.which('bash')
-        if bash is None or os.name == 'nt':
+        bash = None
+        if os.name == 'nt':
+            bash_candidates = [
+                Path(os.environ.get('ProgramFiles', 'C:\\Program Files')) / 'Git' / 'bin' / 'bash.exe',
+                Path(os.environ.get('ProgramFiles', 'C:\\Program Files')) / 'Git' / 'usr' / 'bin' / 'bash.exe',
+                Path(os.environ.get('ProgramFiles(x86)', 'C:\\Program Files (x86)')) / 'Git' / 'bin' / 'bash.exe',
+            ]
+            bash = next((str(candidate) for candidate in bash_candidates if candidate.is_file()), None)
+        else:
+            bash = shutil.which('bash')
+        if bash is None:
             self.skipTest('POSIX Bash is unavailable for launcher environment regression')
         environment = os.environ.copy()
         environment['PYTHONPATH'] = '/vsc/module/python:/vsc/scipy-bundle/python'
+        script = f'{assignment}; printf "%s\\n" "$PYTHONPATH"'
+        encoded_script = base64.b64encode(script.encode('utf-8')).decode('ascii')
         result = subprocess.run(
-            [bash, '-c', f'{assignment}; printf "%s\\n" "$PYTHONPATH"'],
+            [bash, '-c', f"printf '%s' '{encoded_script}' | base64 -d | bash"],
             cwd=PROJECT_FILES.parent,
             env=environment,
             check=True,
@@ -71,10 +85,24 @@ class YawFailureDiagnosticTests(unittest.TestCase):
         root = PROJECT_FILES.parent
         smoke = (root / 'smoke-yaw-failure-diagnostic.slurm').read_text(encoding='utf-8')
         diagnostic = (root / 'run-yaw-failure-diagnostic.slurm').read_text(encoding='utf-8')
+        preflight = (root / 'preflight-yaw-failure-diagnostic.slurm').read_text(encoding='utf-8')
         self.assertIn('#SBATCH --export=ALL', smoke)
         self.assertIn('#SBATCH --export=ALL', diagnostic)
+        self.assertIn('#SBATCH --export=ALL', preflight)
+        for launcher in (smoke, diagnostic, preflight):
+            self.assertIn('scripts/check_diagnostic_runtime.py', launcher)
         self.assertIn('--run "yaw_bc_s0=$bc_run_dir"', smoke)
         self.assertIn('--run "yaw_ppo_s0=$ppo_run_dir"', smoke)
+
+    def test_pinned_runtime_guard_reports_all_critical_dependencies(self):
+        output = StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(check_diagnostic_runtime(), 0)
+        report = output.getvalue()
+        self.assertIn('RUNTIME_VERSIONS=PASS', report)
+        self.assertIn('stable-baselines3=2.4.1', report)
+        self.assertIn('torch=2.1.2', report)
+        self.assertIn('dm-control=1.0.41', report)
 
     @unittest.skipUnless(SIM_RUNTIME_AVAILABLE, 'MuJoCo project environment is unavailable')
     def test_paired_pose_set_is_repeatable_and_keeps_contexts_matched(self):
@@ -121,6 +149,7 @@ class YawFailureDiagnosticTests(unittest.TestCase):
             obs_rms = types.SimpleNamespace(mean=mean, var=variance, count=123.0)
             epsilon = 1e-8
             clip_obs = 10.0
+            training = False
             norm_obs = True
             norm_reward = False
 
@@ -177,77 +206,6 @@ class YawFailureDiagnosticTests(unittest.TestCase):
         self.assertEqual(result['normalization']['quaternion_std'], [2.0] * 4)
         self.assertEqual(result['normalization']['quaternion_preclip']['observations'], 2)
 
-    def test_inference_loader_ignores_multigroup_optimizer_and_preserves_actions(self):
-        class FakePolicy:
-            def __init__(self, observation_space, action_space, lr_schedule, device='auto'):
-                self.device = device
-                self.training = True
-                self.weights = None
-
-            def to(self, device):
-                self.device = device
-                return self
-
-            def load_state_dict(self, state_dict, strict):
-                if not strict:
-                    raise AssertionError('Policy weights must load strictly')
-                self.weights = state_dict['weights'].copy()
-
-            def set_training_mode(self, training):
-                self.training = training
-
-            def predict(self, observation, deterministic=False):
-                if not deterministic:
-                    raise AssertionError('Inference action must be deterministic')
-                return np.asarray(observation)[:4] * self.weights, None
-
-        weights = np.asarray([0.25, -0.5, 0.75, -1.0], dtype=np.float32)
-        multi_group_optimizer_state = {
-            'param_groups': [
-                {'params': [0, 1], 'lr': 0.00015},
-                {'params': [2, 3], 'lr': 0.0003},
-            ],
-            'state': {},
-        }
-        model_data = {
-            'policy_class': FakePolicy,
-            'observation_space': object(),
-            'action_space': object(),
-            'policy_kwargs': {},
-        }
-        params = {
-            'policy': {'weights': weights},
-            'policy.optimizer': multi_group_optimizer_state,
-        }
-        save_util = types.ModuleType('stable_baselines3.common.save_util')
-        load_from_zip_file = mock.Mock(return_value=(model_data, params, {}))
-        save_util.load_from_zip_file = load_from_zip_file
-        sb3_common = types.ModuleType('stable_baselines3.common')
-        sb3_common.save_util = save_util
-        sb3 = types.ModuleType('stable_baselines3')
-        sb3.common = sb3_common
-
-        observation = np.asarray([0.2, -0.4, 0.6, -0.8, 0.1], dtype=np.float32)
-        reference_policy = FakePolicy(None, None, lambda _: 0.0)
-        reference_policy.load_state_dict({'weights': weights}, strict=True)
-        expected_action, _ = reference_policy.predict(observation, deterministic=True)
-
-        with mock.patch.dict(sys.modules, {
-            'stable_baselines3': sb3,
-            'stable_baselines3.common': sb3_common,
-            'stable_baselines3.common.save_util': save_util,
-        }):
-            policy = load_sb3_policy_for_inference('multi-group-checkpoint.zip')
-
-        actual_action, _ = policy.predict(observation, deterministic=True)
-        np.testing.assert_array_equal(actual_action, expected_action)
-        np.testing.assert_array_equal(policy.weights, weights)
-        self.assertFalse(policy.training)
-        self.assertEqual(policy.device, 'cpu')
-        self.assertEqual(len(params['policy.optimizer']['param_groups']), 2)
-        load_from_zip_file.assert_called_once_with(
-            'multi-group-checkpoint.zip', device='cpu')
-
     def test_smoke_evaluation_writes_policy_and_summary_json(self):
         @dataclasses.dataclass
         class FakeEnvConfig:
@@ -285,10 +243,16 @@ class YawFailureDiagnosticTests(unittest.TestCase):
         results = {
             label: {
                 'records': [
-                    {'condition': condition, 'success': condition == 'zero_yaw'}
+                    {
+                        'policy': label,
+                        'context_id': 0,
+                        'condition': condition,
+                        'success': condition == 'zero_yaw',
+                    }
                     for condition in ('zero_yaw', 'random_yaw')
                 ],
                 'normalization': {
+                    'observation_count': 123.0,
                     'quaternion_mean': [0.0, 0.0, 0.0, 0.0],
                     'quaternion_std': [1.0, 1.0, 1.0, 1.0],
                     'quaternion_preclip': {'observations': 2},
@@ -347,6 +311,13 @@ class YawFailureDiagnosticTests(unittest.TestCase):
 
             saved = json.loads((output_dir / 'yaw_bc_s0.json').read_text(encoding='utf-8'))
             self.assertEqual(saved, payload)
+
+    def test_output_reader_rejects_nonstandard_nonfinite_json(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / 'invalid.json'
+            path.write_text('{"metric": NaN}', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'non-standard JSON number NaN'):
+                _read_output_json(path)
 
     def test_normalization_returns_clipped_values_and_component_rates(self):
         observation = np.zeros(51)

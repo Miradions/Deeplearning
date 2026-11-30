@@ -2,7 +2,7 @@
 
 Read this whole file before doing anything in this repository. It is written for an AI
 assistant (Codex, Copilot, Cursor, Claude, ChatGPT, …) that has **no other context**. It
-summarises everything done up to **2026-11-20**: what the project is, how the code and
+summarises everything done up to **2026-11-30**: what the project is, how the code and
 cluster work, every experiment with its job IDs and results, the rules we follow, known
 pitfalls, and what is pending. The detailed, append-only lab journal is
 `docs/from-first-grasp-to-stable-stack-2026-11-17.md` (HTML copy alongside); section
@@ -129,6 +129,7 @@ tilted (limit 5°).
 | Pose-set generator | `project-files/scripts/make_eval_set.py` (refuses to overwrite; `--target-jitter-x/-y` writes 9-value poses) |
 | Videos | `project-files/agents/watch_policy.py --video …`, launcher `make-videos.slurm` |
 | Diagnostics | `audit_policy.py`, `audit_bc_errors.py`, `evaluate_gripper_snap.py`, `scripts/blind_grasp.py`, `scripts/expert_vs_student.py` |
+| Diagnostic runtime guard | `project-files/scripts/check_diagnostic_runtime.py` (fails on dependency-pin mismatch) |
 | Configs | `project-files/configs/bc_stack4cm.yaml`, `bc_stack_wide.yaml`, `bc_stack_both.yaml`, `stack_randomized.yaml` (prepared, never trained) |
 | Tests | `project-files/tests/*.py` (unittest), `project-files/scripts/test_stacking_env.py` |
 
@@ -305,6 +306,24 @@ reported by PIRLNav (CVPR 2023).
 - **evaluate_final_test.py band labels** were wrong before commit 449ca58 (last band said
   3–4 cm but covered 3–10 cm on wide sets); counts were correct.
 - **SB3 version:** `train_ppo_from_bc.py` refuses SB3 ≠ 2.4.1 because it copies `PPO.train`.
+- **Inference checkpoints:** under pinned SB3 2.4.1, `ActorCriticPolicy.__init__` does not accept
+  `device`; resolve the target with SB3 `get_device`, construct the policy without that kwarg,
+  move it with `.to(device)`, and strictly restore only `params['policy']`. Do not use
+  `PPO.load` for inference of PPO-from-BC runs: it restores optimizer groups that differ from
+  the default optimizer. Keep the saved `VecNormalize` statistics frozen and verify the
+  checkpoint's deterministic actions.
+- **Yaw-diagnostic runtime:** VSC jobs 62999272 and 63002611 failed on inference loading, not
+  on policy performance. The corrected loader and full diagnostic path passed a local
+  end-to-end miniature using generated SB3 2.4.1 BC/PPO archives, the scripted expert, frozen
+  normalization, and summary validation. These fixtures are engineering tests, not experiment
+  results. Run `python project-files/scripts/check_diagnostic_runtime.py` and the full
+  `python -m unittest discover -s project-files/tests -v` gate before a future diagnostic.
+- **SLURM retrieval / Flatpak host errors:** `user env retrieval failed requeued held` is
+  outside the batch script when it occurs before launch. Submit from a clean subshell with
+  `unset SLURM_GET_USER_ENV SLURM_EXPORT_ENV` and `sbatch --export=ALL`; this is a mitigation,
+  not a confirmed root cause. No local record identifies the separate Flatpak/libmount error;
+  do not conflate it with Python/SB3 failures or infer a fix without its exact stderr and
+  host library details.
 - **Local Python:** use `.venv-aloha\Scripts\python.exe`; `python -I` ignores
   `PYTHONIOENCODING`, so for UTF-8 output call `sys.stdout.reconfigure(encoding='utf-8')`.
 - **Expert gate:** the collector stops if usable expert episodes fall below
@@ -316,11 +335,13 @@ reported by PIRLNav (CVPR 2023).
 ## 11. How to continue sensibly
 
 1. Read the journal's top pointer and the latest sections (§21–25).
-2. Finish and record `run-both-fixes.sh` (section 9 above).
-3. If B (gradual hand-over) works, adopt it as the default method-3 schedule and re-check
+2. Before another yaw diagnostic, run the pinned runtime guard and complete local regression
+   suite; the batch smoke must pass for both BC and PPO before the full diagnostic.
+3. Finish and record `run-both-fixes.sh` (section 9 above).
+4. If B (gradual hand-over) works, adopt it as the default method-3 schedule and re-check
    it once on ±4 cm / wide only if time allows; if only A works, report that the original
    recipe needs more steps as the task grows.
-4. Next scope step: cube rotation (add `spawn_yaw_jitter: 0.785` to a new config, new
+5. Next scope step: cube rotation (add `spawn_yaw_jitter: 0.785` to a new config, new
    dev/test sets with `--yaw 0.785` and fresh seeds, demonstrations, BC, method 3).
-5. Keep every new experiment single-factor, pre-declared, evaluated on a fresh test set,
+6. Keep every new experiment single-factor, pre-declared, evaluated on a fresh test set,
    and recorded in the journal with job IDs, wall times and the decision.

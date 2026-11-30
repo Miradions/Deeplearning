@@ -601,10 +601,13 @@ def _run_actor(env: StackingEnv, run: dict, eval_config, pairs: list[dict]) -> d
     records = []
     policy = None
     try:
+        if normalizer.training:
+            raise RuntimeError(f'{run["label"]}: observation normalizer must be frozen for inference')
         policy = load_sb3_policy_for_inference(
             run['run_dir'] / 'final_model.zip', device='cpu')
         mean = np.asarray(normalizer.obs_rms.mean, dtype=np.float64).copy()
         variance = np.asarray(normalizer.obs_rms.var, dtype=np.float64).copy()
+        count = float(normalizer.obs_rms.count)
         epsilon = float(normalizer.epsilon)
         clip_obs = float(normalizer.clip_obs)
 
@@ -629,6 +632,11 @@ def _run_actor(env: StackingEnv, run: dict, eval_config, pairs: list[dict]) -> d
                 records.append(record)
                 all_q_values.extend(q_values)
         observation_count = float(normalizer.obs_rms.count)
+        if (normalizer.training
+                or not np.array_equal(normalizer.obs_rms.mean, mean)
+                or not np.array_equal(normalizer.obs_rms.var, variance)
+                or float(normalizer.obs_rms.count) != count):
+            raise RuntimeError(f'{run["label"]}: observation statistics changed during inference')
     finally:
         normalizer.close()
         if policy is not None:
@@ -736,6 +744,8 @@ def smoke_evaluate(eval_set_path: Path, output_dir: Path, run_specs: list[str],
         'eval_set_sha256': actual_sha256,
     }
     write_json(output_dir / 'summary.json', summary)
+    summary = validate_smoke_output(
+        output_dir, runs, expected_sha256=actual_sha256, eval_set_path=eval_set_path)
     print(f'SMOKE_SUMMARY={output_dir / "summary.json"} '
           f'EPISODES={summary["episodes_run"]}', flush=True)
     return summary
@@ -762,6 +772,162 @@ def _write_policy_result(output_dir: Path, label: str, payload: dict) -> None:
     from agents.common import write_json
 
     write_json(output_dir / f'{label}.json', payload)
+
+
+def _read_output_json(path: Path) -> dict:
+    def reject_constant(value):
+        raise ValueError(f'{path} contains non-standard JSON number {value}')
+
+    payload = json.loads(path.read_text(encoding='utf-8'), parse_constant=reject_constant)
+    if not isinstance(payload, dict):
+        raise ValueError(f'{path} must contain a JSON object')
+
+    def check_finite(value, location):
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ValueError(f'{path} contains a non-finite number at {location}')
+        if isinstance(value, dict):
+            for key, child in value.items():
+                check_finite(child, f'{location}.{key}')
+        elif isinstance(value, list):
+            for index, child in enumerate(value):
+                check_finite(child, f'{location}[{index}]')
+
+    check_finite(payload, '$')
+    return payload
+
+
+def _validate_episode_records(records, *, label: str, expected_contexts: int) -> None:
+    if not isinstance(records, list) or len(records) != 2 * expected_contexts:
+        raise ValueError(
+            f'{label}: expected {2 * expected_contexts} episode records, '
+            f'found {len(records) if isinstance(records, list) else "non-list"}')
+    found = {condition: set() for condition in ('zero_yaw', 'random_yaw')}
+    for record in records:
+        if (not isinstance(record, dict) or record.get('policy') != label
+                or record.get('condition') not in found
+                or type(record.get('context_id')) is not int
+                or type(record.get('success')) is not bool):
+            raise ValueError(f'{label}: malformed episode record')
+        condition = record['condition']
+        context_id = record['context_id']
+        if not 0 <= context_id < expected_contexts or context_id in found[condition]:
+            raise ValueError(f'{label}: duplicate or out-of-range {condition} context')
+        found[condition].add(context_id)
+    expected_ids = set(range(expected_contexts))
+    if any(contexts != expected_ids for contexts in found.values()):
+        raise ValueError(f'{label}: episode records are not a complete matched pose set')
+
+
+def validate_smoke_output(output_dir: Path, runs: dict, *, expected_sha256: str,
+                          eval_set_path: Path | None = None) -> dict:
+    """Validate the serialized smoke files before reporting success."""
+    summary = _read_output_json(output_dir / 'summary.json')
+    labels = set(runs)
+    policies = summary.get('policies')
+    if (summary.get('smoke_test') is not True
+            or summary.get('eval_set_sha256') != expected_sha256
+            or not isinstance(policies, dict)
+            or set(policies) != labels
+            or summary.get('episodes_run') != 2 * len(labels)):
+        raise ValueError('Smoke summary metadata, policy set, or episode count is invalid')
+
+    total_successes = 0
+    for label, run in runs.items():
+        policy_path = output_dir / f'{label}.json'
+        policy = _read_output_json(policy_path)
+        if (policy.get('eval_set_sha256') != expected_sha256
+                or (eval_set_path is not None
+                    and Path(policy.get('eval_set', '')).resolve() != eval_set_path.resolve())
+                or Path(policy.get('checkpoint', '')).resolve()
+                != (run['run_dir'] / 'final_model.zip').resolve()
+                or Path(policy.get('normalization', '')).resolve()
+                != (run['run_dir'] / 'vecnormalize.pkl').resolve()):
+            raise ValueError(f'{label}: serialized checkpoint or pose-set provenance is invalid')
+        records = policy.get('episodes')
+        _validate_episode_records(records, label=label, expected_contexts=1)
+        normalization = policy.get('normalization_diagnostics')
+        if not isinstance(normalization, dict):
+            raise ValueError(f'{label}: normalization diagnostics are missing')
+        count = normalization.get('observation_count')
+        if (not isinstance(count, (int, float)) or isinstance(count, bool)
+                or not math.isfinite(count) or count <= 0):
+            raise ValueError(f'{label}: invalid frozen-normalizer observation count')
+        for key in ('quaternion_mean', 'quaternion_std'):
+            values = normalization.get(key)
+            if (not isinstance(values, list) or len(values) != 4
+                    or any(not isinstance(value, (int, float)) or isinstance(value, bool)
+                           or not math.isfinite(value) for value in values)):
+                raise ValueError(f'{label}: {key} must contain four finite values')
+        if not isinstance(normalization.get('quaternion_preclip'), dict):
+            raise ValueError(f'{label}: quaternion clipping diagnostics are missing')
+
+        policy_summary = policies[label]
+        successes = sum(record['success'] for record in records)
+        if (not isinstance(policy_summary, dict)
+                or policy_summary.get('episodes_run') != 2
+                or policy_summary.get('successes') != successes
+                or policy_summary.get('normalization_diagnostics') != normalization
+                or Path(policy_summary.get('policy_output', '')).resolve()
+                != policy_path.resolve()):
+            raise ValueError(f'{label}: summary does not match its serialized policy output')
+        total_successes += successes
+    if summary.get('successes') != total_successes:
+        raise ValueError('Smoke summary success count does not match episode records')
+    return summary
+
+
+def validate_diagnostic_output(output_dir: Path, *, eval_hash: str, runs: dict,
+                               eval_set_path: Path,
+                               expected_contexts: int = N_CONTEXTS) -> dict:
+    """Validate all per-policy files and the final diagnostic summary."""
+    labels = (*RUN_LABELS, 'scripted_expert')
+    records_by_label = {}
+    payloads_by_label = {}
+    for label in labels:
+        payload = _read_output_json(output_dir / f'{label}.json')
+        if (payload.get('eval_set_sha256') != eval_hash
+                or Path(payload.get('eval_set', '')).resolve() != eval_set_path.resolve()):
+            raise ValueError(f'{label}: output evaluation-set hash mismatch')
+        if label != 'scripted_expert':
+            run = runs[label]
+            if (Path(payload.get('checkpoint', '')).resolve()
+                    != (run['run_dir'] / 'final_model.zip').resolve()
+                    or Path(payload.get('normalization', '')).resolve()
+                    != (run['run_dir'] / 'vecnormalize.pkl').resolve()):
+                raise ValueError(f'{label}: output checkpoint provenance is invalid')
+        records = payload.get('episodes')
+        _validate_episode_records(records, label=label, expected_contexts=expected_contexts)
+        records_by_label[label] = records
+        payloads_by_label[label] = payload
+
+    summary = _read_output_json(output_dir / 'summary.json')
+    if (summary.get('eval_set_sha256') != eval_hash
+            or Path(summary.get('eval_set', '')).resolve() != eval_set_path.resolve()
+            or summary.get('contexts') != expected_contexts
+            or summary.get('poses_per_policy') != 2 * expected_contexts
+            or summary.get('checkpoint') != 'final'
+            or not isinstance(summary.get('runs'), dict)
+            or set(summary['runs']) != set(labels)
+            or not isinstance(summary.get('normalization'), dict)
+            or set(summary['normalization']) != set(RUN_LABELS)
+            or not isinstance(summary.get('demonstration_action_disagreement'), dict)
+            or set(summary['demonstration_action_disagreement']) != {'yaw', 'zero'}
+            or not isinstance(summary.get('paired'), dict)
+            or not summary['paired']):
+        raise ValueError('Final diagnostic summary metadata or policy set is invalid')
+    for label, records in records_by_label.items():
+        for condition in ('zero_yaw', 'random_yaw'):
+            selected = [record for record in records if record['condition'] == condition]
+            row = summary['runs'][label].get(condition)
+            if (not isinstance(row, dict)
+                    or row.get('episodes') != expected_contexts
+                    or row.get('successes') != sum(record['success'] for record in selected)):
+                raise ValueError(f'{label}: summary does not match {condition} episode records')
+        if label != 'scripted_expert':
+            payload = payloads_by_label[label]
+            if payload.get('normalization_diagnostics') != summary['normalization'].get(label):
+                raise ValueError(f'{label}: summary normalization differs from policy output')
+    return summary
 
 
 def _sha256_file(path: Path) -> str:
@@ -1042,7 +1208,7 @@ def evaluate_diagnostic(eval_set_path: Path, output_dir: Path,
                 'normalization_diagnostics': result['normalization'],
             })
 
-        print('=== scripted_expert: 100 episodes', flush=True)
+        print(f'=== scripted_expert: {2 * len(data["pairs"])} episodes', flush=True)
         expert_records = _run_expert(env, base_config, data['pairs'])
         _write_policy_result(output_dir, 'scripted_expert', {
             'eval_set': str(eval_set_path),
@@ -1069,6 +1235,13 @@ def evaluate_diagnostic(eval_set_path: Path, output_dir: Path,
     summary['eval_set'] = str(eval_set_path)
     summary['output_dir'] = str(output_dir)
     write_json(output_dir / 'summary.json', summary)
+    summary = validate_diagnostic_output(
+        output_dir,
+        eval_hash=eval_hash,
+        runs=loaded_runs,
+        eval_set_path=eval_set_path,
+        expected_contexts=len(data['pairs']),
+    )
     print(f'SUMMARY={output_dir / "summary.json"}', flush=True)
     return summary
 

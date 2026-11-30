@@ -11,8 +11,24 @@
 #SBATCH --output=yaw-failure-diagnostic-%j.out
 #SBATCH --error=yaw-failure-diagnostic-%j.err
 set -euo pipefail
+
+phase=working-directory
+archive=
+report_exit() {
+    local status=$?
+    trap - EXIT
+    if [[ $status -eq 0 ]]; then
+        echo "YAW_DIAGNOSTIC=PASS job=${SLURM_JOB_ID:-unknown} output=${archive}"
+    else
+        echo "YAW_DIAGNOSTIC=FAIL job=${SLURM_JOB_ID:-unknown} phase=${phase} exit_status=${status}" >&2
+    fi
+    exit "$status"
+}
+trap report_exit EXIT
+
 cd "${SLURM_SUBMIT_DIR:?Submit from project root}"
 
+phase=checkpoint-artifacts
 run_from_log() {
     local log=$1
     local -a matches=()
@@ -67,11 +83,19 @@ eval_set=project-files/evaluation/stack_yaw_diagnostic_pairs_v1.json
 [[ -s "$eval_set" ]] || { echo "Missing locked pose set: $eval_set" >&2; exit 1; }
 sha256sum "$eval_set"
 archive="results/yaw-failure-diagnostic-${SLURM_JOB_ID}"
+
+phase=environment
 module load PyTorch-bundle/2.1.2-foss-2023a-CUDA-12.1.1
 module load Mesa/23.1.4-GCCcore-12.3.0
+unset PYTHONHOME PYTHONUSERBASE
 source .venv-aloha/bin/activate
 export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONUNBUFFERED=1
+export PYTHONPATH="$PWD/project-files${PYTHONPATH:+:$PYTHONPATH}"
+python project-files/scripts/check_diagnostic_runtime.py
 
-exec python project-files/scripts/yaw_failure_diagnostic.py evaluate \
+phase=diagnostic-evaluation
+python project-files/scripts/yaw_failure_diagnostic.py evaluate \
     --eval-set "$eval_set" --output-dir "$archive" "${runs[@]}"
+
+phase=complete

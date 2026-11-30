@@ -3,6 +3,7 @@
 #SBATCH --clusters=wice
 #SBATCH --partition=batch
 #SBATCH --account=lp_deeplearning_gt_2026b
+#SBATCH --export=ALL
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=8G
@@ -25,16 +26,13 @@ cd "${SLURM_SUBMIT_DIR:?Submit from project root}"
 phase=environment
 module load PyTorch-bundle/2.1.2-foss-2023a-CUDA-12.1.1
 module load Mesa/23.1.4-GCCcore-12.3.0
+unset PYTHONHOME PYTHONUSERBASE
 source .venv-aloha/bin/activate
 export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONUNBUFFERED=1
 export PYTHONPATH="$PWD/project-files${PYTHONPATH:+:$PYTHONPATH}"
 
-sb3_version=$(python -c 'import stable_baselines3; print(stable_baselines3.__version__)')
-[[ "$sb3_version" == "2.4.1" ]] || {
-    echo "Expected stable-baselines3 2.4.1; found $sb3_version" >&2
-    exit 1
-}
+python project-files/scripts/check_diagnostic_runtime.py
 python -c \
     'from agents.common import StackingEnv; print("MUJOCO_RUNTIME=available")'
 
@@ -50,8 +48,10 @@ sys.path.insert(0, str(tests_dir))
 loader = unittest.TestLoader()
 suite = unittest.TestSuite()
 modules = (
+    'test_inference',
     'test_yaw_experiment_plan',
     'test_yaw_failure_diagnostic',
+    'test_yaw_diagnostic_integration',
     'test_final_test_reporting',
 )
 for name in modules:

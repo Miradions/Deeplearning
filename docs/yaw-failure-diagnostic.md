@@ -5,13 +5,20 @@ select, or modify any policy. One invocation evaluates all twelve existing BC an
 final-PPO checkpoints plus the scripted expert on one matched 100-pose set. The
 preflight passed on VSC (job 62988744), and the paired pose set is locked. The
 two-episode BC smoke passed on VSC (job 62989253), including JSON validation and the
-expected pose-set hash. Diagnostic job 62999272 progressed through yaw BC seeds 0–2,
-then failed loading yaw PPO seed 0 because the saved optimizer has multiple parameter
-groups while a standard `PPO.load` constructs a one-group optimizer. The diagnostic
-now uses a shared inference-only loader that restores policy weights without touching
-optimizer state. The updated smoke checks one BC and one PPO checkpoint on the same
-matched pair, and validates both JSON outputs. The full diagnostic has produced no
-complete results and must be resubmitted manually after the smoke passes.
+expected pose-set hash. Diagnostic job 62999272 failed because `PPO.load` restores an
+optimizer with two parameter groups into its one-group default. The later smoke job
+63002611 failed because the inference helper passed unsupported `device` into
+`ActorCriticPolicy.__init__`. Both are code failures, not experiment results.
+
+The loader now follows the pinned SB3 2.4.1 API: resolve the device with `get_device`,
+construct the policy without a `device` kwarg, move it with `.to(device)`, and strictly
+restore only policy weights. A local isolated environment matching the project pins
+passed all 41 project tests with zero skips. Tests created real SB3 BC-container and
+`BCRegularizedPPO` two-optimizer-group archives, verified exact deterministic action/state
+parity, and completed a one-context end-to-end diagnostic through all twelve policies,
+the scripted expert, frozen normalization, JSON serialization, and final-summary
+validation. This is engineering evidence only; it is not a stacking result and did not
+load or modify the VSC checkpoints. No VSC job was submitted.
 
 ## Design
 
@@ -92,13 +99,17 @@ branch and inspect `git status --short`; preserve any existing local changes. Th
 submit the preflight job and capture its ID:
 
 ```bash
-job_id=$(sbatch --parsable preflight-yaw-failure-diagnostic.slurm)
+job_id=$(
+  unset SLURM_GET_USER_ENV SLURM_EXPORT_ENV
+  sbatch --parsable --export=ALL preflight-yaw-failure-diagnostic.slurm
+)
 printf 'Preflight job: %s\n' "$job_id"
 ```
 
-The job runs the yaw-plan, yaw-diagnostic and final-reporting test modules; it fails
-if any test fails or is skipped, including the four simulator-dependent tests. It
-then resolves the twelve checkpoint directories from the tracked job logs, checks
+The job runs the real SB3 inference/archive tests, yaw-plan tests, the complete
+miniature diagnostic integration (all policy labels and the scripted expert), the
+diagnostic tests, and final-reporting tests. It fails if any test fails or is skipped.
+It then resolves the twelve checkpoint directories from the tracked job logs, checks
 checkpoint artifacts, generates the fixed-seed pose set only if it does not already
 exist, and runs the full `preflight` command. An existing pose set is never replaced:
 it is validated and either reused or causes the preflight to fail. The job neither
@@ -107,7 +118,10 @@ commits files nor submits the evaluation or starts training.
 The launcher adds the repository's `project-files` directory to the front of
 `PYTHONPATH` while preserving module-provided paths already in that variable. This
 is required because the VSC environment supplies dependencies (including SciPy)
-through the loaded modules.
+through the loaded modules. Before activation it clears inherited `PYTHONHOME` and
+`PYTHONUSERBASE`, then runs `scripts/check_diagnostic_runtime.py` to fail fast unless
+Python 3.11 and every directly used pinned dependency match `requirements-common.txt`.
+The smoke and full-evaluation launchers perform the same version check.
 
 It requests one CPU, 8 GB RAM and two hours. Output is written to
 `yaw-failure-preflight-${job_id}.out` and `.err`; the final line is
@@ -162,10 +176,12 @@ is updated and the preflight passes:
 ```bash
 module load PyTorch-bundle/2.1.2-foss-2023a-CUDA-12.1.1
 module load Mesa/23.1.4-GCCcore-12.3.0
+unset PYTHONHOME PYTHONUSERBASE
 source .venv-aloha/bin/activate
 export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONUNBUFFERED=1
 export PYTHONPATH="$PWD/project-files${PYTHONPATH:+:$PYTHONPATH}"
+python project-files/scripts/check_diagnostic_runtime.py
 
 eval_set=project-files/evaluation/stack_yaw_diagnostic_pairs_v1.json
 expected_sha256=9f8e80b9260f65ffd7c83626cf94e2bfb6cb34bcaec72fab364c8322ac9b35a3
@@ -189,8 +205,10 @@ python project-files/scripts/yaw_failure_diagnostic.py smoke \
 
 The smoke command refuses to overwrite its output directory or use a pose set with
 any other hash. It runs only the first matched pair per checkpoint (four episodes)
-and does not modify the pose set, checkpoints, or normalizers. Inspect both per-policy
-JSON files and require the `SMOKE_JSON=PASS` check before the full diagnostic.
+and does not modify the pose set, checkpoints, or normalizers. For the SLURM route,
+require its final `SMOKE_JSON=PASS` marker; for the direct route, require a zero exit
+and `SMOKE_SUMMARY=... EPISODES=4` after the evaluator's internal output validation.
+In either case, inspect both per-policy JSON files before the full diagnostic.
 
 After smoke passes, manually submit the full diagnostic with:
 
@@ -204,16 +222,26 @@ After smoke passes, manually submit the full diagnostic with:
 Smoke job 62989253 tested only BC and therefore did not exercise the optimizer-group
 loading issue. Full diagnostic job 62999272 reached all three yaw BC checkpoints, then
 failed on yaw PPO seed 0 with a parameter-group mismatch. The diagnostic and shared
-evaluator now load only saved policy parameters; optimizer state is ignored. The new
-smoke runs both BC and PPO and tests strict policy-weight restoration/action parity
-locally. Do not treat job 62999272 as research evidence.
+evaluator now load only saved policy parameters; optimizer state is ignored. Smoke job
+63002611 then exposed the invalid `device` policy-constructor kwarg, which is fixed by
+using SB3's actual `get_device`/`Module.to` APIs. The isolated local run used Python
+3.11.9, torch 2.1.2+cpu, NumPy 1.25.1, SB3 2.4.1, Gymnasium 1.0.0, MuJoCo 3.8.1 and
+dm-control 1.0.41; `pip check` was clean. All 41 project tests passed with zero skips.
+The real-archive tests confirmed one optimizer group for the BC fixture, two for the
+PPO fixture, exact restored state/action parity, and strict rejection of a missing
+policy weight. The miniature full evaluator wrote and validated all 13 per-policy
+files and the final summary; the dual BC/PPO smoke wrote and validated four episodes.
+These are local engineering fixtures only. Do not treat jobs 62999272 or 63002611 as
+research evidence.
 
 ### SLURM user-environment retrieval holds
 
 The reported `user env retrieval failed requeued held` message is not emitted by this
-Python evaluator, and no job stderr, `scontrol` record, or submit-shell environment
-for this scheduler failure is present in the checkout. Slurm documents login
-environment reconstruction through [`--get-user-env`](https://slurm.schedmd.com/sbatch.html#OPT_get-user-env).
+Python evaluator. The checkout contains the Python failure logs for job 62999272,
+but no matching scheduler record, job stderr for the hold, or submit-shell environment
+values. Job 63002611's reported constructor failure also has no local job log. Slurm
+documents login environment reconstruction through
+[`--get-user-env`](https://slurm.schedmd.com/sbatch.html#OPT_get-user-env).
 One plausible trigger is an interactive session exporting `SLURM_GET_USER_ENV=1`
 and/or `SLURM_EXPORT_ENV=NONE`; a later `sbatch` can inherit those variables and ask
 the compute node to reconstruct a login environment. The diagnostic launchers now
@@ -248,16 +276,34 @@ It writes `results/yaw-failure-diagnostic-${SLURM_JOB_ID}/` with 13 per-policy
 episode JSONs and `summary.json`, plus SLURM stdout/stderr. Do not select or retrain
 a checkpoint from this diagnostic; it is not a new untouched generalization test.
 
+### Flatpak/libmount incompatibility
+
+This is separate from both Python checkpoint-loading failures and the Slurm
+environment-retrieval hold. The repository, pinned Python requirements, and three
+diagnostic launchers contain no Flatpak or `libmount` invocation. The local audit host
+is Windows, and no exact Flatpak command, stderr, VSC library versions, or linker
+environment for the reported incompatibility is present in the checkout. Its root
+cause therefore cannot be confirmed here; do not change MuJoCo, PyTorch, or Slurm
+settings based on a guessed library conflict. To diagnose it independently, provide
+the exact failing command and complete stderr, plus the Flatpak/libmount versions and
+the relevant library search path from the host where it occurs.
+
 ## Batched regression tests
 
-Run the complete project test suite in one test-runner invocation, including the
-diagnostic, existing yaw-plan/reporting tests, and the simulator integration checks:
+Use the isolated project environment matching the pins in `requirements-common.txt`,
+then run the runtime guard, dependency-consistency check, and full test suite:
 
 ```bash
-python -m unittest discover -s project-files/tests
+python project-files/scripts/check_diagnostic_runtime.py
+python -m pip check
+python -m unittest discover -s project-files/tests -v
 ```
 
-The new diagnostic tests cover paired pose generation/validation, all-checkpoint
-input validation, optimizer-independent policy loading/action equivalence, the BC+PPO
-smoke outputs, normalization/clipping reporting, phase-action disagreement, terminal
-predicates, and paired statistics.
+Verified locally on Python 3.11.9 with torch 2.1.2+cpu, NumPy 1.25.1,
+stable-baselines3 2.4.1, Gymnasium 1.0.0, MuJoCo 3.8.1 and dm-control 1.0.41:
+`pip check` reported no broken requirements and the complete suite ran 41 tests with
+41 passed, 0 failed and 0 skipped. The miniature end-to-end fixture uses actual SB3
+archives generated without calling `PPO.learn`; it evaluates all twelve labels and
+the expert on one matched context, then validates the per-policy JSONs and final
+summary. A separate BC+PPO smoke validates four paired episodes. These outputs are
+temporary test fixtures, not saved research results.
