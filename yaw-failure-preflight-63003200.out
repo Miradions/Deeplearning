@@ -1,0 +1,194 @@
+RUNTIME_VERSIONS=PASS python=3.11.3 torch=2.1.2 numpy=1.25.1 stable-baselines3=2.4.1 gymnasium=1.0.0 mujoco=3.8.1 dm-control=1.0.41 PyYAML=6.0.3 imageio=2.38.2 imageio-ffmpeg=0.8.1
+MUJOCO_RUNTIME=available
+SMOKE_SUMMARY=/tmp/tmpup6id65f/smoke-output/summary.json EPISODES=4
+=== yaw_bc_s0: 2 episodes
+=== yaw_bc_s1: 2 episodes
+=== yaw_bc_s2: 2 episodes
+=== yaw_ppo_s0: 2 episodes
+=== yaw_ppo_s1: 2 episodes
+=== yaw_ppo_s2: 2 episodes
+=== zero_bc_s0: 2 episodes
+=== zero_bc_s1: 2 episodes
+=== zero_bc_s2: 2 episodes
+=== zero_ppo_s0: 2 episodes
+=== zero_ppo_s1: 2 episodes
+=== zero_ppo_s2: 2 episodes
+=== scripted_expert: 2 episodes
+SUMMARY=/tmp/tmp22xmukzs/diagnostic-output/summary.json
+SMOKE_SUMMARY=/tmp/tmp22xmukzs/smoke-output/summary.json EPISODES=4
+REGRESSION_TESTS=PASS tests=24 skipped=0
+RUN_DIR_OK label=yaw_bc_s0 path=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed0_20261126T120134806139Z
+RUN_DIR_OK label=yaw_bc_s1 path=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed1_20261126T120128959255Z
+RUN_DIR_OK label=yaw_bc_s2 path=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed2_20261126T120129301756Z
+RUN_DIR_OK label=zero_bc_s0 path=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed0_20261126T120129026727Z
+RUN_DIR_OK label=zero_bc_s1 path=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed1_20261126T120132142230Z
+RUN_DIR_OK label=zero_bc_s2 path=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed2_20261126T120129070569Z
+RUN_DIR_OK label=yaw_ppo_s0 path=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T120235776692Z
+RUN_DIR_OK label=yaw_ppo_s1 path=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261126T120242468933Z
+RUN_DIR_OK label=yaw_ppo_s2 path=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261126T120242468934Z
+RUN_DIR_OK label=zero_ppo_s0 path=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T120242511442Z
+RUN_DIR_OK label=zero_ppo_s1 path=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261126T120242511422Z
+RUN_DIR_OK label=zero_ppo_s2 path=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261126T120242545611Z
+POSE_SET=EXISTS_VERIFYING_ONLY path=project-files/evaluation/stack_yaw_diagnostic_pairs_v1.json
+9f8e80b9260f65ffd7c83626cf94e2bfb6cb34bcaec72fab364c8322ac9b35a3  project-files/evaluation/stack_yaw_diagnostic_pairs_v1.json
+{
+  "eval_set": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/evaluation/stack_yaw_diagnostic_pairs_v1.json",
+  "contexts": 50,
+  "checkpoints": {
+    "yaw_bc_s0": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed0_20261126T120134806139Z",
+      "dataset": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/demonstrations/stackboth-yaw-yaw-62909313"
+    },
+    "yaw_bc_s1": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed1_20261126T120128959255Z",
+      "dataset": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/demonstrations/stackboth-yaw-yaw-62909313"
+    },
+    "yaw_bc_s2": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed2_20261126T120129301756Z",
+      "dataset": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/demonstrations/stackboth-yaw-yaw-62909313"
+    },
+    "yaw_ppo_s0": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T120235776692Z",
+      "dataset": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/demonstrations/stackboth-yaw-yaw-62909313"
+    },
+    "yaw_ppo_s1": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261126T120242468933Z",
+      "dataset": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/demonstrations/stackboth-yaw-yaw-62909313"
+    },
+    "yaw_ppo_s2": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261126T120242468934Z",
+      "dataset": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/demonstrations/stackboth-yaw-yaw-62909313"
+    },
+    "zero_bc_s0": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed0_20261126T120129026727Z",
+      "dataset": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/demonstrations/stackboth-zero-yaw-62909314"
+    },
+    "zero_bc_s1": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed1_20261126T120132142230Z",
+      "dataset": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/demonstrations/stackboth-zero-yaw-62909314"
+    },
+    "zero_bc_s2": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed2_20261126T120129070569Z",
+      "dataset": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/demonstrations/stackboth-zero-yaw-62909314"
+    },
+    "zero_ppo_s0": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T120242511442Z",
+      "dataset": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/demonstrations/stackboth-zero-yaw-62909314"
+    },
+    "zero_ppo_s1": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261126T120242511422Z",
+      "dataset": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/demonstrations/stackboth-zero-yaw-62909314"
+    },
+    "zero_ppo_s2": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261126T120242545611Z",
+      "dataset": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/demonstrations/stackboth-zero-yaw-62909314"
+    }
+  },
+  "unique_datasets": [
+    "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/demonstrations/stackboth-yaw-yaw-62909313",
+    "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/demonstrations/stackboth-zero-yaw-62909314"
+  ],
+  "normalizers": {
+    "yaw_bc_s0": {
+      "path": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed0_20261126T120134806139Z/vecnormalize.pkl",
+      "observation_count": 52597.0001,
+      "clip_obs": 10.0,
+      "training": false,
+      "norm_obs": true,
+      "norm_reward": false
+    },
+    "yaw_bc_s1": {
+      "path": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed1_20261126T120128959255Z/vecnormalize.pkl",
+      "observation_count": 52597.0001,
+      "clip_obs": 10.0,
+      "training": false,
+      "norm_obs": true,
+      "norm_reward": false
+    },
+    "yaw_bc_s2": {
+      "path": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed2_20261126T120129301756Z/vecnormalize.pkl",
+      "observation_count": 52597.0001,
+      "clip_obs": 10.0,
+      "training": false,
+      "norm_obs": true,
+      "norm_reward": false
+    },
+    "yaw_ppo_s0": {
+      "path": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T120235776692Z/vecnormalize.pkl",
+      "observation_count": 52597.0001,
+      "clip_obs": 10.0,
+      "training": false,
+      "norm_obs": true,
+      "norm_reward": false
+    },
+    "yaw_ppo_s1": {
+      "path": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261126T120242468933Z/vecnormalize.pkl",
+      "observation_count": 52597.0001,
+      "clip_obs": 10.0,
+      "training": false,
+      "norm_obs": true,
+      "norm_reward": false
+    },
+    "yaw_ppo_s2": {
+      "path": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261126T120242468934Z/vecnormalize.pkl",
+      "observation_count": 52597.0001,
+      "clip_obs": 10.0,
+      "training": false,
+      "norm_obs": true,
+      "norm_reward": false
+    },
+    "zero_bc_s0": {
+      "path": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed0_20261126T120129026727Z/vecnormalize.pkl",
+      "observation_count": 53129.0001,
+      "clip_obs": 10.0,
+      "training": false,
+      "norm_obs": true,
+      "norm_reward": false
+    },
+    "zero_bc_s1": {
+      "path": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed1_20261126T120132142230Z/vecnormalize.pkl",
+      "observation_count": 53129.0001,
+      "clip_obs": 10.0,
+      "training": false,
+      "norm_obs": true,
+      "norm_reward": false
+    },
+    "zero_bc_s2": {
+      "path": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed2_20261126T120129070569Z/vecnormalize.pkl",
+      "observation_count": 53129.0001,
+      "clip_obs": 10.0,
+      "training": false,
+      "norm_obs": true,
+      "norm_reward": false
+    },
+    "zero_ppo_s0": {
+      "path": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T120242511442Z/vecnormalize.pkl",
+      "observation_count": 53129.0001,
+      "clip_obs": 10.0,
+      "training": false,
+      "norm_obs": true,
+      "norm_reward": false
+    },
+    "zero_ppo_s1": {
+      "path": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261126T120242511422Z/vecnormalize.pkl",
+      "observation_count": 53129.0001,
+      "clip_obs": 10.0,
+      "training": false,
+      "norm_obs": true,
+      "norm_reward": false
+    },
+    "zero_ppo_s2": {
+      "path": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261126T120242545611Z/vecnormalize.pkl",
+      "observation_count": 53129.0001,
+      "clip_obs": 10.0,
+      "training": false,
+      "norm_obs": true,
+      "norm_reward": false
+    }
+  },
+  "training_started": false,
+  "episodes_run": 0
+}
+PREFLIGHT_OK CHECKPOINTS=12 EPISODES_RUN=0 TRAINING_STARTED=False
+PREFLIGHT_SUMMARY tests=passed checkpoints=12 episodes_run=0 training_started=false
+YAW_DIAGNOSTIC_PREFLIGHT=PASS tests=all checkpoints=12 datasets=verified pose_set=verified

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/check_diagnostic_runtime.py", line 46, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/check_diagnostic_runtime.py", line 39, in main
+    raise RuntimeError('Diagnostic dependency mismatch: ' + '; '.join(mismatches))
+RuntimeError: Diagnostic dependency mismatch: PyYAML=6.0 (expected 6.0.3)
+YAW_DIAGNOSTIC_PREFLIGHT=FAIL phase=environment exit_status=1
