@@ -4,7 +4,7 @@
 
 ## Task status
 
-**RETROSPECTIVE OF THE FAILED BOTH-RANDOM YAW COMPARISON COMPLETE; NEXT DIAGNOSTIC AWAITS APPROVAL.** J-013 records verified evidence, ranked hypotheses, and a proposed evaluation-only paired test. No algorithm was changed and no new evaluation or VSC job was run. Do not implement or submit the proposal unless explicitly approved. The preceding retention diagnostic and BC baseline follow-up remain complete; see J-011/J-012.
+**RETROSPECTIVE OF THE FAILED BOTH-RANDOM YAW COMPARISON COMPLETE; PROPOSED DIAGNOSTIC DECLINED.** J-013 records verified evidence and the evaluation-only proposal, which the user declined on 2026-11-30. Do not implement, generate data, or submit jobs for it. No algorithm was changed and no new evaluation or VSC job was run. The preceding retention diagnostic and BC baseline follow-up remain complete; see J-011/J-012.
 
 ## Verified continuation result (2026-11-26)
 
@@ -26,7 +26,7 @@
 
 - **Verified diagnosis:** yaw BC scored 27/50, 7/50, 24/50 on the shared yaw-randomized development set before PPO; zero-yaw BC scored 0/50, 1/50, 0/50. Despite this, all yaw PPO seeds scored 0/200 on the paired final test and stayed at 0/50 development success. Of 600 yaw test failures, 420 reached stage 3 (`on_target`); all timed out at 300 steps, and 347/420 ended within final XY/Z success tolerances. The archived per-episode JSONs do not retain the terminal release/contact/tilt/velocity predicates, so the precise failure condition is unknown.
 - The expert does not read quaternion or cube angular velocity directly, but it does use contacts/physical state and has hidden phase/waypoint memory. Quaternion sign is canonicalized; exact per-run `VecNormalize` moments and normalized clipping rates cannot be recovered from local artifacts.
-- **Proposed, not authorized:** evaluation-only paired comparison of saved BC and final PPO checkpoints (yaw and zero-yaw, three seeds) plus the scripted expert on 50 fresh matched position/target contexts at yaw 0 and random ±45°. Capture all success predicates, quaternion normalization/clipping, and offline phase-conditioned demo action disagreement. Proposed seeds: 20261208 for contexts and 20261209 for yaw draws; neither has been generated or consumed. Budget: 1 CPU task, 4-hour cap, at most 1,300 episodes / 390,000 simulation steps, no training. Full metrics and predeclared interpretation criteria are in J-013. Wait for explicit approval before implementation or submission.
+- **Declined proposal:** the user declined the evaluation-only paired diagnostic on 2026-11-30. Do not implement or submit. Proposed seeds 20261208/20261209 have not been generated or consumed. Full proposal and diagnostic criteria are preserved in J-013 for reference.
 
 ## Latest experiment: PPO behavior-retention diagnostic
 
