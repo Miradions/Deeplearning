@@ -110,22 +110,22 @@ normalizer in the same experiment.
 ## Prepare and submit on VSC
 
 These commands are documentation for the user-run VSC workflow. No VSC connection or job
-submission was performed while preparing this package. The set files must be generated,
-validated, committed and pushed before any training job can start:
+submission was performed while preparing this package. The fresh set files are now
+committed on `improving` (commit `182af25`). Pull them before preflight. The preparation
+script reuses and validates the existing files; it refuses to overwrite a saved set:
 
 ```bash
 cd "$VSC_DATA/deep_learning/project"
 git pull --ff-only origin improving
 bash prepare-sustained-bc-eval-sets.sh
-git add project-files/evaluation/stack_dev_both_sustained_bc_v1.json \
+git diff --exit-code HEAD -- \
+  project-files/evaluation/stack_dev_both_sustained_bc_v1.json \
   project-files/evaluation/stack_test_both_sustained_bc_v1.json
-git commit -m "Reserve fresh sustained BC evaluation sets"
-git push origin improving
 ```
 
 Then rerun the runtime and regression gates in the activated VSC environment. The two
-fresh set files must be present in Git and both validator/runtime checks must pass before
-submission. The launchers source the targeted
+fresh set files must remain identical to their committed versions, and both
+validator/runtime checks must pass before submission. The launchers source the targeted
 [`diagnostic_environment.sh`](../project-files/scripts/diagnostic_environment.sh) filter
 after loading modules and activating `.venv-aloha`.
 

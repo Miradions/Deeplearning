@@ -350,8 +350,9 @@ reported by PIRLNav (CVPR 2023).
 7. Job 63003283 completed the yaw-failure diagnostic (J-023). The next prepared test
    changes only `bc_decay` from 0.99 to 1.0; read `docs/sustained-bc-comparison.md` for
    the curve-based limitation, thresholds, reserved seeds and user-run submission steps.
-   No sustained-BC VSC jobs have been submitted; generate, validate, commit and push its
-   fresh evaluation sets on VSC before using the documented launchers. Immediately before
+   The fresh evaluation sets are now committed on `improving` (182af25). No sustained-BC
+   training job has been submitted. After pulling, validate the fixed set files on VSC
+   before using the documented launchers. Immediately before
    submission run `python project-files/scripts/validate_sustained_bc_inputs.py --phase training`;
    it validates all source artifacts and logged lineage for seeds 0–2 in one pass. See the
    comparison guide for the evaluation-phase validator command.
