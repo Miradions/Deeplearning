@@ -13,33 +13,17 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
 import sys
 from pathlib import Path
 
 PROJECT_FILES = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_FILES))
+from agents.statistics import exact_mcnemar, wilson  # noqa: E402
 from agents.evaluate import evaluate_run  # noqa: E402
 from agents.common import write_json  # noqa: E402
 from agents.train_ppo import repo_path  # noqa: E402
 
 Y_BANDS = ((0.0, 0.015), (0.015, 0.03), (0.03, 0.05), (0.05, 0.08), (0.08, 1.0))
-
-
-def wilson(k: int, n: int, z: float = 1.96) -> list[float]:
-    if n == 0:
-        return [0.0, 1.0]
-    p = k / n
-    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
-    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
-    return [max(0.0, centre - half), min(1.0, centre + half)]
-
-
-def exact_mcnemar(b: int, c: int) -> float:
-    n = b + c
-    if n == 0:
-        return 1.0
-    return min(1.0, 2 * sum(math.comb(n, k) for k in range(min(b, c) + 1)) / 2 ** n)
 
 
 def main(argv=None) -> int:

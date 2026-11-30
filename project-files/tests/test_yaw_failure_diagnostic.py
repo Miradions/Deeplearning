@@ -1,0 +1,220 @@
+"""Batch checks for matched yaw poses and diagnostic reporting."""
+from __future__ import annotations
+
+import copy
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+PROJECT_FILES = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_FILES))
+
+from scripts.yaw_failure_diagnostic import (  # noqa: E402
+    CONTEXT_SEED, RUN_LABELS, YAW_SEED, _paired_outcomes, _summarize_results,
+    _terminal_predicates, build_paired_pose_set, normalize_observation, parse_run_specs,
+    phase_action_disagreement, quaternion_clip_summary, validate_paired_pose_set,
+)
+
+try:
+    from agents.common import OBS_LAYOUT, StackingEnv, load_config, make_stack_config  # noqa: E402
+    SIM_RUNTIME_AVAILABLE = True
+except ModuleNotFoundError:
+    SIM_RUNTIME_AVAILABLE = False
+
+
+class YawFailureDiagnosticTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if SIM_RUNTIME_AVAILABLE:
+            cls.config = load_config(PROJECT_FILES / 'configs' / 'bc_stack_both_yaw.yaml')
+            cls.env_config = make_stack_config(cls.config['env'])
+
+    @unittest.skipUnless(SIM_RUNTIME_AVAILABLE, 'MuJoCo project environment is unavailable')
+    def test_paired_pose_set_is_repeatable_and_keeps_contexts_matched(self):
+        first = build_paired_pose_set(self.config, count=12)
+        second = build_paired_pose_set(self.config, count=12)
+        self.assertEqual(first['generator']['context_seed'], CONTEXT_SEED)
+        self.assertEqual(first['generator']['yaw_seed'], YAW_SEED)
+        self.assertEqual(first['pairs'], second['pairs'])
+        self.assertEqual(len(first['poses']), 24)
+        validate_paired_pose_set(first, self.env_config, expected_count=12)
+        for pair in first['pairs']:
+            zero = np.asarray(pair['zero_yaw_pose'])
+            random = np.asarray(pair['random_yaw_pose'])
+            np.testing.assert_array_equal(zero[3:7], [1, 0, 0, 0])
+            np.testing.assert_allclose(zero[:3], random[:3], atol=0)
+            np.testing.assert_allclose(zero[7:9], random[7:9], atol=0)
+            self.assertLessEqual(abs(pair['random_yaw_rad']), self.env_config.spawn_yaw_jitter)
+
+    @unittest.skipUnless(SIM_RUNTIME_AVAILABLE, 'MuJoCo project environment is unavailable')
+    def test_pose_validator_rejects_mismatched_target_and_reused_seeds(self):
+        payload = build_paired_pose_set(self.config, count=6)
+        bad_target = copy.deepcopy(payload)
+        bad_target['pairs'][0]['random_yaw_pose'][7] += 0.01
+        with self.assertRaisesRegex(ValueError, 'does not match'):
+            validate_paired_pose_set(bad_target, self.env_config)
+        bad_seeds = copy.deepcopy(payload)
+        bad_seeds['generator']['yaw_seed'] = bad_seeds['generator']['context_seed']
+        with self.assertRaisesRegex(ValueError, 'reserved'):
+            validate_paired_pose_set(bad_seeds, self.env_config)
+
+    def test_run_parser_requires_the_entire_unique_checkpoint_matrix(self):
+        specs = [f'{label}=runs/{label}' for label in RUN_LABELS]
+        self.assertEqual(set(parse_run_specs(specs)), set(RUN_LABELS))
+        with self.assertRaisesRegex(ValueError, 'missing'):
+            parse_run_specs(specs[:-1])
+        with self.assertRaisesRegex(ValueError, 'Duplicate'):
+            parse_run_specs(specs + [specs[0]])
+
+    def test_normalization_returns_clipped_values_and_component_rates(self):
+        observation = np.zeros(51)
+        observation[19:23] = [12.0, -11.0, 1.0, -1.0]
+        mean = np.zeros(51)
+        variance = np.ones(51)
+        raw, clipped = normalize_observation(
+            observation, mean, variance, epsilon=1e-8, clip_obs=10.0)
+        np.testing.assert_allclose(raw[19:23], observation[19:23])
+        np.testing.assert_allclose(clipped[19:23], [10.0, -10.0, 1.0, -1.0])
+        summary = quaternion_clip_summary(raw[19:23][None, :], 10.0)
+        np.testing.assert_allclose(summary['component_clip_fraction'], [1, 1, 0, 0])
+        self.assertEqual(summary['any_component_clip_fraction'], 1.0)
+
+    def test_phase_action_disagreement_finds_cross_phase_conflict(self):
+        observations = np.zeros((20, 51), dtype=np.float32)
+        actions = np.zeros((20, 4), dtype=np.float32)
+        actions[10:] = 1.0
+        phases = np.asarray(['approach'] * 10 + ['release'] * 10)
+        result = phase_action_disagreement(
+            observations, actions, np.arange(20), phases,
+            np.zeros(51), np.ones(51), epsilon=1e-8, clip_obs=10,
+            query_limit=20, candidate_limit=20, neighbors=10,
+        )
+        self.assertGreater(result['cross_phase_neighbor_pairs'], 0)
+        self.assertGreater(result['cross_phase_action_rms'], 0)
+        self.assertEqual(result['same_phase_action_rms'], 0.0)
+
+    @unittest.skipUnless(SIM_RUNTIME_AVAILABLE, 'MuJoCo project environment is unavailable')
+    def test_terminal_success_predicates_separate_release_contact_and_motion(self):
+        observation = np.zeros(51, dtype=np.float32)
+        observation[12] = 1.0
+        info = {'stack': {
+            'supported': True, 'released': False, 'gripper_open': True,
+            'robot_contact': True, 'xy_error': 0.001, 'z_error': 0.001,
+            'tilt_deg': 1.0, 'linear_speed': 0.0, 'angular_speed': 0.0,
+            'stable_now': False,
+        }}
+        predicates = _terminal_predicates(info, observation, self.env_config)
+        self.assertTrue(predicates['gripper_open'])
+        self.assertTrue(predicates['robot_contact'])
+        self.assertFalse(predicates['released'])
+        self.assertTrue(predicates['xy_within_tolerance'])
+        self.assertTrue(predicates['z_within_tolerance'])
+        self.assertTrue(predicates['linear_speed_within_tolerance'])
+        self.assertTrue(predicates['angular_speed_within_tolerance'])
+
+    @unittest.skipUnless(SIM_RUNTIME_AVAILABLE, 'MuJoCo project environment is unavailable')
+    def test_environment_status_exposes_terminal_predicates(self):
+        env = StackingEnv(config=self.env_config)
+        try:
+            obs, reset_info = env.reset(seed=19)
+            status = reset_info['stack']
+            self.assertIn('gripper_open', status)
+            self.assertIn('robot_contact', status)
+            self.assertIn('linear_speed', status)
+            self.assertIn('angular_speed', status)
+            self.assertEqual(
+                status['gripper_open'],
+                obs[OBS_LAYOUT['gripper_opening']][0] >= self.env_config.release_aperture,
+            )
+            self.assertEqual(status['released'],
+                             status['gripper_open'] and not status['robot_contact'])
+            self.assertAlmostEqual(
+                status['linear_speed'], np.linalg.norm(obs[OBS_LAYOUT['cube_linvel']]))
+            self.assertAlmostEqual(
+                status['angular_speed'], np.linalg.norm(obs[OBS_LAYOUT['cube_angvel']]))
+            obs, _, _, _, info = env.step(
+                np.asarray([0.0, 0.0, 0.0, 1.0], dtype=np.float32))
+            self.assertEqual(
+                info['stack']['released'],
+                info['stack']['gripper_open'] and not info['stack']['robot_contact'],
+            )
+        finally:
+            env.close()
+
+    def test_paired_outcomes_compute_exact_discordance_on_shared_contexts(self):
+        first = [
+            {'context_id': index, 'success': index < 5}
+            for index in range(6)
+        ]
+        second = [
+            {'context_id': index, 'success': index < 1}
+            for index in range(6)
+        ]
+        result = _paired_outcomes(first, second)
+        self.assertEqual((result['first_successes'], result['second_successes']), (5, 1))
+        self.assertEqual((result['only_first'], result['only_second']), (4, 0))
+        self.assertAlmostEqual(result['exact_mcnemar_p'], 0.125)
+        with self.assertRaisesRegex(ValueError, 'exactly the same contexts'):
+            _paired_outcomes(first, second[:-1])
+
+    def test_batch_summary_applies_all_predeclared_diagnostic_flags(self):
+        predicates = {
+            'supported': True, 'gripper_open': True, 'released': True,
+            'robot_contact': False, 'xy_within_tolerance': True,
+            'z_within_tolerance': True, 'tilt_within_tolerance': True,
+            'linear_speed_within_tolerance': True,
+            'angular_speed_within_tolerance': True,
+        }
+
+        def episodes(label, condition, successes, clip_fraction=0.0):
+            return [{
+                'policy': label, 'context_id': index, 'condition': condition,
+                'success': index < successes, 'max_stage': 4 if index < successes else 3,
+                'timeout': index >= successes, 'steps': 100, 'final_xy_error': 0.001,
+                'final_z_error': 0.001, 'final_predicates': predicates,
+                'quaternion_clip_fraction': (0.0 if index < successes else clip_fraction),
+            } for index in range(50)]
+
+        records = {}
+        for arm in ('yaw', 'zero'):
+            for kind in ('bc', 'ppo'):
+                for seed in range(3):
+                    label = f'{arm}_{kind}_s{seed}'
+                    if arm == 'yaw' and kind == 'bc':
+                        random_successes = 15
+                    elif arm == 'yaw' and kind == 'ppo':
+                        random_successes = 1
+                    else:
+                        random_successes = 10
+                    records[label] = (
+                        episodes(label, 'zero_yaw', 10)
+                        + episodes(label, 'random_yaw', random_successes,
+                                   clip_fraction=0.1 if arm == 'yaw' and kind == 'ppo' else 0.0)
+                    )
+
+        expert = episodes('scripted_expert', 'zero_yaw', 50)
+        expert += episodes('scripted_expert', 'random_yaw', 44)
+        demo_metrics = {
+            'yaw': {
+                'same_phase_action_rms': 0.1,
+                'cross_phase_action_rms': 0.4,
+                'cross_to_same_action_rms_ratio': 4.0,
+            },
+            'zero': {
+                'same_phase_action_rms': 0.1,
+                'cross_phase_action_rms': 0.15,
+                'cross_to_same_action_rms_ratio': 1.5,
+            },
+        }
+        summary = _summarize_results(records, expert, {}, demo_metrics, eval_hash='test-hash')
+        flags = summary['predeclared_flags']
+        self.assertEqual(flags['ppo_degradation_supported_seed_count'], 3)
+        self.assertTrue(flags['expert_yaw_drop_supported'])
+        self.assertTrue(flags['normalization_warning'])
+        self.assertTrue(flags['phase_ambiguity_screening_flag'])
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

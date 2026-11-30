@@ -4,7 +4,7 @@
 
 ## Task status
 
-**RETROSPECTIVE OF THE FAILED BOTH-RANDOM YAW COMPARISON COMPLETE; PROPOSED DIAGNOSTIC DECLINED.** J-013 records verified evidence and the evaluation-only proposal, which the user declined on 2026-11-30. Do not implement, generate data, or submit jobs for it. No algorithm was changed and no new evaluation or VSC job was run. The preceding retention diagnostic and BC baseline follow-up remain complete; see J-011/J-012.
+**YAW RETROSPECTIVE COMPLETE; EVALUATION-ONLY DIAGNOSTIC TOOLING IMPLEMENTED, NOT RUN.** J-013 records the verified retrospective; J-014 records the user's subsequent authorization to implement the diagnostic and batched tests. No training algorithm was modified, no pose set was generated, no evaluation was run, and no VSC job was submitted. Remote evaluation remains outside the scope of the implementation. The preceding retention diagnostic and BC baseline follow-up remain complete; see J-011/J-012.
 
 ## Verified continuation result (2026-11-26)
 
@@ -22,11 +22,12 @@
 - All yaw seeds ended at 0/50 development success and had longest post-ramp zero-success streaks of 89, 95, and 61 evaluations. Zero-yaw ended at 5/50, 18/50, and 12/50 with streaks 16, 15, and 25. No seed passed the stability rule; neither arm met the >=2/3 seed development/test threshold.
 - Decision: the comparison does not support yaw randomization under this BC-to-PPO recipe. Seed 20261207 was subsequently used for the retention diagnostic (J-011); that pose set is now diagnostic, not untouched. Keep reward redesign separate; any further question needs its own preregistration. Next unused seed: 20261208. See J-010 in `RESEARCH_JOURNAL.md`.
 
-## Yaw retrospective and approval-pending proposal
+## Yaw retrospective and diagnostic implementation
 
 - **Verified diagnosis:** yaw BC scored 27/50, 7/50, 24/50 on the shared yaw-randomized development set before PPO; zero-yaw BC scored 0/50, 1/50, 0/50. Despite this, all yaw PPO seeds scored 0/200 on the paired final test and stayed at 0/50 development success. Of 600 yaw test failures, 420 reached stage 3 (`on_target`); all timed out at 300 steps, and 347/420 ended within final XY/Z success tolerances. The archived per-episode JSONs do not retain the terminal release/contact/tilt/velocity predicates, so the precise failure condition is unknown.
 - The expert does not read quaternion or cube angular velocity directly, but it does use contacts/physical state and has hidden phase/waypoint memory. Quaternion sign is canonicalized; exact per-run `VecNormalize` moments and normalized clipping rates cannot be recovered from local artifacts.
-- **Declined proposal:** the user declined the evaluation-only paired diagnostic on 2026-11-30. Do not implement or submit. Proposed seeds 20261208/20261209 have not been generated or consumed. Full proposal and diagnostic criteria are preserved in J-013 for reference.
+- **Implemented tooling:** [yaw_failure_diagnostic.py](../../project-files/scripts/yaw_failure_diagnostic.py) prepares 50 paired positions/targets at zero and random yaw using seeds 20261208/20261209, then evaluates all 12 yaw/zero × BC/PPO × seeds 0–2 checkpoints and the scripted expert in one invocation. It records terminal predicates, per-episode quaternion clipping, per-seed paired outcomes, and phase-conditioned nearest-neighbor expert-action disagreement. Workflow and budget are documented in [yaw-failure-diagnostic.md](../../docs/yaw-failure-diagnostic.md); details are in J-014.
+- **Status and limits:** user authorization covered implementation and tests only. Seeds 20261208/20261209 have not been generated or consumed; VSC run directories and demonstration archives are not in the local checkout. No VSC job was submitted, and remote execution requires separate authorization. The combined local test run passed 14 tests with four simulator-dependent skips; Python/MuJoCo integration checks remain to be run in the project environment.
 
 ## Latest experiment: PPO behavior-retention diagnostic
 
@@ -44,7 +45,7 @@
 
 ## Local execution state
 
-- This Windows sandbox has no Python executable or `.venv-aloha`; Python tests and MuJoCo validation were not run locally. A separate host with the project environment should run the documented tests and shell syntax checks before job submission.
+- The default local Python is available for pure diagnostic/reporting tests, but `gymnasium` and the MuJoCo project runtime are unavailable and `.venv-aloha` is absent. The combined targeted suite passed 14 tests with four simulation-dependent skips; `py_compile` passed for the implementation and related tests. Run `python -m unittest discover -s project-files/tests` in the project environment before any future evaluation.
 - Existing user edits may be present in other files; inspect `git status` before staging. Preserve all checkpoints and ignored run artifacts. The current checkout also has local edits to `evaluate-vsc39425-seed2-continuation.slurm` and `run-vsc39425-seed2-continuation.sh`; these predate this result update and are unrelated to J-011.
 
 ## Branch guidance

@@ -447,18 +447,24 @@ class StackingEnv(gym.Env):
         z_error = float(abs(move[2] - goal[2]))
         tilt = self._cube_tilt_deg()
         supported = contacts['target']
-        released = self._gripper_open() and not contacts['robot']
+        gripper_open = self._gripper_open()
+        robot_contact = bool(contacts['robot'])
+        released = gripper_open and not robot_contact
+        linear_speed = float(np.linalg.norm(vel[:3]))
+        angular_speed = float(np.linalg.norm(vel[3:]))
         stable_now = bool(
             supported and released
             and xy_error <= self.config.xy_tolerance
             and z_error <= self.config.z_tolerance
             and tilt <= self.config.max_tilt_deg
-            and np.linalg.norm(vel[:3]) <= self.config.max_linear_speed
-            and np.linalg.norm(vel[3:]) <= self.config.max_angular_speed
+            and linear_speed <= self.config.max_linear_speed
+            and angular_speed <= self.config.max_angular_speed
         )
         return {
             'supported': supported, 'released': released,
+            'gripper_open': gripper_open, 'robot_contact': robot_contact,
             'xy_error': xy_error, 'z_error': z_error, 'tilt_deg': tilt,
+            'linear_speed': linear_speed, 'angular_speed': angular_speed,
             'stable_now': stable_now,
         }
 
