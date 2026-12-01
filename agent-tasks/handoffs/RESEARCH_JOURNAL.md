@@ -262,6 +262,14 @@
 - **Correction:** The miniature now supplies 1,002 steps (501 two-step rollouts): 100 critic-only updates, all 400 ramp updates, and one full-rate update after the ramp. Assertions cover the warm-up flags, zero actor scale and BC coefficient, absent/NaN MSE only during warm-up, coefficient 1.0 and finite MSE throughout actor optimization, every expected LR scale, and full rate after the ramp. No training implementation, protocol parameter, checkpoint, or evaluation set changed. The hand-over protocol document now records this required gate.
 - **Verification limits:** Python regression and end-to-end miniature remain unexecuted locally because the configured Python runtime is unavailable. The test itself is submitted for execution on the pinned VSC runtime during preflight. No jobs were submitted.
 
+### J-029 — Distinguish optimizer updates from SB3 CSV logger records
+
+- **Date / basis:** 2026-12-01; audited SB3 2.4.1 on-policy logging order, the project's `HeldOutEvalCallback`, and the 1,002-step miniature after commit `58d0400`. No jobs or VSC access.
+- **Finding:** 502 CSV data rows do not mean 502 optimization updates. SB3 2.4.1 dumps rollout statistics before calling `train()` on each iteration. The first row is therefore an initialization/rollout record without `train/n_updates`. The last held-out evaluation runs at `on_training_end` and calls `logger.dump`; that flush contains update 501's pending training metrics together with final evaluation metrics. It does not create an extra evaluation-only row after update 501.
+- **Correction:** The miniature now classifies updates by nonempty `train/n_updates`, requires exactly the unique sequence 1–501 (one optimizer epoch/minibatch per rollout), one initialization-only row, and no unexplained rows. It verifies warm-up updates 1–100, ramp updates 101–500, and full-rate update 501; checks the exact 400-step actor LR scale sequence, BC coefficient 0 and NaN MSE only during warm-up, then coefficient 1 and finite BC MSE throughout actor optimization. It confirms the final row contains update 501 plus exactly one evaluation record. Remaining artifact/hash and final-evaluation assertions were audited and do not rely on logger row positions.
+- **Implementation status:** Test-only correction; no production training code, protocol criterion, checkpoint, or evaluation set changed. `train_ppo_from_bc.py` records cumulative `_n_updates` from inside `train()`, while `HeldOutEvalCallback` performs the end-of-training evaluation dump. See the [SB3 2.4.1 on-policy implementation](https://github.com/DLR-RM/stable-baselines3/blob/v2.4.1/stable_baselines3/common/on_policy_algorithm.py).
+- **Verification limits:** Python execution is unavailable locally, so the corrected regression was not rerun here. No jobs were submitted.
+
 ## Future entry template (copy only when evidence exists)
 
 ### J-NNN — Short research finding

@@ -2,6 +2,12 @@
 
 > Reconcile this file when verified state changes. It is not a session log. Keep experimental evidence in `RESEARCH_JOURNAL.md` only after a run produces new verified results.
 
+## Miniature CSV audit (2026-12-01)
+
+- 502 progress CSV rows represent exactly 501 optimizer updates plus one initialization/rollout row. Pinned SB3 2.4.1 dumps rollout metrics before `train()`; therefore the first record has no `train/n_updates`. At training end, `HeldOutEvalCallback` evaluates and flushes the last pending train metrics, so the final row contains optimizer update 501 and evaluation fields together.
+- The miniature now keys assertions on cumulative `train/n_updates`, requiring exactly 1..501 with no missing/duplicate updates and exactly one initialization-only row. It checks updates 1–100 warm-up, 101–500 actor LR ramp, update 501 full-rate, BC coefficient/MSE invariants, the final combined train/eval record, and no unexplained CSV rows.
+- No production training code or protocol setting changed. Python execution remains unavailable locally; the corrected test awaits execution in pinned preflight. See journal J-029. No jobs submitted.
+
 ## Miniature schedule correction (2026-12-01)
 
 - The actor LR ramp does not prolong critic warm-up: warm-up ends solely when `rollouts_trained` reaches `critic_warmup_rollouts`; the ramp only scales actor LR afterward. Production remains 100 critic-only rollouts and the preregistered actor ramp remains 400.

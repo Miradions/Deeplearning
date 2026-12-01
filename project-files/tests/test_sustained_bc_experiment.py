@@ -396,21 +396,46 @@ class SustainedBCExperimentTests(unittest.TestCase):
                              hashlib.sha256((bc_run / 'vecnormalize.pkl').read_bytes()).hexdigest())
             with (output / 'progress.csv').open(encoding='utf-8') as handle:
                 progress = list(csv.DictReader(handle))
-            self.assertEqual(len(progress), 501)
-            warmup_rows = progress[:100]
-            actor_rows = progress[100:]
+            # SB3 dumps rollout metrics before train() on the first iteration,
+            # creating an initialization row without train/n_updates. The final
+            # callback evaluates and flushes the last pending train() metrics, so
+            # the last update shares a row with evaluation metrics. Classify
+            # updates by train/n_updates rather than equating rows with updates.
+            update_rows = [row for row in progress if row.get('train/n_updates', '').strip()]
+            self.assertEqual(len(update_rows), 501)
+            update_counts = [int(float(row['train/n_updates'])) for row in update_rows]
+            self.assertEqual(update_counts, list(range(1, 502)))
+            self.assertEqual(len(set(update_counts)), 501)
+            initialization_rows = [row for row in progress if not row.get('train/n_updates', '').strip()]
+            self.assertEqual(len(initialization_rows), 1)
+            self.assertIs(progress[0], initialization_rows[0])
+            self.assertEqual(initialization_rows[0].get('train/critic_warmup'), '')
+            self.assertEqual(initialization_rows[0].get('eval/success_rate'), '')
+            self.assertEqual(len(progress), len(initialization_rows) + len(update_rows))
+            # The final callback's logger flush includes, rather than adds a row
+            # after, the last optimization update.
+            self.assertEqual(progress[-1]['train/n_updates'], '501')
+            self.assertTrue(progress[-1].get('eval/success_rate', '').strip())
+            self.assertTrue(math.isfinite(float(progress[-1]['eval/success_rate'])))
+            self.assertEqual(sum(bool(row.get('eval/success_rate', '').strip()) for row in progress), 1)
+            warmup_rows = update_rows[:100]
+            ramp_rows = update_rows[100:500]
+            post_ramp_rows = update_rows[500:]
             self.assertTrue(all(int(float(row['train/critic_warmup'])) == 1 for row in warmup_rows))
             self.assertTrue(all(float(row['train/actor_lr_scale']) == 0.0 for row in warmup_rows))
             self.assertTrue(all(float(row['train/bc_coef']) == 0.0 for row in warmup_rows))
             self.assertTrue(all(math.isnan(float(row['train/bc_mse'])) for row in warmup_rows))
+            actor_rows = ramp_rows + post_ramp_rows
+            self.assertEqual(len(ramp_rows), 400)
+            self.assertEqual(len(post_ramp_rows), 1)
             self.assertTrue(all(int(float(row['train/critic_warmup'])) == 0 for row in actor_rows))
             self.assertTrue(all(float(row['train/bc_coef']) == 1.0 for row in actor_rows))
             self.assertTrue(all(math.isfinite(float(row['train/bc_mse'])) for row in actor_rows))
-            expected_scales = [min(1.0, update / 400) for update in range(1, 402)]
+            expected_scales = [update / 400 for update in range(1, 401)] + [1.0]
             actual_scales = [float(row['train/actor_lr_scale']) for row in actor_rows]
             for actual, expected in zip(actual_scales, expected_scales):
                 self.assertAlmostEqual(actual, expected)
-            self.assertEqual(actual_scales[-1], 1.0)
+            self.assertEqual(float(post_ramp_rows[0]['train/actor_lr_scale']), 1.0)
             self.assertTrue((output / 'final_model.zip').is_file())
             self.assertTrue((output / 'vecnormalize.pkl').is_file())
             output_hashes = {
