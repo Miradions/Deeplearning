@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import csv
 import os
 import shutil
 import sys
@@ -112,7 +113,7 @@ class SustainedBCExperimentTests(unittest.TestCase):
             (bc_dir / 'vecnormalize.pkl').write_bytes(b'BC normalizer')
             (bc_dir / 'eval_set.json').write_text(json.dumps(dev), encoding='utf-8')
             (bc_dir / 'config.yaml').write_text(yaml.safe_dump({
-                'eval': {'episodes': dev_n}, 'env': {}, 'train': {}, 'ppo': {},
+                'eval': {'episodes': dev_n, 'freq': 50_000}, 'env': {}, 'train': {}, 'ppo': {},
             }), encoding='utf-8')
             (bc_dir / 'evaluation.json').write_text(json.dumps({
                 'episodes': [{'success': False} for _ in range(dev_n)],
@@ -320,9 +321,11 @@ class SustainedBCExperimentTests(unittest.TestCase):
             eval_path.write_text(json.dumps(eval_data), encoding='utf-8')
             config = load_config(PROJECT_FILES / 'configs' / 'bc_stack_both_yaw.yaml')
             config['env']['max_steps'] = 2
-            config['train'].update(n_envs=1, vec_env='dummy', total_timesteps=8, device='cpu')
+            # Exercise the complete fixed 100-rollout critic warm-up. With 2-step
+            # rollouts this miniature uses 202 interactions and one actor update.
+            config['train'].update(n_envs=1, vec_env='dummy', total_timesteps=202, device='cpu')
             config['ppo'].update(n_steps=2, batch_size=2, n_epochs=1)
-            config['eval'].update(path=str(eval_path), episodes=1, freq=2)
+            config['eval'].update(path=str(eval_path), episodes=1, freq=10000)
             config_path_text = yaml.safe_dump(config, sort_keys=False)
 
             dataset = root / 'demonstrations'
@@ -378,12 +381,32 @@ class SustainedBCExperimentTests(unittest.TestCase):
 
             output = train_from_bc(
                 bc_run, seed=0, total_timesteps=8, init_std=0.3,
-                critic_warmup_rollouts=1, actor_lr_ramp_rollouts=1,
+                critic_warmup_rollouts=100, actor_lr_ramp_rollouts=400,
                 bc_coef=1.0, bc_decay=1.0, bc_batch_size=2, run_dir=root / 'ppo-sustained')
             metadata = json.loads((output / 'metadata.json').read_text(encoding='utf-8'))
             self.assertEqual(metadata['finetune']['bc_decay'], 1.0)
-            self.assertEqual(metadata['finetune']['critic_warmup_rollouts'], 1)
+            self.assertEqual(metadata['finetune']['critic_warmup_rollouts'], 100)
+            self.assertEqual(metadata['finetune']['actor_lr_ramp_rollouts'], 400)
+            self.assertTrue(metadata['initial_reproduces_student'])
+            self.assertEqual(metadata['initial_successes'], sum(row['success'] for row in bc_records))
+            self.assertEqual(metadata['source_sha256']['vecnormalize.pkl'],
+                             hashlib.sha256((bc_run / 'vecnormalize.pkl').read_bytes()).hexdigest())
+            with (output / 'progress.csv').open(encoding='utf-8') as handle:
+                progress = list(csv.DictReader(handle))
+            self.assertEqual(float(progress[-1]['train/bc_coef']), 1.0)
+            self.assertAlmostEqual(float(progress[-1]['train/actor_lr_scale']), 1 / 400)
+            self.assertTrue((output / 'final_model.zip').is_file())
+            self.assertTrue((output / 'vecnormalize.pkl').is_file())
+            output_hashes = {
+                name: hashlib.sha256((output / name).read_bytes()).hexdigest()
+                for name in ('final_model.zip', 'vecnormalize.pkl')
+            }
+            self.assertTrue(all(len(digest) == 64 for digest in output_hashes.values()))
             result = evaluate_run(output, episodes=1, output=root / 'final-evaluation.json')
+            self.assertEqual(output_hashes, {
+                name: hashlib.sha256((output / name).read_bytes()).hexdigest()
+                for name in ('final_model.zip', 'vecnormalize.pkl')
+            })
             self.assertEqual(result['summary']['episodes'], 1)
             self.assertEqual(len(json.loads((root / 'final-evaluation.json').read_text())['episodes']), 1)
 

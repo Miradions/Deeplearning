@@ -1,7 +1,9 @@
 # Preregistered proposal: longer actor LR hand-over under sustained BC
 
-**Status: design only.** No training code, launcher, evaluation set, or job submission has
-been created for this experiment. Basis: code and archived results at commit `cf52d62`,
+**Status: implementation committed; no experiment jobs submitted.** The protocol remains
+the fixed design from commit `5180e21`; code and launcher implementation changes only the
+actor LR ramp from 100 to 400 rollouts. No VSC job has been submitted. Basis: code and
+archived results at commit `cf52d62`,
 including array 63006616, evaluation job 63006617, and the verified analysis in
 [`sustained-bc-comparison.md`](./sustained-bc-comparison.md). Keep this protocol fixed
 before generating the new pose files or training.
@@ -209,3 +211,82 @@ scores is a plausible outcome. The 400-rollout choice is a single controlled poi
 a dose-response study. The evaluation remains state-based, uses the scripted expert's
 training distribution, and tests one randomization regime; it does not establish camera,
 physical-robot, or broader task performance.
+
+## Implemented files and VSC procedure
+
+Implementation files are [`train-ppo-actor-lr-ramp400.slurm`](../train-ppo-actor-lr-ramp400.slurm),
+[`prepare-actor-lr-ramp400-eval-sets.sh`](../prepare-actor-lr-ramp400-eval-sets.sh),
+[`preflight-actor-lr-ramp400.sh`](../preflight-actor-lr-ramp400.sh), and
+[`evaluate-actor-lr-ramp400.slurm`](../evaluate-actor-lr-ramp400.slurm). The new validators
+are `validate_actor_lr_ramp400_eval_sets.py` and `validate_actor_lr_ramp400_inputs.py`;
+the last checks all three BC→63006616 and BC→candidate lineages, source/model/normalizer
+hashes, exact config inheritance, frozen normalizers, logged original evaluation sets,
+and the 50k absolute callback schedule. The evaluation analyzer enforces the registered
+criteria and refuses mismatched test-set hashes. The read-only VSC hash collector records
+the existing BC, 63006616 sustained, and 62909317 decay model/normalizer hashes, plus
+candidate hashes when given a completed training job ID. It writes a new timestamped JSON
+snapshot and never rewrites checkpoint files. Preparation fixes the informational
+`created` field to the preregistration date so repeated seeded generation is byte-stable;
+the pose draws and ranges remain the reserved protocol values.
+
+Run the following on VSC only after this implementation is pushed. Generated set files
+must be committed before preflight and training. Substitute the numeric array master job
+ID in the later commands; the array task logs use that ID and indices 0–2.
+
+```bash
+cd "$VSC_DATA/deep_learning/project"
+git pull --ff-only origin improving
+unset SLURM_GET_USER_ENV SLURM_EXPORT_ENV
+./prepare-actor-lr-ramp400-eval-sets.sh
+git add project-files/evaluation/stack_dev_both_yaw_actor_ramp400_v1.json \
+        project-files/evaluation/stack_test_both_yaw_actor_ramp400_v1.json
+git commit -m "Add actor LR ramp 400 evaluation sets"
+git push origin improving
+./preflight-actor-lr-ramp400.sh
+sbatch --export=ALL train-ppo-actor-lr-ramp400.slurm
+squeue -u "$USER" -o "%.18i %.9P %.24j %.8T %.10M %.6D %R"
+# Replace TRAIN_JOB with the returned array master job ID.
+TRAIN_JOB=12345678
+squeue -j "$TRAIN_JOB"
+sacct -j "$TRAIN_JOB" --format=JobID,JobName%32,State,Elapsed,ExitCode
+tail -f "ppo-actor-lr-ramp400-${TRAIN_JOB}_0.out"
+python project-files/scripts/validate_actor_lr_ramp400_inputs.py \
+    --phase evaluation --train-job "$TRAIN_JOB"
+sbatch --export=ALL evaluate-actor-lr-ramp400.slurm "$TRAIN_JOB"
+squeue -u "$USER" -o "%.18i %.9P %.24j %.8T %.10M %.6D %R"
+```
+
+The three training tasks each require 4 CPUs and a 6-hour cap. Evaluation uses 1 CPU,
+8 GB, and a 4-hour cap. The preflight runs the dependency guard, `pip check`, the full
+unit suite with zero skips through `project-files/scripts/run_unittest_gate.py`, set
+validation, comprehensive all-seed lineage validation, and the existing-artifact
+SHA-256 collector before submission. The final evaluator
+repeats provenance checks, records candidate checkpoint hashes, evaluates both arms on
+both fresh sets, writes the preregistered paired analysis, and exports all six success
+curves to `training-curves.csv` with their absolute callback steps. Never run these commands
+from an unfiltered Python module environment; the launchers use the established
+`diagnostic_environment.sh` filtering procedure.
+
+## Retrospective yaw description of sustained-BC failures
+
+The existing 63006617 pose file and per-episode JSONs were aligned by episode index and
+checked against each recorded `start_xy`. Across the three policies there are 34 failed
+seed-episodes among 600 evaluations, corresponding to 32 distinct pose indices with at
+least one failure. The descriptive absolute-yaw breakdown is:
+
+| Absolute movable-cube yaw | Test poses (episodes across 3 seeds) | Failures | Failure rate | Failed max stage 2 / 3 | Mean abs movable X / Y offsets (cm) | Mean abs target X / Y offsets (cm) |
+|---|---:|---:|---:|---:|---:|---:|
+| 0–15° inclusive | 71 (213) | 20 | 9.4% | 18 / 2 | 2.84 / 4.64 | 1.98 / 7.22 |
+| >15–30° inclusive | 63 (189) | 10 | 5.3% | 8 / 2 | 2.83 / 3.87 | 1.48 / 6.83 |
+| >30–45° | 66 (198) | 4 | 2.0% | 4 / 0 | 1.99 / 6.94 | 2.65 / 7.11 |
+
+All 34 ended at the 300-step episode limit. Overall, 30 failed episodes reached maximum
+stage 2 and four reached stage 3; no failed episode recorded a non-null physics/reach
+failure reason. Among failures, mean absolute movable offsets were 2.73 cm X and 4.68 cm
+Y; target offsets averaged 1.91 cm X and 7.09 cm Y. These repeated seed-episodes are not
+independent pose contexts, and their distribution does not support a causal claim that
+yaw caused failure. The records contain overall success, maximum stage, timeout/failure
+field, steps, final XY error, and final cube height. Individual terminal predicate flags
+(support, position, height, tilt, speeds, gripper opening, robot clearance) were not
+archived, so they cannot be counted retrospectively. The executable descriptive analysis
+is [`analyze_sustained_bc_yaw_failures.py`](../project-files/scripts/analyze_sustained_bc_yaw_failures.py).

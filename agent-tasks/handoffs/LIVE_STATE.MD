@@ -2,14 +2,15 @@
 
 > Reconcile this file when verified state changes. It is not a session log. Keep experimental evidence in `RESEARCH_JOURNAL.md` only after a run produces new verified results.
 
-## Proposed follow-up — actor LR ramp 400 rollouts (2026-12-01)
+## Implemented follow-up protocol — actor LR ramp 400 rollouts (2026-12-01)
 
 - Scientific basis: analysis commit `cf52d62`; sustained-BC job 63006616 achieved 99%, 96%, 88% on the locked test against 0% matched decay baselines, but the development curve still collapsed near 250k steps. First >=80% development recovery was approximately 1.40M / 1.80M / 3.00M steps.
 - Code audit: `actor_lr_scale=min(1,(k+1)/R)` after the unchanged 100-rollout critic-only phase. With four envs x 512 steps, 100 critic warm-up rollouts end at 204,800; a 400-rollout actor ramp reaches full LR at 1,024,000. BC remains at coefficient/decay 1.0/1.0. All other settings and the 5.12M absolute budget are fixed.
-- Preregistered design: `docs/actor-lr-handover-comparison.md`. It defines early-collapse, absolute-step recovery, common post-ramp stability, and locked-test retention criteria; uses identical 50k absolute training evaluation schedules and final checkpoints only.
-- Reserved fresh pose seeds: 20261212 development (50) and 20261213 locked test (200). They are registered in `AGENTS.md`; sets are not generated or committed yet.
-- Provenance manifest: `experiments/manifests/actor-lr-ramp400-checkpoint-provenance.json`. BC source hashes historically recorded in 63006616 stdout are distinguished from the unarchived PPO checkpoint digests. Rehash existing source/comparator models and normalizers on VSC before future use; append candidate hashes after training. No VSC artifacts or jobs were accessed/submitted here.
-- Before any future submission, extend the sustained-BC validator for 400-rollout metadata and new set seeds; run the pinned runtime guard, clean `pip check`, full unittest suite with zero skips, schedule tests, and miniature 400-ramp BC-to-PPO train/evaluate integration. This is a design only; no launchers/training jobs are implemented or scheduled.
+- Preregistered design and implementation: `docs/actor-lr-handover-comparison.md`. The implementation adds the deterministic set preparer, exact new-set validator, 400-ramp training array, final paired evaluation, curve criteria analyzer, all-seed lineage/artifact validator, and read-only SHA-256 collector. Preregistered criteria and controls are unchanged.
+- Reserved fresh pose seeds: 20261212 development (50) and 20261213 locked test (200). They remain ungenerated and uncommitted; generate and commit them on VSC before preflight/training.
+- Provenance manifest: `experiments/manifests/actor-lr-ramp400-checkpoint-provenance.json`. It separates historical BC-source hashes from prior path-only PPO identity verification. Preflight records new hashes for existing BC, 63006616 sustained and 62909317 decay models/normalizers; final evaluation records candidate hashes. The collector reads checkpoint bytes without modifying them.
+- No VSC artifacts were accessed and no jobs were submitted. Local Python tests, full suite, `pip check`, and simulator miniature could not run because `.venv-aloha` was absent. Windows Subsystem `bash.exe` returned `E_ACCESSDENIED`; Git for Windows `bash -n` passed the four launchers, but Python-driven launcher initialization remains untested. The VSC preflight enforces the pinned runtime, zero-skip unittest suite, artifact/lineage validation, and hashing before scheduling.
+- Retrospective failure audit aligns all 34 failed seed-episodes to archived poses: 20/213 at 0–15° yaw, 10/189 at >15–30°, and 4/198 at >30–45°. All timed out at 300 steps; 30 maxed at stage 2 and four at stage 3; 32 unique pose indices had >=1 failure. Per-predicate terminal flags are absent. Full limitations: `docs/actor-lr-handover-comparison.md` and journal J-027.
 - Curve timestamp audit: stdout evaluation tables omit their own step. `training-curves.csv` and `.svg` now map 102 periodic records to the 50,000-step callback schedule plus final evaluation at 5.12M. This corrects the previous next-rollout timestamp offset without changing curve success values. J-026 records the correction to exact timestamps in J-025.
 
 ## Current verified state — sustained-BC comparison (2026-12-01)
@@ -22,6 +23,7 @@
 - Of 34 seed-episode failures, all timed out at 300 steps; 30 had maximum stage 2 and four stage 3. Yaw bins: 20 <=15°, 10 at 15–30°, four >30°. Mean absolute movable offsets: X 2.73 cm, Y 4.68 cm; target offsets: X 1.91 cm, Y 7.09 cm. Terminal release/contact/open-gripper predicates are absent from archived episode records.
 - Final checkpoint paths and `final` labels are verified, but checkpoint bytes/hashes are not in the archive, so byte-level identity could not be rehashed. No locked-test checkpoint selection/tuning or new experiment submission occurred. Recommended next question: isolate a smoother/longer actor LR hand-over under sustained BC, with fresh preregistered tests.
 - Full evidence and limits: `docs/sustained-bc-comparison.md`, journal J-025.
+
 
 ## Sustained-BC launcher artifact correction (2026-11-30)
 

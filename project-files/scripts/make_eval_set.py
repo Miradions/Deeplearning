@@ -35,6 +35,8 @@ def main():
                         help='random target-cube half-range; nonzero writes 9-value poses')
     parser.add_argument('--target-jitter-y', type=float, default=0.0)
     parser.add_argument('--min-separation', type=float, default=0.10)
+    parser.add_argument('--created', default=None,
+                        help='override the informational creation date (YYYY-MM-DD) for reproducible artifacts')
     args = parser.parse_args()
     if args.n <= 0 or min(args.jitter_x, args.jitter_y, args.yaw) < 0:
         parser.error('n must be positive and jitter/yaw ranges must be nonnegative')
@@ -74,7 +76,7 @@ def main():
                    'Target cube is fixed at StackConfig.target_xyz.')
     payload = {
         'name': args.name,
-        'created': datetime.date.today().isoformat(),
+        'created': args.created or datetime.date.today().isoformat(),
         'description': description,
         'generator': {'seed': args.seed, 'n': args.n, 'centre_xyz': list(cfg.movable_xyz),
                       'jitter_x': args.jitter_x, 'jitter_y': args.jitter_y,
