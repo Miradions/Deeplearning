@@ -1,6 +1,8 @@
 param(
   [string]$Root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path,
-  [string]$Output = (Join-Path (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path 'results/sustained-bc-locked-test-63006617')
+  [string]$Output = (Join-Path (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path 'results/sustained-bc-locked-test-63006617'),
+  [int]$EvalFrequency = 50000,
+  [int]$TrainingTimesteps = 5120000
 )
 $ErrorActionPreference = 'Stop'
 $metrics = @('eval/success_rate','train/bc_coef','train/actor_lr_scale','train/bc_mse','train/explained_variance','train/approx_kl')
@@ -22,21 +24,16 @@ foreach ($seed in 0..2) {
       }
       if ($map.Count) { $map }
     }
+    $evaluationIndex = 0
     for ($i=0; $i -lt $rows.Count; $i++) {
       $r = $rows[$i]
       if (!$r.ContainsKey('success_rate') -or !$r.ContainsKey('episodes')) { continue }
-      $step = $null
-      for ($j=$i+1; $j -lt [Math]::Min($i+4,$rows.Count); $j++) {
-        if ($rows[$j].ContainsKey('total_timesteps')) { $step = [int]$rows[$j]['total_timesteps']; break }
-      }
-      if ($null -eq $step) {
-        # HeldOutEvalCallback performs one last evaluation at training end; it has no
-        # following rollout table, so its environment step is the preceding logged step.
-        for ($j=$i-1; $j -ge [Math]::Max(0,$i-3); $j--) {
-          if ($rows[$j].ContainsKey('total_timesteps')) { $step = [int]$rows[$j]['total_timesteps']; break }
-        }
-      }
-      if ($null -eq $step) { continue }
+      $evaluationIndex++
+      # The callback runs at eval_freq absolute environment steps. Stdout's next
+      # rollout table is not the evaluation timestamp (and can be one rollout later).
+      $scheduledCount = [int][Math]::Floor($TrainingTimesteps / $EvalFrequency)
+      if ($evaluationIndex -le $scheduledCount) { $step = $evaluationIndex * $EvalFrequency }
+      else { $step = $TrainingTimesteps }
       $rec = [ordered]@{arm=$arm;seed=$seed;steps=$step}
       foreach ($m in $metrics) {
         $key = ($m -split '/')[-1]
@@ -44,6 +41,8 @@ foreach ($seed in 0..2) {
       }
       $all.Add([pscustomobject]$rec)
     }
+    $expectedEvaluations = [int][Math]::Floor($TrainingTimesteps / $EvalFrequency) + 1
+    if ($evaluationIndex -ne $expectedEvaluations) { throw "${arm} seed ${seed}: expected $expectedEvaluations eval tables, found $evaluationIndex" }
   }
 }
 New-Item -ItemType Directory -Force -Path $Output | Out-Null
@@ -67,6 +66,11 @@ for ($p=0; $p -lt $specs.Count; $p++) {
   $col=$p%2; $row=[Math]::Floor($p/2); $x0=70+$col*570; $y0=65+$row*270; $w=500; $h=190; $spec=$specs[$p]
   $svg.Add("<text x='$($x0+$w/2)' y='$($y0-12)' text-anchor='middle' font-family='sans-serif' font-size='15'>$($spec.label)</text>")
   $svg.Add("<path d='M $x0 $y0 L $x0 $($y0+$h) L $($x0+$w) $($y0+$h)' fill='none' stroke='#444'/>")
+  foreach ($tick in 0..2) {
+    $value=$spec.max-($spec.max-$spec.min)*$tick/2; $yy=$y0+$h*$tick/2
+    $label=$value.ToString('0.00',[Globalization.CultureInfo]::InvariantCulture)
+    $svg.Add("<line x1='$x0' y1='$yy' x2='$($x0+$w)' y2='$yy' stroke='#ddd' stroke-width='0.7'/><text x='$($x0-7)' y='$($yy+3)' text-anchor='end' font-family='sans-serif' font-size='9'>$label</text>")
+  }
   foreach ($tick in 0..4) { $xx=$x0+$w*$tick/4; $stepLabel=($tick*1.28).ToString('0.00'); $svg.Add("<text x='$xx' y='$($y0+$h+17)' text-anchor='middle' font-family='sans-serif' font-size='10'>$stepLabel</text>") }
   $svg.Add("<text x='$($x0+$w/2)' y='$($y0+$h+34)' text-anchor='middle' font-family='sans-serif' font-size='10'>Environment steps (millions)</text>")
   foreach ($arm in @('decay','sustained')) { foreach ($seed in 0..2) {

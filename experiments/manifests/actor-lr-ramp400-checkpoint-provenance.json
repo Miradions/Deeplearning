@@ -1,0 +1,108 @@
+{
+  "manifest": "actor-lr-ramp400-checkpoint-provenance",
+  "status": "design-only; no new run directories exist",
+  "prepared_from_commit": "cf52d62",
+  "prepared_utc_date": "2026-12-01",
+  "experiment": {
+    "question": "400-rollout actor learning-rate ramp under sustained BC",
+    "candidate_training_array": null,
+    "evaluation_job": null,
+    "candidate_seed_runs": []
+  },
+  "historical_identity_note": "Commit cf52d62 independently matched the six existing final-model paths and normalizer paths to the evaluation summary and confirmed the final_model.zip labels. The archived results do not contain the VSC checkpoint bytes or hashes, so that historical verification is path/label identity only, not byte-level identity.",
+  "hash_policy": "Before training or final evaluation, rehash every listed existing artifact on VSC and record the new digest, UTC timestamp, machine/job context, and sha256sum command output. Do not copy a hash from a different run, local zip, path, or historical identity assertion.",
+  "vsc_project_root": "Resolve $VSC_DATA/deep_learning/project on the VSC host; verify the exact logged run paths below are visible before hashing.",
+  "runs": [
+    {
+      "seed": 0,
+      "role": "bc_source",
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed0_20261126T120134806139Z",
+      "sha256_evidence": "Historically recorded in ppo-sustained-bc-63006616_0.out at training start; current VSC bytes still require rehash.",
+      "artifacts": [
+        {"file": "final_model.zip", "historical_sha256": "7817b8d02eeb97063562a189b17092c93ba25e0557d5914b9ff6479abdbe5717", "vsc_rehash_sha256": null, "vsc_rehash_utc": null},
+        {"file": "vecnormalize.pkl", "historical_sha256": "85ea1acacdf9b1c4350ff8e84692c8c50b1bdeb9f3bd44daa68903d6dffa23e4", "vsc_rehash_sha256": null, "vsc_rehash_utc": null}
+      ]
+    },
+    {
+      "seed": 1,
+      "role": "bc_source",
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed1_20261126T120128959255Z",
+      "sha256_evidence": "Historically recorded in ppo-sustained-bc-63006616_1.out at training start; current VSC bytes still require rehash.",
+      "artifacts": [
+        {"file": "final_model.zip", "historical_sha256": "2633cdf5cfd6869c2dec11dba8dd2d15f72eea5701ffe9c5691faba29fb0bc9f", "vsc_rehash_sha256": null, "vsc_rehash_utc": null},
+        {"file": "vecnormalize.pkl", "historical_sha256": "e4f6a476fbd3e6e04a1d56019708ef42658e49bfed3500a5ac558f25ed8a9632", "vsc_rehash_sha256": null, "vsc_rehash_utc": null}
+      ]
+    },
+    {
+      "seed": 2,
+      "role": "bc_source",
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed2_20261126T120129301756Z",
+      "sha256_evidence": "Historically recorded in ppo-sustained-bc-63006616_2.out at training start; current VSC bytes still require rehash.",
+      "artifacts": [
+        {"file": "final_model.zip", "historical_sha256": "13b7cea9b67d1d54ca253628337741493581faee4d2d7ef69095b18cee778289", "vsc_rehash_sha256": null, "vsc_rehash_utc": null},
+        {"file": "vecnormalize.pkl", "historical_sha256": "7d3baa11dea4e51bce7337b99363c074623438f46940c838af77cae812db0a6b", "vsc_rehash_sha256": null, "vsc_rehash_utc": null}
+      ]
+    },
+    {
+      "seed": 0,
+      "role": "matched_sustained_bc_comparator",
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261130T201917108194Z",
+      "sha256_evidence": "Path and final_model.zip label in job 63006617 results; no archived digest.",
+      "artifacts": [
+        {"file": "final_model.zip", "historical_sha256": null, "vsc_rehash_sha256": null, "vsc_rehash_utc": null},
+        {"file": "vecnormalize.pkl", "historical_sha256": null, "vsc_rehash_sha256": null, "vsc_rehash_utc": null}
+      ]
+    },
+    {
+      "seed": 1,
+      "role": "matched_sustained_bc_comparator",
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261130T201914740074Z",
+      "sha256_evidence": "Path and final_model.zip label in job 63006617 results; no archived digest.",
+      "artifacts": [
+        {"file": "final_model.zip", "historical_sha256": null, "vsc_rehash_sha256": null, "vsc_rehash_utc": null},
+        {"file": "vecnormalize.pkl", "historical_sha256": null, "vsc_rehash_sha256": null, "vsc_rehash_utc": null}
+      ]
+    },
+    {
+      "seed": 2,
+      "role": "matched_sustained_bc_comparator",
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261130T201921498512Z",
+      "sha256_evidence": "Path and final_model.zip label in job 63006617 results; no archived digest.",
+      "artifacts": [
+        {"file": "final_model.zip", "historical_sha256": null, "vsc_rehash_sha256": null, "vsc_rehash_utc": null},
+        {"file": "vecnormalize.pkl", "historical_sha256": null, "vsc_rehash_sha256": null, "vsc_rehash_utc": null}
+      ]
+    },
+    {
+      "seed": 0,
+      "role": "matched_decay_control",
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T120235776692Z",
+      "sha256_evidence": "Path and final_model.zip label in job 63006617 results; no archived digest.",
+      "artifacts": [
+        {"file": "final_model.zip", "historical_sha256": null, "vsc_rehash_sha256": null, "vsc_rehash_utc": null},
+        {"file": "vecnormalize.pkl", "historical_sha256": null, "vsc_rehash_sha256": null, "vsc_rehash_utc": null}
+      ]
+    },
+    {
+      "seed": 1,
+      "role": "matched_decay_control",
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261126T120242468933Z",
+      "sha256_evidence": "Path and final_model.zip label in job 63006617 results; no archived digest.",
+      "artifacts": [
+        {"file": "final_model.zip", "historical_sha256": null, "vsc_rehash_sha256": null, "vsc_rehash_utc": null},
+        {"file": "vecnormalize.pkl", "historical_sha256": null, "vsc_rehash_sha256": null, "vsc_rehash_utc": null}
+      ]
+    },
+    {
+      "seed": 2,
+      "role": "matched_decay_control",
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261126T120242468934Z",
+      "sha256_evidence": "Path and final_model.zip label in job 63006617 results; no archived digest.",
+      "artifacts": [
+        {"file": "final_model.zip", "historical_sha256": null, "vsc_rehash_sha256": null, "vsc_rehash_utc": null},
+        {"file": "vecnormalize.pkl", "historical_sha256": null, "vsc_rehash_sha256": null, "vsc_rehash_utc": null}
+      ]
+    }
+  ],
+  "candidate_artifacts": "Add one run record per seed after job completion; populate SHA-256 for final_model.zip and vecnormalize.pkl from VSC and record RUN_DIR/job ID. Do not fill from best_model.zip."
+}

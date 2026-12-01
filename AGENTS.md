@@ -210,8 +210,10 @@ PIRLNav-style hand-over). `--continue-from RUN` continues a finished run for
 | 20261209 | yaw-failure diagnostic movable-yaw draws (50) — used by job 63003283 |
 | 20261210 | `stack_dev_both_sustained_bc_v1` (50) — reserved for sustained-BC comparison |
 | 20261211 | `stack_test_both_sustained_bc_v1` (200) — reserved fresh locked test for sustained-BC comparison |
+| 20261212 | `stack_dev_both_yaw_actor_ramp400_v1` (50) — reserved for proposed 400-rollout actor LR hand-over comparison |
+| 20261213 | `stack_test_both_yaw_actor_ramp400_v1` (200) — reserved fresh locked test for proposed 400-rollout actor LR hand-over comparison |
 
-Next free seed: 20261212 and above.
+Next free seed: 20261214 and above.
 
 ---
 
@@ -274,13 +276,15 @@ reported by PIRLNav (CVPR 2023).
 
 ---
 
-## 9. Current state and pending work (updated 2026-11-26)
+## 9. Current state and pending work (updated 2026-12-01)
 
 1. **Seed-2 continuation completed (jobs 62901553/62901554):** final development 48/50 (96%), final locked paired test 175/200 (87.5%) versus 1/200 for its preserved baseline. It first reached 80% development success at 3,772,416 total steps and finished at 5,120,000. Both declared thresholds passed for one extended-training seed. Do not present this as equal-budget evidence or as a three-seed result; retain the prior 3.072M-per-seed three-seed results separately. See `agent-tasks/handoffs/RESEARCH_JOURNAL.md` J-008 and `agent-tasks/handoffs/LIVE_STATE.MD`.
-2. **Prepared next experiment, not submitted:** matched zero-yaw vs movable yaw +/-45 degrees while keeping both-cube position randomization, shaped reward and PPO settings fixed. Both arms receive 600 expert episodes, three BC/PPO seeds, 5.12M PPO steps per seed, and share a fresh locked test. Expert gates, independent data seeds, thresholds, stability rule and McNemar comparison are predeclared in `docs/both-random-yaw-comparison.md` (J-009). Run `prepare-both-yaw-eval-sets.sh` on VSC, validate, commit and push all four JSONs to `improving`, then `run-both-yaw-comparison.sh`. No jobs are authorized as submitted by this preparation.
-3. **Reward work is separate:** do not alter reward functions or failure penalties in the yaw comparison. A later experiment may focus on sample efficiency and preventing collapse, with a separate preregistered design.
-4. Remaining research scope includes robot start-pose variation, physical parameter variation, pure-PPO direct-vs-curriculum and sparse-vs-shaped comparisons, and the multi-block tower objective. The teacher presentation is still wanted; `docs/presentation-outline.md` remains an old draft.
-5. Current branch is `improving`; do not work on or push to `main`. Pull `origin/improving` on VSC before running jobs or archiving results.
+2. **Matched yaw comparison completed (jobs 62909311–62909319):** random-yaw PPO scored 0/200 for all three seeds versus 23%, 45.5%, and 17.5% for zero-yaw PPO. The declared viability/stability criteria failed. Preserve the negative finding; see `docs/both-random-yaw-comparison.md` and journal J-010/J-013.
+3. **Sustained-BC comparison completed (jobs 63006616/63006617; archive commit cf52d62):** locked-test successes were 198/200, 192/200, and 176/200 (99%, 96%, 88%) versus 0/200 matched decay controls. All primary criteria and the two-of-three late stability rule passed. Early collapse still occurred near 250k steps; first >=80% development recovery was approximately 1.40M/1.80M/3.00M. See `docs/sustained-bc-comparison.md` and journal J-025/J-026. Curve timestamps were corrected to the absolute 50k callback schedule.
+4. **Next controlled question is designed, not implemented:** increase only the actor LR ramp from 100 to 400 rollouts under sustained BC, preserving 100-rollout critic warm-up, BC sources/normalizers, settings, seeds 0–2, and 5.12M interactions. See `docs/actor-lr-handover-comparison.md`. Seeds 20261212/20261213 are reserved for fresh development/test sets. The provenance manifest is `experiments/manifests/actor-lr-ramp400-checkpoint-provenance.json`; PPO comparator hashes need re-reading on VSC. No new sets, launchers, or jobs exist.
+5. Before any future submission, extend the sustained-BC input validator and miniature train/evaluate tests for the 400-rollout schedule, generate and commit the reserved sets, rehash source/comparator model and normalizer files on VSC, then require the pinned runtime and full zero-skip test gates. Do not select checkpoints on either fresh set.
+6. Remaining research scope includes robot start-pose variation, physical parameter variation, pure-PPO direct-vs-curriculum and sparse-vs-shaped comparisons, and the multi-block tower objective. The teacher presentation is still wanted; `docs/presentation-outline.md` remains an old draft.
+7. Current branch is `improving`; do not work on or push to `main`. Pull `origin/improving` on VSC before running jobs or archiving results.
 
 ---
 ## 10. Known pitfalls (read before running anything)
@@ -336,23 +340,18 @@ reported by PIRLNav (CVPR 2023).
 
 ## 11. How to continue sensibly
 
-1. Read the journal's top pointer and the latest sections (§21–25).
-2. Before another yaw diagnostic, run the pinned runtime guard and complete local regression
-   suite; the batch smoke must pass for both BC and PPO before the full diagnostic.
-3. Finish and record `run-both-fixes.sh` (section 9 above).
-4. If B (gradual hand-over) works, adopt it as the default method-3 schedule and re-check
-   it once on ±4 cm / wide only if time allows; if only A works, report that the original
-   recipe needs more steps as the task grows.
-5. Next scope step: cube rotation (add `spawn_yaw_jitter: 0.785` to a new config, new
-   dev/test sets with `--yaw 0.785` and fresh seeds, demonstrations, BC, method 3).
-6. Keep every new experiment single-factor, pre-declared, evaluated on a fresh test set,
-   and recorded in the journal with job IDs, wall times and the decision.
-7. Job 63003283 completed the yaw-failure diagnostic (J-023). The next prepared test
-   changes only `bc_decay` from 0.99 to 1.0; read `docs/sustained-bc-comparison.md` for
-   the curve-based limitation, thresholds, reserved seeds and user-run submission steps.
-   The fresh evaluation sets are now committed on `improving` (182af25). No sustained-BC
-   training job has been submitted. After pulling, validate the fixed set files on VSC
-   before using the documented launchers. Immediately before
-   submission run `python project-files/scripts/validate_sustained_bc_inputs.py --phase training`;
-   it validates all source artifacts and logged lineage for seeds 0–2 in one pass. See the
-   comparison guide for the evaluation-phase validator command.
+1. Read `agent-tasks/handoffs/LIVE_STATE.MD` and the latest research journal entries J-025/J-026.
+2. The next prepared question is the design-only 400-rollout actor LR hand-over comparison
+   in `docs/actor-lr-handover-comparison.md`. It is not implemented or scheduled.
+3. Before any future implementation/submission, extend the sustained-BC validator for the
+   400-ramp metadata and seeds 20261212/13; generate, validate and commit the fresh sets;
+   hash the existing VSC models and normalizers into the provenance manifest; run the
+   pinned runtime guard and full unittest suite with zero skips, including a miniature
+   400-ramp BC-to-PPO train/evaluate integration.
+4. Preserve the 5.12M absolute budget and compare training recovery on the shared original
+   BC development poses at identical 50k environment-step evaluations. Score final
+   checkpoints only on the fresh sets; never select a checkpoint using them.
+5. Keep every experiment single-factor, predeclared, and recorded with jobs, wall times,
+   hashes, per-seed outcomes, uncertainty, negative findings and limitations.
+6. Work on `improving`; do not push to `main`. Pull the branch on VSC before running jobs
+   or archiving results.

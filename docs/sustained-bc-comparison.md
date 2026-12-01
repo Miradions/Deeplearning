@@ -211,27 +211,36 @@ the same 200 contexts recur across seeds. The inferential unit for the design re
 three training seeds, not 600 independent poses.
 
 The archived `.out` files were parsed into all 103 held-out development evaluations per
-run (every ~50k steps, including the final evaluation), with 618 records total. The full
+run (at 50,000-step intervals through 5.10M, plus the final evaluation at 5.12M), with 618 records total. The full
 curves for evaluation success, BC coefficient, actor LR scale, BC MSE, explained variance,
 and approximate KL are stored in
 [`training-curves.csv`](../results/sustained-bc-locked-test-63006617/training-curves.csv)
 and plotted in
 [`training-curves.svg`](../results/sustained-bc-locked-test-63006617/training-curves.svg).
-They can be regenerated from the tracked SLURM output logs with
+They can be regenerated from the tracked SLURM output logs and the saved 50,000-step eval
+frequency with
 [`export_sustained_bc_curves.ps1`](../project-files/scripts/export_sustained_bc_curves.ps1).
 The held-out development success is measured on the reused original BC development poses;
 it is monitoring evidence, not the locked-test score.
 
-All three sustained runs reproduce the same early collapse pattern. At 251,904 steps,
+All three sustained runs reproduce the same early collapse pattern. At the 250,000-step
+evaluation,
 after the actor LR ramp began, development success was 0/50, 0/50, and 1/50 (2%) for
 seeds 0, 1, and 2. At that point the sustained coefficient was 1.0, actor LR scale was
 0.22, and explained variance was 0.897, 0.774, and 0.902. This is not consistent with an
 initial collapse caused solely by the coefficient decaying, nor does the high explained
 variance support a simple weak-critic explanation. Each run first returned to >=80%
-development success at 1,400,832, 1,800,192, and 3,000,320 steps, respectively. Their
+development success at approximately 1.40M, 1.80M, and 3.00M steps, respectively. Their
 decay baselines remained at 0% on the final development evaluation. Recovery is late and
 seed-dependent; sustained supervision improved the long tail and final retention, but it
 did not prevent the early hand-over collapse.
+
+**Timestamp audit note:** the stdout `eval/` tables do not print their own environment
+step. An initial curve export associated each evaluation with the next rollout's
+`total_timesteps` row, shifting timestamps by up to one 2,048-step rollout. The corrected
+export assigns the callback's configured 50,000-step absolute schedule and the final
+5.12M evaluation; success metrics and conclusions are unchanged. Recovery times above
+refer to the corrected schedule and are intentionally rounded to the evaluation cadence.
 
 The preregistered post-ramp stability criterion was applied to evaluations strictly after
 409,600 steps. The longest consecutive zero-success streaks were 1, 1, and 4 evaluations
@@ -255,7 +264,7 @@ checkpoint identity cannot be independently rehashed from this archive. No locke
 checkpoint selection or tuning was performed.
 
 The next research direction should target the early hand-over, because `bc_decay=1.0`
-improved recovery and final performance without changing the 251,904-step collapse. A
+improved recovery and final performance without changing the 250,000-step collapse. A
 separate preregistered comparison should alter one hand-over factor—most directly, a
 longer or smoother actor LR ramp—while retaining the sustained-BC schedule and all other
 settings. Use fresh development and locked test sets, preserve the current checkpoints,
