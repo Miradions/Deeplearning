@@ -1,0 +1,325 @@
+{
+  "eval_set_sha256": "0ad39b3b38d8c36797c7730b8fc45c0a2caa43db2f6cfe4259a40e163f313a03",
+  "checkpoint": "final",
+  "absolute_evaluation_steps": [
+    50000,
+    100000,
+    150000,
+    200000,
+    250000,
+    300000,
+    350000,
+    400000,
+    450000,
+    500000,
+    550000,
+    600000,
+    650000,
+    700000,
+    750000,
+    800000,
+    850000,
+    900000,
+    950000,
+    1000000,
+    1050000,
+    1100000,
+    1150000,
+    1200000,
+    1250000,
+    1300000,
+    1350000,
+    1400000,
+    1450000,
+    1500000,
+    1550000,
+    1600000,
+    1650000,
+    1700000,
+    1750000,
+    1800000,
+    1850000,
+    1900000,
+    1950000,
+    2000000,
+    2050000,
+    2100000,
+    2150000,
+    2200000,
+    2250000,
+    2300000,
+    2350000,
+    2400000,
+    2450000,
+    2500000,
+    2550000,
+    2600000,
+    2650000,
+    2700000,
+    2750000,
+    2800000,
+    2850000,
+    2900000,
+    2950000,
+    3000000,
+    3050000,
+    3100000,
+    3150000,
+    3200000,
+    3250000,
+    3300000,
+    3350000,
+    3400000,
+    3450000,
+    3500000,
+    3550000,
+    3600000,
+    3650000,
+    3700000,
+    3750000,
+    3800000,
+    3850000,
+    3900000,
+    3950000,
+    4000000,
+    4050000,
+    4100000,
+    4150000,
+    4200000,
+    4250000,
+    4300000,
+    4350000,
+    4400000,
+    4450000,
+    4500000,
+    4550000,
+    4600000,
+    4650000,
+    4700000,
+    4750000,
+    4800000,
+    4850000,
+    4900000,
+    4950000,
+    5000000,
+    5050000,
+    5100000,
+    5120000
+  ],
+  "criteria": {
+    "initial_collapse": {
+      "seed_gains_at_least_20_percentage_points": 0,
+      "material_reduction_pass": false,
+      "seeds_with_minimum_at_most_10_percent": 3,
+      "severe_collapse_persists": true
+    },
+    "recovery": {
+      "seeds_recovered_at_least_20_percent_earlier": 1,
+      "median_treatment_to_control_censored_time_ratio": 1.0833333333333333,
+      "faster_recovery_pass": false,
+      "censoring_note": "Not-reached events are right-censored at 5,120,000 and represented by that budget for preregistered paired ratios."
+    },
+    "training_stability": {
+      "ramp400_seeds_with_zero_streak_at_most_two": 3,
+      "stability_pass": true,
+      "common_window": "strictly after 1,024,000 through 5,120,000 absolute steps"
+    },
+    "final_performance_retention": {
+      "ramp400_seeds_at_least_80_percent": 3,
+      "matched_seeds_no_more_than_10pp_below_control": 3,
+      "retention_pass": true
+    }
+  },
+  "by_seed": {
+    "0": {
+      "ramp400": {
+        "early_window_min_success_rate": 0.0,
+        "early_window_min_successes_out_of_50": 0,
+        "first_recovery_ge_80_percent_step": 2250000,
+        "recovery_time_censored_at_budget": false,
+        "recovery_time_for_preregistered_paired_comparison": 2250000,
+        "longest_zero_success_streak_strictly_after_1024000": 0,
+        "stability_seed_pass": true
+      },
+      "sustained": {
+        "early_window_min_success_rate": 0.0,
+        "early_window_min_successes_out_of_50": 0,
+        "first_recovery_ge_80_percent_step": 1400000,
+        "recovery_time_censored_at_budget": false,
+        "recovery_time_for_preregistered_paired_comparison": 1400000,
+        "longest_zero_success_streak_strictly_after_1024000": 0,
+        "stability_seed_pass": true
+      },
+      "paired": {
+        "early_minimum_gain": 0.0,
+        "collapse_reduction_seed_pass": false,
+        "recovery_time_gain_fraction": -0.6071428571428571,
+        "recovery_seed_pass": false
+      }
+    },
+    "1": {
+      "ramp400": {
+        "early_window_min_success_rate": 0.0,
+        "early_window_min_successes_out_of_50": 0,
+        "first_recovery_ge_80_percent_step": 1950000,
+        "recovery_time_censored_at_budget": false,
+        "recovery_time_for_preregistered_paired_comparison": 1950000,
+        "longest_zero_success_streak_strictly_after_1024000": 0,
+        "stability_seed_pass": true
+      },
+      "sustained": {
+        "early_window_min_success_rate": 0.0,
+        "early_window_min_successes_out_of_50": 0,
+        "first_recovery_ge_80_percent_step": 1800000,
+        "recovery_time_censored_at_budget": false,
+        "recovery_time_for_preregistered_paired_comparison": 1800000,
+        "longest_zero_success_streak_strictly_after_1024000": 0,
+        "stability_seed_pass": true
+      },
+      "paired": {
+        "early_minimum_gain": 0.0,
+        "collapse_reduction_seed_pass": false,
+        "recovery_time_gain_fraction": -0.08333333333333333,
+        "recovery_seed_pass": false
+      }
+    },
+    "2": {
+      "ramp400": {
+        "early_window_min_success_rate": 0.0,
+        "early_window_min_successes_out_of_50": 0,
+        "first_recovery_ge_80_percent_step": 2350000,
+        "recovery_time_censored_at_budget": false,
+        "recovery_time_for_preregistered_paired_comparison": 2350000,
+        "longest_zero_success_streak_strictly_after_1024000": 1,
+        "stability_seed_pass": true
+      },
+      "sustained": {
+        "early_window_min_success_rate": 0.0,
+        "early_window_min_successes_out_of_50": 0,
+        "first_recovery_ge_80_percent_step": 3000000,
+        "recovery_time_censored_at_budget": false,
+        "recovery_time_for_preregistered_paired_comparison": 3000000,
+        "longest_zero_success_streak_strictly_after_1024000": 1,
+        "stability_seed_pass": true
+      },
+      "paired": {
+        "early_minimum_gain": 0.0,
+        "collapse_reduction_seed_pass": false,
+        "recovery_time_gain_fraction": 0.21666666666666667,
+        "recovery_seed_pass": true
+      }
+    }
+  },
+  "final_test": {
+    "0": {
+      "ramp400": {
+        "successes": 194,
+        "rate": 0.97,
+        "wilson95": [
+          0.9361048802675267,
+          0.9861798741692518
+        ]
+      },
+      "sustained": {
+        "successes": 190,
+        "rate": 0.95,
+        "wilson95": [
+          0.9104209437021562,
+          0.9726176509713551
+        ]
+      },
+      "paired": {
+        "only_ramp400": 10,
+        "only_sustained": 6,
+        "exact_mcnemar_p": 0.454498291015625,
+        "rate_difference": 0.020000000000000018,
+        "retention_seed_pass": true
+      }
+    },
+    "1": {
+      "ramp400": {
+        "successes": 198,
+        "rate": 0.99,
+        "wilson95": [
+          0.9642775148038205,
+          0.9972533993962251
+        ]
+      },
+      "sustained": {
+        "successes": 193,
+        "rate": 0.965,
+        "wilson95": [
+          0.9295285391333187,
+          0.9829446753626429
+        ]
+      },
+      "paired": {
+        "only_ramp400": 7,
+        "only_sustained": 2,
+        "exact_mcnemar_p": 0.1796875,
+        "rate_difference": 0.025000000000000022,
+        "retention_seed_pass": true
+      }
+    },
+    "2": {
+      "ramp400": {
+        "successes": 196,
+        "rate": 0.98,
+        "wilson95": [
+          0.9497121344948062,
+          0.9921956998236058
+        ]
+      },
+      "sustained": {
+        "successes": 178,
+        "rate": 0.89,
+        "wilson95": [
+          0.8390720169908702,
+          0.9262280983928396
+        ]
+      },
+      "paired": {
+        "only_ramp400": 21,
+        "only_sustained": 3,
+        "exact_mcnemar_p": 0.0002771615982055664,
+        "rate_difference": 0.08999999999999997,
+        "retention_seed_pass": true
+      }
+    }
+  },
+  "training_curve_artifact": "per-run eval_log.csv; timestamps are callback absolute environment steps",
+  "development_final_descriptive": {
+    "ramp400_s0": {
+      "successes": 50,
+      "episodes": 50,
+      "rate": 1.0
+    },
+    "ramp400_s1": {
+      "successes": 50,
+      "episodes": 50,
+      "rate": 1.0
+    },
+    "ramp400_s2": {
+      "successes": 50,
+      "episodes": 50,
+      "rate": 1.0
+    },
+    "sustained_s0": {
+      "successes": 49,
+      "episodes": 50,
+      "rate": 0.98
+    },
+    "sustained_s1": {
+      "successes": 50,
+      "episodes": 50,
+      "rate": 1.0
+    },
+    "sustained_s2": {
+      "successes": 46,
+      "episodes": 50,
+      "rate": 0.92
+    }
+  },
+  "supported_for_adoption": false,
+  "training_curves_csv": "results/actor-lr-ramp400-locked-test-63025330/training-curves.csv"
+}

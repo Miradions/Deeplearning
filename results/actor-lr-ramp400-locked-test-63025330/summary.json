@@ -1,0 +1,271 @@
+{
+  "eval_set": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/evaluation/stack_test_both_yaw_actor_ramp400_v1.json",
+  "eval_set_sha256": "0ad39b3b38d8c36797c7730b8fc45c0a2caa43db2f6cfe4259a40e163f313a03",
+  "episodes": 200,
+  "checkpoint": "final",
+  "runs": {
+    "ramp400_s0": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261201T160156281542Z",
+      "successes": 194,
+      "rate": 0.97,
+      "wilson95": [
+        0.9361048802675267,
+        0.9861798741692518
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          28,
+          28
+        ],
+        "abs_dy_1.5_3cm": [
+          28,
+          32
+        ],
+        "abs_dy_3_5cm": [
+          36,
+          37
+        ],
+        "abs_dy_5_8cm": [
+          60,
+          61
+        ],
+        "abs_dy_8_plus_cm": [
+          42,
+          42
+        ]
+      }
+    },
+    "sustained_s0": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261130T201917108194Z",
+      "successes": 190,
+      "rate": 0.95,
+      "wilson95": [
+        0.9104209437021562,
+        0.9726176509713551
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          27,
+          28
+        ],
+        "abs_dy_1.5_3cm": [
+          29,
+          32
+        ],
+        "abs_dy_3_5cm": [
+          34,
+          37
+        ],
+        "abs_dy_5_8cm": [
+          59,
+          61
+        ],
+        "abs_dy_8_plus_cm": [
+          41,
+          42
+        ]
+      }
+    },
+    "ramp400_s1": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261201T160152636316Z",
+      "successes": 198,
+      "rate": 0.99,
+      "wilson95": [
+        0.9642775148038205,
+        0.9972533993962251
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          27,
+          28
+        ],
+        "abs_dy_1.5_3cm": [
+          31,
+          32
+        ],
+        "abs_dy_3_5cm": [
+          37,
+          37
+        ],
+        "abs_dy_5_8cm": [
+          61,
+          61
+        ],
+        "abs_dy_8_plus_cm": [
+          42,
+          42
+        ]
+      }
+    },
+    "sustained_s1": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261130T201914740074Z",
+      "successes": 193,
+      "rate": 0.965,
+      "wilson95": [
+        0.9295285391333187,
+        0.9829446753626429
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          27,
+          28
+        ],
+        "abs_dy_1.5_3cm": [
+          31,
+          32
+        ],
+        "abs_dy_3_5cm": [
+          36,
+          37
+        ],
+        "abs_dy_5_8cm": [
+          59,
+          61
+        ],
+        "abs_dy_8_plus_cm": [
+          40,
+          42
+        ]
+      }
+    },
+    "ramp400_s2": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261201T160151513326Z",
+      "successes": 196,
+      "rate": 0.98,
+      "wilson95": [
+        0.9497121344948062,
+        0.9921956998236058
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          28,
+          28
+        ],
+        "abs_dy_1.5_3cm": [
+          31,
+          32
+        ],
+        "abs_dy_3_5cm": [
+          37,
+          37
+        ],
+        "abs_dy_5_8cm": [
+          60,
+          61
+        ],
+        "abs_dy_8_plus_cm": [
+          40,
+          42
+        ]
+      }
+    },
+    "sustained_s2": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261130T201921498512Z",
+      "successes": 178,
+      "rate": 0.89,
+      "wilson95": [
+        0.8390720169908702,
+        0.9262280983928396
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          25,
+          28
+        ],
+        "abs_dy_1.5_3cm": [
+          30,
+          32
+        ],
+        "abs_dy_3_5cm": [
+          36,
+          37
+        ],
+        "abs_dy_5_8cm": [
+          49,
+          61
+        ],
+        "abs_dy_8_plus_cm": [
+          38,
+          42
+        ]
+      }
+    }
+  },
+  "pairwise": {
+    "ramp400_s0__vs__sustained_s0": {
+      "only_first": 10,
+      "only_second": 6,
+      "exact_mcnemar_p": 0.454498291015625
+    },
+    "ramp400_s0__vs__ramp400_s1": {
+      "only_first": 2,
+      "only_second": 6,
+      "exact_mcnemar_p": 0.2890625
+    },
+    "ramp400_s0__vs__sustained_s1": {
+      "only_first": 6,
+      "only_second": 5,
+      "exact_mcnemar_p": 1.0
+    },
+    "ramp400_s0__vs__ramp400_s2": {
+      "only_first": 4,
+      "only_second": 6,
+      "exact_mcnemar_p": 0.75390625
+    },
+    "ramp400_s0__vs__sustained_s2": {
+      "only_first": 21,
+      "only_second": 5,
+      "exact_mcnemar_p": 0.002493917942047119
+    },
+    "sustained_s0__vs__ramp400_s1": {
+      "only_first": 2,
+      "only_second": 10,
+      "exact_mcnemar_p": 0.03857421875
+    },
+    "sustained_s0__vs__sustained_s1": {
+      "only_first": 5,
+      "only_second": 8,
+      "exact_mcnemar_p": 0.5810546875
+    },
+    "sustained_s0__vs__ramp400_s2": {
+      "only_first": 2,
+      "only_second": 8,
+      "exact_mcnemar_p": 0.109375
+    },
+    "sustained_s0__vs__sustained_s2": {
+      "only_first": 21,
+      "only_second": 9,
+      "exact_mcnemar_p": 0.04277394525706768
+    },
+    "ramp400_s1__vs__sustained_s1": {
+      "only_first": 7,
+      "only_second": 2,
+      "exact_mcnemar_p": 0.1796875
+    },
+    "ramp400_s1__vs__ramp400_s2": {
+      "only_first": 4,
+      "only_second": 2,
+      "exact_mcnemar_p": 0.6875
+    },
+    "ramp400_s1__vs__sustained_s2": {
+      "only_first": 21,
+      "only_second": 1,
+      "exact_mcnemar_p": 1.0967254638671875e-05
+    },
+    "sustained_s1__vs__ramp400_s2": {
+      "only_first": 3,
+      "only_second": 6,
+      "exact_mcnemar_p": 0.5078125
+    },
+    "sustained_s1__vs__sustained_s2": {
+      "only_first": 20,
+      "only_second": 5,
+      "exact_mcnemar_p": 0.004077315330505371
+    },
+    "ramp400_s2__vs__sustained_s2": {
+      "only_first": 21,
+      "only_second": 3,
+      "exact_mcnemar_p": 0.0002771615982055664
+    }
+  }
+}
