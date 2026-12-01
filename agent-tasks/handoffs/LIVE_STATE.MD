@@ -2,6 +2,16 @@
 
 > Reconcile this file when verified state changes. It is not a session log. Keep experimental evidence in `RESEARCH_JOURNAL.md` only after a run produces new verified results.
 
+## OOD study implementation (2026-12-01; based on `e8dd745`)
+
+- Evaluation-only implementation is committed in `project-files/scripts/ood_generalization.py`, `project-files/scripts/validate_ood_generalization.py`, `prepare-ood-generalization.sh`, `preflight-ood-generalization.sh`, and `evaluate-ood-generalization.slurm`. No training algorithm or checkpoint path is modified.
+- The deterministic preparer creates shared latent contexts and reference, 1.5x position-only, quarter-turn yaw-symmetry, and combined files for reserved seeds 20261214/15. Whole contexts are rejected across conditions if a range, table/workspace, separation, or IK check fails. The exact independent sets have not been generated on VSC.
+- Evaluation hashes the six final model/normalizer files against existing VSC SHA-256 records, uses frozen original normalizers and deterministic mean actions, evaluates the expert and each policy, and repeats one context per policy/condition for replay verification. Locked evaluation requires the development expert gate to pass.
+- Episode archives include both cubes' full start position/yaw, task-stage step counts, categorized failures, and explicit release/support/robot-clearance/alignment/stability terminal predicates. The paired analysis and archive validator enforce context order, pose identity, file hashes, Wilson intervals, McNemar tests, Holm adjustments, and fixed 10,000-resample context bootstraps.
+- The mini integration fixture initializes SB3 checkpoints and runs the real MuJoCo evaluator without calling PPO training. Local tests could not run because `.venv-aloha` is unavailable; run `bash preflight-ood-generalization.sh` on VSC before evaluating. No VSC jobs were submitted.
+- Physical screen limitation: top-down IK at four pinch points and tabletop/workspace geometry are checked, and solutions within 1e-5 rad of a joint limit are rejected. The prep step does not perform collision simulation. Expert development success is the preregistered feasibility gate; report this limitation.
+- Full workflow and exact VSC commands: [OOD experiment documentation](../../docs/ood-generalization-expansion.md). See research journal J-032.
+
 ## Latest verified experiment and next study (2026-12-01; archive commit 8c3bae5)
 
 - Fast-forwarded `improving` to archive commit 8c3bae5; the two local continuation launcher edits remain untouched.

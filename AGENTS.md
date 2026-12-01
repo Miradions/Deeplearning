@@ -214,8 +214,9 @@ PIRLNav-style hand-over). `--continue-from RUN` continues a finished run for
 | 20261213 | `stack_test_both_yaw_actor_ramp400_v1` (200) — used once by actor LR ramp comparison |
 | 20261214 | OOD position/yaw symmetry master contexts (100 development contexts) — reserved |
 | 20261215 | OOD position/yaw symmetry master contexts (200 locked contexts) — reserved |
+| 20261216 | OOD context-bootstrap analysis RNG only; not a pose/demo seed |
 
-Next free seed: 20261216 and above.
+Next free pose/demo seed: 20261217 and above.
 
 ---
 
@@ -284,7 +285,7 @@ reported by PIRLNav (CVPR 2023).
 2. **Matched yaw comparison completed (jobs 62909311–62909319):** random-yaw PPO scored 0/200 for all three seeds versus 23%, 45.5%, and 17.5% for zero-yaw PPO. The declared viability/stability criteria failed. Preserve the negative finding; see `docs/both-random-yaw-comparison.md` and journal J-010/J-013.
 3. **Sustained-BC comparison completed (jobs 63006616/63006617; archive commit cf52d62):** locked-test successes were 198/200, 192/200, and 176/200 (99%, 96%, 88%) versus 0/200 matched decay controls. All primary criteria and the two-of-three late stability rule passed. Early collapse still occurred near 250k steps; first >=80% development recovery was approximately 1.40M/1.80M/3.00M. See `docs/sustained-bc-comparison.md` and journal J-025/J-026. Curve timestamps were corrected to the absolute 50k callback schedule.
 4. **Actor LR ramp-400 comparison completed (jobs 63025329/63025330; archive commit 8c3bae5):** 100-ramp controls scored 190/200, 193/200, 178/200 (561/600; 93.5%); 400-ramp treatments scored 194/200, 198/200, 196/200 (588/600; 98%). Stability and final retention passed; initial-collapse reduction and faster recovery failed. Combined preregistered adoption is not supported. See `docs/actor-lr-handover-comparison.md` and journal J-030.
-5. **Next design:** `docs/ood-generalization-expansion.md` proposes a 1.5x position OOD evaluation, a separate yaw symmetry/representation stress, and their combination. Seeds 20261214/15 are reserved. It includes the expert, all six final policies, matched contexts, feasibility gates and a training pathway if OOD capability fails. It is design-only; no sets or jobs have been created.
+5. **Next study implementation:** `docs/ood-generalization-expansion.md` and `project-files/scripts/ood_generalization.py` implement the 1.5x position OOD evaluation, separate yaw symmetry/representation stress, and combined condition. Seeds 20261214/15 remain reserved; sets are not yet generated on VSC. The implementation covers all six final policies, expert gating, provenance, episode-level terminal predicates, analysis, tests and VSC commands. No jobs have been submitted.
 6. Do not select or tune checkpoints using the locked actor-ramp test. For any future OOD work, generate and commit its fresh derived sets before evaluation, rehash the existing artifacts read-only, and use only development data for any later decisions.
 7. Remaining research scope includes robot start-pose variation, physical parameter variation, pure-PPO direct-vs-curriculum and sparse-vs-shaped comparisons, and the multi-block tower objective. The teacher presentation is still wanted; `docs/presentation-outline.md` remains an old draft.
 7. Current branch is `improving`; do not work on or push to `main`. Pull `origin/improving` on VSC before running jobs or archiving results.
@@ -347,14 +348,13 @@ reported by PIRLNav (CVPR 2023).
 2. The actor LR ramp-400 comparison is complete and its combined preregistered adoption
    criterion was not supported. Preserve both that conclusion and the 98% treatment result;
    do not resubmit it or alter its historical criteria.
-3. The next work is the design-only OOD generalization study in
-   `docs/ood-generalization-expansion.md`. Seeds 20261214/15 are reserved for matched
-   development/locked master contexts but have not been generated. No training or evaluation
-   jobs are authorized by that design yet.
-4. Before any future set generation, verify physical feasibility across the full declared
-   range using the pinned MuJoCo/IK runtime and the scripted expert; preserve all contexts
-   once locked. The OOD protocol includes its own expert and policy criteria, provenance,
-   artifact validation and resource estimates.
+3. The OOD evaluation implementation is committed in `project-files/scripts/ood_generalization.py`,
+   `project-files/scripts/validate_ood_generalization.py`, and `evaluate-ood-generalization.slurm`.
+   Seeds 20261214/15 remain reserved; sets have not been generated on VSC. Do not schedule
+   anything unless the user explicitly asks.
+4. On VSC, use the exact Bash preparation, commit, preflight, development-gate, and locked
+   evaluation sequence in `docs/ood-generalization-expansion.md`. The locked evaluator
+   requires development expert feasibility >=90% in both expanded-position conditions.
 5. Keep every experiment single-factor, predeclared, and recorded with jobs, wall times,
    hashes, per-seed outcomes, uncertainty, negative findings and limitations.
 6. Work on `improving`; do not push to `main`. Pull the branch on VSC before running jobs

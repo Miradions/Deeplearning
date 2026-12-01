@@ -36,13 +36,14 @@ separation. Proposed position expansion multiplies each of these four half-range
 | Target Y | [0.400, 0.600] | **[0.350, 0.650]** |
 
 The configured commanded pinch box is X [0, 0.32], Y [0.32, 0.68], Z [0.018, 0.25] m.
-Including the 2 cm cube half-edge, every proposed cube footprint remains inside that box:
-the nearest Y footprint edges are 0.33 and 0.67 m, the movable X footprint is 0.105 to
-0.295 m, and the target X footprint is 0 to 0.16 m. The tabletop mesh bounds in world
-coordinates are approximately X [-0.610, 0.610], Y [0.219, 0.981] m, so the proposed
-objects remain on the table. These geometric checks make the 1.5x ranges plausible, but
-the commanded pinch box is not a proof of the robot's exact joint-limited reachable
-volume.
+All proposed cube centres (used as the grasp and place pinch targets) lie inside this
+box, and the tabletop mesh bounds in world coordinates are approximately X
+[-0.610, 0.610], Y [0.219, 0.981] m. A yaw-rotated square's axis-aligned footprint
+half-extent is `0.02*(|cos(yaw)|+|sin(yaw)|)`, up to 2.83 cm; therefore a footprint near
+the proposed low-X boundary can extend beyond the pinch-centre box. The implementation
+checks the pinch target against the workspace and the full rotated footprint against the
+table. It does not treat the pinch workspace as a collision-free cube-volume guarantee.
+Exact joint reach and collisions remain physical feasibility questions.
 
 Before generating or locking any OOD set, run the pinned MuJoCo/IK runtime over every
 candidate pose and verify the grasp hover, cube-centre approach, and target approach are
@@ -186,9 +187,79 @@ of ramp. If the expert gate fails at the proposed boundaries, improve and valida
 expert's reach/waypoint strategy or reduce the range before collecting the broad corpus;
 do not label teacher failures as model generalization failures.
 
-## Status
+## Implementation and VSC procedure
 
-Reserved OOD master-context seeds: 20261214 development and 20261215 locked. No files have
-been generated, no VSC data has been read, no model/checkpoint or locked set was modified,
-and no job has been submitted. The established preparation, preflight, and archive
-procedures will be reused when the evaluation package is implemented.
+Implementation is committed on `improving` (see the current live handoff for its commit).
+The package is evaluation-only: [the OOD runner](../project-files/scripts/ood_generalization.py)
+prepares and validates sets, scores the expert and six final policies, and computes the
+predeclared analysis; [the input/archive validator](../project-files/scripts/validate_ood_generalization.py)
+checks committed sets, all six SHA-256 identities, output completeness, and full episode
+records. The unit suite includes a miniature real MuJoCo evaluation with initialized SB3
+policy archives. It never calls PPO training.
+
+Preparation uses reserved seeds 20261214 (100 development contexts) and 20261215 (200
+locked contexts). It derives each condition from common normalized position/yaw draws,
+balances positive and negative 90-degree aliases, rejects a context across all conditions
+if any workspace/table/minimum-separation/IK screen fails, and preserves rejection counts.
+The IK screen checks four top-down grasp/hover/place points at <=1 mm residual and rejects
+solutions within 1e-5 rad of a joint limit; it does not simulate collision clearance. The scripted expert is
+then evaluated on development. The locked launcher refuses to start unless the saved
+development analysis passes the >=90% expert gate in both position-only and combined
+conditions. No contexts are removed based on policy outcomes.
+
+On VSC, from `$VSC_DATA/deep_learning/project`, use Bash explicitly; no executable-bit
+change is needed:
+
+```bash
+cd "$VSC_DATA/deep_learning/project"
+git pull --ff-only origin improving
+unset SLURM_GET_USER_ENV SLURM_EXPORT_ENV
+bash prepare-ood-generalization.sh
+git add project-files/evaluation/ood-generalization-v1
+git commit -m "Add matched OOD generalization evaluation sets"
+git push origin improving
+bash preflight-ood-generalization.sh
+sbatch --export=ALL evaluate-ood-generalization.slurm development project-files/evaluation/ood-generalization-v1
+squeue -u "$USER" -o "%.18i %.9P %.24j %.8T %.10M %.6D %R"
+# After the development job completes, validate/review and commit its result archive.
+DEV_JOB=12345678
+squeue -j "$DEV_JOB"
+sacct -j "$DEV_JOB" --format=JobID,JobName%32,State,Elapsed,ExitCode
+tail -f "ood-generalization-${DEV_JOB}.out"
+git pull --ff-only origin improving
+git add "results/ood-generalization-development-${DEV_JOB}"
+git commit -m "Archive OOD development feasibility evaluation"
+git push origin improving
+# Submit the locked test only when the development expert gate passed.
+DEV_ANALYSIS="results/ood-generalization-development-${DEV_JOB}/analysis.json"
+sbatch --export=ALL evaluate-ood-generalization.slurm locked project-files/evaluation/ood-generalization-v1 "$DEV_ANALYSIS"
+LOCK_JOB=23456789
+squeue -j "$LOCK_JOB"
+sacct -j "$LOCK_JOB" --format=JobID,JobName%32,State,Elapsed,ExitCode
+tail -f "ood-generalization-${LOCK_JOB}.out"
+# After successful validation, archive results using the project workflow.
+git pull --ff-only origin improving
+git add "results/ood-generalization-locked-${LOCK_JOB}"
+git commit -m "Archive OOD generalization evaluation"
+git push origin improving
+```
+
+The evaluator resolves final model and normalizer paths from the committed VSC provenance
+snapshot, rehashes them against the recorded SHA-256 values, loads saved normalizers frozen,
+uses deterministic actor means, and repeats one context per policy/condition to verify
+determinism. Each episode stores the full nine-value initial pose, stage-step counts,
+failure mechanism, and terminal release/support/robot-clearance/alignment/stability
+predicates. The archive validator and analysis run automatically in each Slurm task.
+Evaluation is limited to the exact final checkpoints in the provenance file; no best model
+or checkpoint-selection path exists.
+
+The analysis bootstrap seed is fixed at 20261216 (analysis-only, not a pose-set seed),
+with 10,000 context-cluster resamples. It reports Wilson intervals, paired discordances
+and exact McNemar tests, Holm-adjusted ramp and equivalence comparisons, stage and failure
+counts, terminal predicates, and matched bootstrap intervals. The scientific thresholds
+and decision rules above are unchanged.
+
+No OOD pose files have yet been generated on VSC, no OOD evaluation has run, and no model,
+checkpoint, or prior locked evaluation set has been modified. Local tests could not be
+executed on the implementation host because its pinned `.venv-aloha` Python runtime is
+unavailable; run the zero-skip unittest gate and miniature MuJoCo fixture in preflight.

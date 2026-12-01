@@ -1,0 +1,127 @@
+"""Regression and small real-simulator integration tests for OOD evaluation."""
+from __future__ import annotations
+
+import copy
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import numpy as np
+import yaml
+
+PROJECT_FILES = Path(__file__).resolve().parents[1]
+ROOT = PROJECT_FILES.parent
+sys.path.insert(0, str(PROJECT_FILES))
+
+from agents.common import load_config, make_env_fn, make_stack_config  # noqa: E402
+from scripts import ood_generalization as ood  # noqa: E402
+from scripts.validate_ood_generalization import validate_archive  # noqa: E402
+
+
+class OODGeneralizationTests(unittest.TestCase):
+    def test_matched_conditions_scale_positions_and_apply_c4_yaw_alias(self):
+        cfg = make_stack_config(load_config(ood.BASE_CONFIG)['env'])
+        latent = {'movable_dx': .01, 'movable_dy': -.02, 'target_dx': -.015,
+                  'target_dy': .025, 'phi': .2, 'shift_sign': -1}
+        poses = ood._condition_poses(latent, cfg)
+        np.testing.assert_allclose(poses['reference'][:3], poses['yaw_symmetry_only'][:3])
+        np.testing.assert_allclose(poses['position_only'][:3], poses['combined'][:3])
+        self.assertAlmostEqual(poses['position_only'][0] - cfg.movable_xyz[0],
+                               1.5 * (poses['reference'][0] - cfg.movable_xyz[0]))
+        for alias, base in (('yaw_symmetry_only', 'reference'), ('combined', 'position_only')):
+            delta = (ood.yaw_from_quaternion(poses[alias][3:7]) -
+                     ood.yaw_from_quaternion(poses[base][3:7]) + np.pi) % (2 * np.pi) - np.pi
+            self.assertAlmostEqual(delta, -np.pi / 2)
+            self.assertAlmostEqual(abs(delta) % (np.pi / 2), 0.0)
+
+    def test_workspace_separation_and_rotated_footprint_are_checked(self):
+        cfg = make_stack_config(load_config(ood.BASE_CONFIG)['env'])
+        good = ood.make_pose(.20, .50, .08, .50, .0)
+        self.assertEqual(ood._range_check(good, cfg, 1.0), (True, None))
+        too_close = ood.make_pose(.17, .50, .08, .50, .0)
+        self.assertEqual(ood._range_check(too_close, cfg, 1.0), (False, 'minimum_separation'))
+        edge = ood.make_pose(.20, .50, -.001, .50, np.pi / 4)
+        ok, reason = ood._in_workspace_and_table(edge, cfg)
+        self.assertFalse(ok)
+        self.assertEqual(reason, 'target_pinch_outside_workspace')
+        self.assertAlmostEqual(ood.footprint_half_extent(np.pi / 4, .04), np.sqrt(2) * .02)
+
+    def test_holm_is_monotone_and_capped(self):
+        adjusted = ood.holm([.001, .02, .5, .01])
+        self.assertEqual(len(adjusted), 4)
+        self.assertTrue(all(0 <= p <= 1 for p in adjusted))
+        self.assertGreaterEqual(adjusted[0], .001)
+        self.assertLessEqual(adjusted[0], adjusted[1] + adjusted[2] + adjusted[3])
+
+    def test_miniature_end_to_end_evaluation_writes_full_pose_and_terminal_predicates(self):
+        """Use a tiny real MuJoCo task and initialized SB3 policies; never call learn()."""
+        import torch
+        from stable_baselines3 import PPO
+        from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
+
+        with tempfile.TemporaryDirectory() as temp:
+            temp = Path(temp)
+            config = load_config(ood.BASE_CONFIG)
+            config['env']['max_steps'] = 1
+            config_path = temp / 'mini-config.yaml'
+            config_path.write_text(yaml.safe_dump(config, sort_keys=False), encoding='utf-8')
+            data_dir = temp / 'sets'
+            data_dir.mkdir()
+            with mock.patch.dict(ood.SPLITS, {'development': (1234, 2)}):
+                ood.prepare_split('development', data_dir, config_path)
+                env_cfg = make_stack_config(config['env'])
+                vec = VecNormalize(DummyVecEnv([make_env_fn(env_cfg)]), norm_obs=True,
+                                   norm_reward=False, clip_obs=10.0)
+                torch.set_num_threads(1)
+                model = PPO('MlpPolicy', vec, n_steps=2, batch_size=2, n_epochs=1,
+                            policy_kwargs={'net_arch': [16, 16]}, seed=19, device='cpu', verbose=0)
+                source = temp / 'source'
+                source.mkdir()
+                model.save(source / 'final_model')
+                vec.training = False
+                vec.save(str(source / 'vecnormalize.pkl'))
+                vec.close()
+                runs, records100, records400 = {}, [], []
+                for ramp in (100, 400):
+                    for seed in range(3):
+                        run = temp / f'ramp{ramp}_s{seed}'
+                        run.mkdir()
+                        shutil.copyfile(source / 'final_model.zip', run / 'final_model.zip')
+                        shutil.copyfile(source / 'vecnormalize.pkl', run / 'vecnormalize.pkl')
+                        runs[f'ramp{ramp}_s{seed}'] = run
+                        record = {'role': ('matched_sustained_bc_comparator' if ramp == 100
+                                           else 'candidate_actor_lr_ramp400'),
+                                  'seed': seed, 'run_dir': str(run),
+                                  'artifacts': {name: {'sha256': ood.sha256(run / name),
+                                                       'bytes': (run / name).stat().st_size}
+                                                for name in ('final_model.zip', 'vecnormalize.pkl')}}
+                        (records100 if ramp == 100 else records400).append(record)
+                provenance = temp / 'provenance.json'
+                provenance.write_text(json.dumps({'records': records100,
+                                                  'candidate_records': records400}), encoding='utf-8')
+                output = temp / 'mini-output'
+                with mock.patch.object(PPO, 'learn', side_effect=AssertionError('evaluation must not train')):
+                    report = ood.evaluate_split(data_dir, 'development', output, runs, provenance,
+                                                config_path=config_path)
+                self.assertEqual(len(report['episode_files']), 28)
+                for path in output.glob('development_*.json'):
+                    payload = json.loads(path.read_text(encoding='utf-8'))
+                    self.assertEqual(len(payload['episodes']), 2)
+                    for episode in payload['episodes']:
+                        self.assertEqual(len(episode['initial_pose']['values']), 9)
+                        terminal = episode['terminal_predicates']
+                        self.assertTrue({'release', 'support', 'robot_clearance', 'alignment',
+                                         'stability', 'success_detector'}.issubset(terminal))
+                        self.assertEqual(episode['initial_pose']['target_yaw_rad'], 0.0)
+                self.assertTrue(validate_archive(output, 'development', data_dir)['pass'])
+                analysis = ood.analyze_archive(output, 'development')
+                self.assertEqual(analysis['contexts'], 2)
+                self.assertIn('position_capability_ramp400', analysis['criteria'])
+
+
+if __name__ == '__main__':
+    unittest.main()
