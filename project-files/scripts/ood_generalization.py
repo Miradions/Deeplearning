@@ -62,6 +62,18 @@ def quat_yaw(yaw: float) -> list[float]:
     return [round(float(v), 10) for v in q]
 
 
+def c4_yaw_distance(angle: float) -> float:
+    """Distance from an angle to its nearest square-symmetry rotation."""
+    quarter_turn = math.pi / 2
+    nearest = round(angle / quarter_turn) * quarter_turn
+    return abs(angle - nearest)
+
+
+def angular_distance(angle: float, reference: float) -> float:
+    """Smallest signed-angle distance, robust at the +/- pi wrap boundary."""
+    return abs(math.remainder(angle - reference, 2 * math.pi))
+
+
 def footprint_half_extent(yaw: float, edge: float) -> float:
     """Axis-aligned half extent of a yaw-rotated square cube footprint."""
     return edge / 2 * (abs(math.cos(yaw)) + abs(math.sin(yaw)))
@@ -105,7 +117,7 @@ def _range_check(pose, cfg, scale: float) -> tuple[bool, str | None]:
         return False, 'target_outside_range'
     yaw = yaw_from_quaternion([qw, qx, qy, qz])
     # Rotation aliases must be geometry-equivalent under the square's C4 symmetry.
-    canonical = (yaw + math.pi / 4) % (math.pi / 2) - math.pi / 4
+    canonical = yaw - round(yaw / (math.pi / 2)) * (math.pi / 2)
     if abs(canonical) > math.pi / 4 + 1e-8:
         return False, 'invalid_yaw_symmetry_reduction'
     if math.hypot(x - tx, y - ty) < cfg.min_cube_separation - 1e-8:
@@ -294,10 +306,11 @@ def validate_split(data_dir: Path, split: str, config_path: Path = BASE_CONFIG) 
             # Validate equivalent cube geometry: shifted poses differ by exactly a quarter turn.
             yaw = yaw_from_quaternion(pose[3:7])
             phi = item['latent']['phi']
-            delta = (yaw - phi + math.pi) % (2 * math.pi) - math.pi
             expected_delta = item['latent']['shift_sign'] * math.pi / 2 if condition in SHIFTED else 0.0
-            if not math.isclose(delta, expected_delta, abs_tol=1e-7):
+            if angular_distance(yaw, phi + expected_delta) > 1e-7:
                 raise ValueError(f'{condition}: yaw does not match canonical yaw / signed quarter-turn alias')
+            if c4_yaw_distance(yaw - phi) > 1e-7:
+                raise ValueError(f'{condition}: yaw is not equivalent under C4 symmetry')
     signs = [c['latent']['shift_sign'] for c in master['contexts']]
     if abs(signs.count(1) - signs.count(-1)) > 1:
         raise ValueError(f'{split}: yaw alias signs are not balanced')

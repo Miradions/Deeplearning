@@ -296,6 +296,13 @@
 - **Validation/testing:** added comprehensive set/provenance/archive preflight and a miniature real MuJoCo evaluation using initialized SB3 policies without calling `learn()`. Local Python/test execution was unavailable because this host has no `.venv-aloha` Python. The pinned VSC zero-skip unittest gate and miniature fixture remain to be run before evaluation submission.
 - **Limits/status:** the IK preparation screen covers commanded pinch workspace, table footprint, rejects solutions within 1e-5 rad of a joint limit, and checks four grasp/hover/place points at <=1 mm residual; it does not simulate collision clearance. Expert feasibility is measured on development before allowing locked evaluation. No OOD set has yet been generated on VSC, no model/checkpoint or prior locked set was modified, and no job/training run was started. Commands and residual limits are in `docs/ood-generalization-expansion.md`.
 
+### J-033 — Fix C4 yaw symmetry floating-point boundary validation
+
+- **Date / basis:** 2026-12-01; VSC preflight at commit `2e7e111` reported 59/60 tests passing. One C4 alias assertion used floating-point modulo and returned a remainder within 9.11e-11 rad of pi/2 at the modulo boundary.
+- **Correction:** replaced the test's modulo assertion with distance to the nearest integer multiple of pi/2. Audited production OOD range checking and split validation; they also used modulo reductions. They now use nearest-quarter-turn distance and circular angular distance, including a direct C4-equivalence check.
+- **Regression coverage:** tests cover positive/negative quarter-turn offsets, encoded yaw values immediately on both sides of ±45-degree boundaries, generated signed aliases for both signs, and a genuinely invalid yaw offset. Generated conditions still apply exactly the preregistered signed ±90-degree transformation, modulo quaternion encoding precision.
+- **Scope / status:** no condition, distribution, seed, criterion, checkpoint, reserved evaluation set, or training launcher changed. The two continuation launcher edits remain user changes. No job was submitted. Python tests could not run locally because this host has no `.venv-aloha` Python; the VSC preflight is required to execute the regression suite.
+
 ## Future entry template (copy only when evidence exists)
 
 ### J-NNN — Short research finding

@@ -1,5 +1,11 @@
 # LIVE_STATE.MD — operational snapshot
 
+## OOD C4 boundary fix (2026-12-01)
+
+- Fixed the modulo-boundary assertion reported by the VSC preflight: nearest-quarter-turn distance is used in the regression, and the OOD generator/validator now use robust nearest-C4 and circular-angle checks.
+- Added coverage for both signed quarter turns, yaw values immediately above/below ±45° boundaries, generated aliases for both signs, and an invalid yaw transformation. No pose-generation inputs, reserved sets, criteria, checkpoints, or training launchers changed.
+- No jobs submitted. This host has no `.venv-aloha` Python, so the Python regression and full preflight must run on VSC. Journal J-033 records the correction.
+
 > Reconcile this file when verified state changes. It is not a session log. Keep experimental evidence in `RESEARCH_JOURNAL.md` only after a run produces new verified results.
 
 ## OOD study implementation (2026-12-01; based on `e8dd745`)

@@ -36,7 +36,42 @@ class OODGeneralizationTests(unittest.TestCase):
             delta = (ood.yaw_from_quaternion(poses[alias][3:7]) -
                      ood.yaw_from_quaternion(poses[base][3:7]) + np.pi) % (2 * np.pi) - np.pi
             self.assertAlmostEqual(delta, -np.pi / 2)
-            self.assertAlmostEqual(abs(delta) % (np.pi / 2), 0.0)
+            self.assertAlmostEqual(ood.c4_yaw_distance(delta), 0.0)
+
+    def test_c4_yaw_distance_handles_signed_offsets_and_symmetry_boundaries(self):
+        quarter_turn = np.pi / 2
+        tolerance = 1e-7
+        for offset in (-quarter_turn, quarter_turn, -2 * quarter_turn, 2 * quarter_turn):
+            self.assertLessEqual(ood.c4_yaw_distance(offset), tolerance)
+
+        # Rounding quaternion components can put these just to either side of
+        # the +/-45-degree canonical boundary. Both remain valid C4 aliases.
+        epsilon = 1e-12
+        for boundary in (np.pi / 4 - epsilon, np.pi / 4 + epsilon,
+                         -np.pi / 4 - epsilon, -np.pi / 4 + epsilon):
+            for offset in (-quarter_turn, quarter_turn):
+                encoded = ood.yaw_from_quaternion(ood.quat_yaw(boundary + offset))
+                self.assertLessEqual(ood.angular_distance(encoded, boundary + offset), tolerance)
+                self.assertLessEqual(ood.c4_yaw_distance(encoded - boundary), tolerance)
+
+        invalid = quarter_turn + 1e-4
+        self.assertGreater(ood.c4_yaw_distance(invalid), tolerance)
+        self.assertGreater(ood.angular_distance(.2 + invalid, .2 + quarter_turn), tolerance)
+
+    def test_generated_yaw_aliases_are_exact_signed_c4_transformations(self):
+        cfg = make_stack_config(load_config(ood.BASE_CONFIG)['env'])
+        for sign in (-1, 1):
+            latent = {'movable_dx': 0.0, 'movable_dy': 0.0, 'target_dx': 0.0,
+                      'target_dy': 0.0, 'phi': np.pi / 4 - 1e-12,
+                      'shift_sign': sign}
+            poses = ood._condition_poses(latent, cfg)
+            for shifted, canonical in (('yaw_symmetry_only', 'reference'),
+                                       ('combined', 'position_only')):
+                yaw = ood.yaw_from_quaternion(poses[shifted][3:7])
+                base_yaw = ood.yaw_from_quaternion(poses[canonical][3:7])
+                expected = base_yaw + sign * np.pi / 2
+                self.assertLessEqual(ood.angular_distance(yaw, expected), 1e-7)
+                self.assertLessEqual(ood.c4_yaw_distance(yaw - base_yaw), 1e-7)
 
     def test_workspace_separation_and_rotated_footprint_are_checked(self):
         cfg = make_stack_config(load_config(ood.BASE_CONFIG)['env'])
