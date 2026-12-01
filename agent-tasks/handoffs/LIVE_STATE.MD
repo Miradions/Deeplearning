@@ -2,6 +2,13 @@
 
 > Reconcile this file when verified state changes. It is not a session log. Keep experimental evidence in `RESEARCH_JOURNAL.md` only after a run produces new verified results.
 
+## Miniature schedule correction (2026-12-01)
+
+- The actor LR ramp does not prolong critic warm-up: warm-up ends solely when `rollouts_trained` reaches `critic_warmup_rollouts`; the ramp only scales actor LR afterward. Production remains 100 critic-only rollouts and the preregistered actor ramp remains 400.
+- Root cause of the reported all-warm-up miniature: its explicit `train_from_bc` argument was `total_timesteps=8`, despite the temporary config saying 202. With 2-step rollouts this only makes four PPO updates, all inside the 100-rollout warm-up. At commit `9478e74`, the old fixture passed warm-up=1/ramp=1, so it only demonstrated the short legacy schedule.
+- The fixture now requests 1,002 steps: 100 warm-up updates, 400 ramp updates, and one full-rate post-ramp update. It asserts zero BC coefficient and no finite MSE during warm-up, then coefficient 1.0, finite BC MSE, and the complete actor LR schedule. No protocol criteria, training settings, checkpoints, or evaluation sets changed.
+- Python test execution is still unavailable on this local host; the repaired miniature must run in the pinned VSC preflight. No jobs were submitted. See journal J-028 and [the actor hand-over protocol](../../docs/actor-lr-handover-comparison.md).
+
 ## Implemented follow-up protocol — actor LR ramp 400 rollouts (2026-12-01)
 
 - Scientific basis: analysis commit `cf52d62`; sustained-BC job 63006616 achieved 99%, 96%, 88% on the locked test against 0% matched decay baselines, but the development curve still collapsed near 250k steps. First >=80% development recovery was approximately 1.40M / 1.80M / 3.00M steps.

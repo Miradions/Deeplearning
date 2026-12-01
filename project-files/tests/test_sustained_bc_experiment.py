@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import hashlib
 import csv
+import math
 import os
 import shutil
 import sys
@@ -321,9 +322,11 @@ class SustainedBCExperimentTests(unittest.TestCase):
             eval_path.write_text(json.dumps(eval_data), encoding='utf-8')
             config = load_config(PROJECT_FILES / 'configs' / 'bc_stack_both_yaw.yaml')
             config['env']['max_steps'] = 2
-            # Exercise the complete fixed 100-rollout critic warm-up. With 2-step
-            # rollouts this miniature uses 202 interactions and one actor update.
-            config['train'].update(n_envs=1, vec_env='dummy', total_timesteps=202, device='cpu')
+            # Exercise the full production schedule: 100 critic-only rollouts,
+            # all 400 actor-LR ramp rollouts, and one full-rate actor update.
+            # At two interactions per rollout this requires 1,002 steps.
+            mini_timesteps = 2 * (100 + 400 + 1)
+            config['train'].update(n_envs=1, vec_env='dummy', total_timesteps=mini_timesteps, device='cpu')
             config['ppo'].update(n_steps=2, batch_size=2, n_epochs=1)
             config['eval'].update(path=str(eval_path), episodes=1, freq=10000)
             config_path_text = yaml.safe_dump(config, sort_keys=False)
@@ -380,7 +383,7 @@ class SustainedBCExperimentTests(unittest.TestCase):
             }), encoding='utf-8')
 
             output = train_from_bc(
-                bc_run, seed=0, total_timesteps=8, init_std=0.3,
+                bc_run, seed=0, total_timesteps=mini_timesteps, init_std=0.3,
                 critic_warmup_rollouts=100, actor_lr_ramp_rollouts=400,
                 bc_coef=1.0, bc_decay=1.0, bc_batch_size=2, run_dir=root / 'ppo-sustained')
             metadata = json.loads((output / 'metadata.json').read_text(encoding='utf-8'))
@@ -393,8 +396,21 @@ class SustainedBCExperimentTests(unittest.TestCase):
                              hashlib.sha256((bc_run / 'vecnormalize.pkl').read_bytes()).hexdigest())
             with (output / 'progress.csv').open(encoding='utf-8') as handle:
                 progress = list(csv.DictReader(handle))
-            self.assertEqual(float(progress[-1]['train/bc_coef']), 1.0)
-            self.assertAlmostEqual(float(progress[-1]['train/actor_lr_scale']), 1 / 400)
+            self.assertEqual(len(progress), 501)
+            warmup_rows = progress[:100]
+            actor_rows = progress[100:]
+            self.assertTrue(all(int(float(row['train/critic_warmup'])) == 1 for row in warmup_rows))
+            self.assertTrue(all(float(row['train/actor_lr_scale']) == 0.0 for row in warmup_rows))
+            self.assertTrue(all(float(row['train/bc_coef']) == 0.0 for row in warmup_rows))
+            self.assertTrue(all(math.isnan(float(row['train/bc_mse'])) for row in warmup_rows))
+            self.assertTrue(all(int(float(row['train/critic_warmup'])) == 0 for row in actor_rows))
+            self.assertTrue(all(float(row['train/bc_coef']) == 1.0 for row in actor_rows))
+            self.assertTrue(all(math.isfinite(float(row['train/bc_mse'])) for row in actor_rows))
+            expected_scales = [min(1.0, update / 400) for update in range(1, 402)]
+            actual_scales = [float(row['train/actor_lr_scale']) for row in actor_rows]
+            for actual, expected in zip(actual_scales, expected_scales):
+                self.assertAlmostEqual(actual, expected)
+            self.assertEqual(actual_scales[-1], 1.0)
             self.assertTrue((output / 'final_model.zip').is_file())
             self.assertTrue((output / 'vecnormalize.pkl').is_file())
             output_hashes = {

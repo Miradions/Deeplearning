@@ -185,10 +185,14 @@ Require the pinned dependency guard, clean `pip check`, and the complete test su
 zero skips. Add and run tests that cover the exact 400-step scale sequence, unchanged
 actor/log-std through 100 critic-only rollouts, 400-rollout ramp completion at 1.024M,
 continued BC coefficient 1.0, correct absolute eval timestamps, artifact/lineage checks,
-and final-only paired evaluation. Run the existing miniature BC-to-PPO train/evaluate
-fixture with a small synthetic environment budget and `actor_lr_ramp_rollouts=400`; verify
-exact initial BC-policy reproduction, metadata, frozen normalization, output hashes, and
-successful final checkpoint loading/evaluation. These are required future gates, not
+and final-only paired evaluation. Run the miniature BC-to-PPO train/evaluate fixture with
+`critic_warmup_rollouts=100`, `actor_lr_ramp_rollouts=400`, two environment steps per
+rollout, and 1,002 total steps: 100 critic-only updates, all 400 actor-ramp updates, and
+one full-rate actor update. Assert warm-up logs have `critic_warmup=1`, actor LR scale 0,
+BC coefficient 0, and no BC MSE; assert every actor update has warm-up off, BC coefficient
+1.0, finite BC MSE, and the expected ramp scale through full-rate and the post-ramp update.
+Also verify exact initial BC-policy reproduction, metadata, frozen normalization, output
+hashes, and successful final checkpoint loading/evaluation. These are required future gates, not
 checks run for this design-only change. Because the current evaluation-set validator
 hard-codes the old filenames and seeds, add an experiment-aware set/provenance validator
 and use that new validator for the 20261212/13 files; do not pass these names to the old

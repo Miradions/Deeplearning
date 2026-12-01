@@ -254,6 +254,14 @@
 - **Next:** Pull the commit on VSC, prepare and commit the two reserved pose sets, then run `preflight-actor-lr-ramp400.sh`. Submit only after the pinned runtime, zero-skip tests, all-seed validator, and existing-artifact hashes pass. Preserve the preregistered criteria exactly.
 - **Artifacts:** `train-ppo-actor-lr-ramp400.slurm`, `prepare-actor-lr-ramp400-eval-sets.sh`, `preflight-actor-lr-ramp400.sh`, `evaluate-actor-lr-ramp400.slurm`, new validators/analyzers/provenance collector, and regression fixtures. No experiment result artifacts or new checkpoints were generated.
 
+### J-028 — Correct miniature budget to exercise full actor hand-over
+
+- **Date / basis:** 2026-12-01; compared implementation and fixture with commit `9478e74` and current `improving` HEAD `aab42ca`. No VSC access or jobs.
+- **Finding:** The actor LR ramp does not extend critic warm-up. In `BCRegularizedPPO.train`, warm-up depends only on `rollouts_trained < critic_warmup_rollouts`; the LR scale and BC coefficient use a separate post-warm-up counter. The reported all-warm-up run is explained by the miniature calling `train_from_bc(... total_timesteps=8 ...)` while configuring 100 warm-up rollouts and 2-step rollouts. Eight interactions produce four optimizer rollouts, all within the 100-rollout warm-up. The fixture's config separately said 202 steps, but the explicit function argument overrides it. The default CLI warm-up remains 10; the production launcher explicitly passes 100, and the proposed 400-rollout ramp remains unchanged.
+- **Historical comparison:** At `9478e74`, the miniature explicitly passed warm-up=1 and ramp=1 with 8 steps, so after its first critic-only update it reached actor optimization and reported scale 1, BC coefficient 1, and finite BC MSE. That earlier short run did not exercise the current production schedule.
+- **Correction:** The miniature now supplies 1,002 steps (501 two-step rollouts): 100 critic-only updates, all 400 ramp updates, and one full-rate update after the ramp. Assertions cover the warm-up flags, zero actor scale and BC coefficient, absent/NaN MSE only during warm-up, coefficient 1.0 and finite MSE throughout actor optimization, every expected LR scale, and full rate after the ramp. No training implementation, protocol parameter, checkpoint, or evaluation set changed. The hand-over protocol document now records this required gate.
+- **Verification limits:** Python regression and end-to-end miniature remain unexecuted locally because the configured Python runtime is unavailable. The test itself is submitted for execution on the pinned VSC runtime during preflight. No jobs were submitted.
+
 ## Future entry template (copy only when evidence exists)
 
 ### J-NNN — Short research finding
