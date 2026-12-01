@@ -2,6 +2,14 @@
 
 > Reconcile this file when verified state changes. It is not a session log. Keep experimental evidence in `RESEARCH_JOURNAL.md` only after a run produces new verified results.
 
+## Latest verified experiment and next study (2026-12-01; archive commit 8c3bae5)
+
+- Fast-forwarded `improving` to archive commit 8c3bae5; the two local continuation launcher edits remain untouched.
+- Independently checked job 63025330's locked-set SHA-256 (`0ad39b3b38d8c36797c7730b8fc45c0a2caa43db2f6cfe4259a40e163f313a03`), 200 ordered outcomes for each of six policies, `start_xy` order against the locked poses, success totals, paired discordances, Wilson intervals, and exact McNemar p-values. Recalculated all six 103-point development curves at common absolute steps and reproduced collapse, recovery, and stability results. VSC provenance records SHA-256/size for candidate final models and normalizers; model bytes remain on VSC, so these hashes cannot be independently rehashed locally.
+- Final locked scores: 100-ramp controls 190/200, 193/200, 178/200 (561/600, 93.5%); 400-ramp treatments 194/200, 198/200, 196/200 (588/600, 98%). Initial-collapse reduction and faster recovery failed; training stability and final retention passed. Combined preregistered adoption is **not supported**. See [the verified analysis](../../docs/actor-lr-handover-comparison.md) and journal J-030.
+- Designed [the OOD position and yaw-symmetry study](../../docs/ood-generalization-expansion.md): 1.5x position ranges where IK/expert feasibility supports them; yaw-only quarter-turn representation stress separated from physical geometry; combined condition; expert and all six final policies; matched deterministic contexts and quantitative criteria. Seeds 20261214/15 are reserved but no pose files exist.
+- No models/checkpoints or locked sets were modified. No OOD jobs or training were initiated.
+
 ## Miniature CSV audit (2026-12-01)
 
 - 502 progress CSV rows represent exactly 501 optimizer updates plus one initialization/rollout row. Pinned SB3 2.4.1 dumps rollout metrics before `train()`; therefore the first record has no `train/n_updates`. At training end, `HeldOutEvalCallback` evaluates and flushes the last pending train metrics, so the final row contains optimizer update 501 and evaluation fields together.
@@ -15,14 +23,14 @@
 - The fixture now requests 1,002 steps: 100 warm-up updates, 400 ramp updates, and one full-rate post-ramp update. It asserts zero BC coefficient and no finite MSE during warm-up, then coefficient 1.0, finite BC MSE, and the complete actor LR schedule. No protocol criteria, training settings, checkpoints, or evaluation sets changed.
 - Python test execution is still unavailable on this local host; the repaired miniature must run in the pinned VSC preflight. No jobs were submitted. See journal J-028 and [the actor hand-over protocol](../../docs/actor-lr-handover-comparison.md).
 
-## Implemented follow-up protocol — actor LR ramp 400 rollouts (2026-12-01)
+## Actor LR ramp-400 protocol and completed implementation (2026-12-01)
 
 - Scientific basis: analysis commit `cf52d62`; sustained-BC job 63006616 achieved 99%, 96%, 88% on the locked test against 0% matched decay baselines, but the development curve still collapsed near 250k steps. First >=80% development recovery was approximately 1.40M / 1.80M / 3.00M steps.
 - Code audit: `actor_lr_scale=min(1,(k+1)/R)` after the unchanged 100-rollout critic-only phase. With four envs x 512 steps, 100 critic warm-up rollouts end at 204,800; a 400-rollout actor ramp reaches full LR at 1,024,000. BC remains at coefficient/decay 1.0/1.0. All other settings and the 5.12M absolute budget are fixed.
 - Preregistered design and implementation: `docs/actor-lr-handover-comparison.md`. The implementation adds the deterministic set preparer, exact new-set validator, 400-ramp training array, final paired evaluation, curve criteria analyzer, all-seed lineage/artifact validator, and read-only SHA-256 collector. Preregistered criteria and controls are unchanged.
-- Reserved fresh pose seeds: 20261212 development (50) and 20261213 locked test (200). They remain ungenerated and uncommitted; generate and commit them on VSC before preflight/training.
-- Provenance manifest: `experiments/manifests/actor-lr-ramp400-checkpoint-provenance.json`. It separates historical BC-source hashes from prior path-only PPO identity verification. Preflight records new hashes for existing BC, 63006616 sustained and 62909317 decay models/normalizers; final evaluation records candidate hashes. The collector reads checkpoint bytes without modifying them.
-- No VSC artifacts were accessed and no jobs were submitted. Local Python tests, full suite, `pip check`, and simulator miniature could not run because `.venv-aloha` was absent. Windows Subsystem `bash.exe` returned `E_ACCESSDENIED`; Git for Windows `bash -n` passed the four launchers, but Python-driven launcher initialization remains untested. The VSC preflight enforces the pinned runtime, zero-skip unittest suite, artifact/lineage validation, and hashing before scheduling.
+- Fresh pose seeds 20261212/13 were generated, committed, and used by evaluation job 63025330. They are now exposed test data, not reusable locked sets.
+- Provenance manifest: `experiments/manifests/actor-lr-ramp400-checkpoint-provenance.json`. The evaluation snapshot records candidate final model/normalizer hashes and sizes; local archive lacks model bytes, so it cannot rehash them.
+- The preflight passed and jobs 63025329/63025330 completed. Local Python simulator tests were unavailable; the completed VSC run/evaluation artifacts and checks are summarized in the latest section above and journal J-030.
 - Retrospective failure audit aligns all 34 failed seed-episodes to archived poses: 20/213 at 0–15° yaw, 10/189 at >15–30°, and 4/198 at >30–45°. All timed out at 300 steps; 30 maxed at stage 2 and four at stage 3; 32 unique pose indices had >=1 failure. Per-predicate terminal flags are absent. Full limitations: `docs/actor-lr-handover-comparison.md` and journal J-027.
 - Curve timestamp audit: stdout evaluation tables omit their own step. `training-curves.csv` and `.svg` now map 102 periodic records to the 50,000-step callback schedule plus final evaluation at 5.12M. This corrects the previous next-rollout timestamp offset without changing curve success values. J-026 records the correction to exact timestamps in J-025.
 

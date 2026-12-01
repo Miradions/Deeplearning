@@ -1,9 +1,9 @@
 # Preregistered proposal: longer actor LR hand-over under sustained BC
 
-**Status: implementation committed; no experiment jobs submitted.** The protocol remains
-the fixed design from commit `5180e21`; code and launcher implementation changes only the
-actor LR ramp from 100 to 400 rollouts. No VSC job has been submitted. Basis: code and
-archived results at commit `cf52d62`,
+**Status: completed; preregistered combined adoption criterion not supported.** The protocol
+was fixed at commit `5180e21`; the intervention changed only the actor LR ramp from 100 to
+400 rollouts. Jobs 63025329/63025330 completed. The results and limits are recorded below.
+Scientific basis: code and archived results at commit `cf52d62`,
 including array 63006616, evaluation job 63006617, and the verified analysis in
 [`sustained-bc-comparison.md`](./sustained-bc-comparison.md). Keep this protocol fixed
 before generating the new pose files or training.
@@ -233,9 +233,9 @@ snapshot and never rewrites checkpoint files. Preparation fixes the informationa
 `created` field to the preregistration date so repeated seeded generation is byte-stable;
 the pose draws and ranges remain the reserved protocol values.
 
-Run the following on VSC only after this implementation is pushed. Generated set files
-must be committed before preflight and training. Substitute the numeric array master job
-ID in the later commands; the array task logs use that ID and indices 0–2.
+The following records the VSC procedure that was executed for this completed comparison.
+It is retained for reproducibility and must not be rerun as a new experiment. The
+generated sets have since been consumed once as the locked test.
 
 ```bash
 cd "$VSC_DATA/deep_learning/project"
@@ -260,7 +260,7 @@ sbatch --export=ALL evaluate-actor-lr-ramp400.slurm "$TRAIN_JOB"
 squeue -u "$USER" -o "%.18i %.9P %.24j %.8T %.10M %.6D %R"
 ```
 
-The three training tasks each require 4 CPUs and a 6-hour cap. Evaluation uses 1 CPU,
+The three training tasks each required 4 CPUs and a 6-hour cap. Evaluation used 1 CPU,
 8 GB, and a 4-hour cap. The preflight runs the dependency guard, `pip check`, the full
 unit suite with zero skips through `project-files/scripts/run_unittest_gate.py`, set
 validation, comprehensive all-seed lineage validation, and the existing-artifact
@@ -270,6 +270,60 @@ both fresh sets, writes the preregistered paired analysis, and exports all six s
 curves to `training-curves.csv` with their absolute callback steps. Never run these commands
 from an unfiltered Python module environment; the launchers use the established
 `diagnostic_environment.sh` filtering procedure.
+
+## Verified outcome — jobs 63025329/63025330
+
+The three 100-ramp controls and three 400-ramp treatments were scored on the same
+200-pose locked set, SHA-256
+`0ad39b3b38d8c36797c7730b8fc45c0a2caa43db2f6cfe4259a40e163f313a03`. Independent parsing
+recomputed the per-seed counts, Wilson intervals, paired discordances, and exact McNemar
+values from all six ordered outcome files. The archive's common set path/hash agree, and
+the saved `start_xy` values match the locked pose sequence for every policy.
+
+| Seed | 100-ramp control | 400-ramp treatment | Treatment-only / control-only | Exact McNemar p |
+|---:|---:|---:|---:|---:|
+| 0 | 190/200 (95.0%; Wilson 91.04–97.26%) | 194/200 (97.0%; 93.61–98.62%) | 10 / 6 | 0.4545 |
+| 1 | 193/200 (96.5%; 92.95–98.29%) | 198/200 (99.0%; 96.43–99.73%) | 7 / 2 | 0.1797 |
+| 2 | 178/200 (89.0%; 83.91–92.62%) | 196/200 (98.0%; 94.97–99.22%) | 21 / 3 | 0.000277 |
+| **Mean / total** | **561/600 (93.5%)** | **588/600 (98.0%)** | **38 / 11** | Per-seed tests above |
+
+The 400-ramp final-score gain is +27/600 outcomes (+4.5 percentage points descriptive).
+Because all six policies share the same poses, the pooled rate is not an independent-sample
+test. The locked test supports final performance retention: all three treatment seeds
+exceed 80%, and no matched treatment is more than 10 percentage points below its control.
+
+| Preregistered criterion | Verified result | Decision |
+|---|---|---|
+| Initial collapse reduction | Minimum development success in the 204,800–614,400-step window was 0% for every treatment seed; 0/3 seeds gained 20 points over control | **Failed; severe collapse persists** |
+| Faster recovery | First >=80% development success: 2.25M / 1.95M / 2.35M steps for treatment vs 1.40M / 1.80M / 3.00M for control. Only 1/3 recovered >=20% earlier; median censored-time ratio 1.083 | **Failed** |
+| Training stability | Longest zero-success streak strictly after 1.024M: 0 / 0 / 1 evaluations | **Passed (3/3)** |
+| Final performance retention | 97% / 99% / 98%; all >=80%, all paired differences >=-10 points | **Passed (3/3)** |
+| Combined adoption rule | Collapse reduction and faster recovery are required and both failed | **Not supported** |
+
+The curve artifact contains 103 evaluations per run (618 rows total) at matched absolute
+50,000-step checkpoints through 5.12M. Recalculation from the archived CSV reproduces the
+recovery and stability results above. Final development scores (100%, 100%, 100% treatment;
+98%, 100%, 92% control) are descriptive only. Full episode JSON, analysis JSON, curve CSV,
+job logs, and VSC provenance snapshot are in
+[`results/actor-lr-ramp400-locked-test-63025330`](../results/actor-lr-ramp400-locked-test-63025330),
+[`results/actor-lr-ramp400-development-63025330`](../results/actor-lr-ramp400-development-63025330),
+and [`results/actor-lr-ramp400-provenance-evaluation-63025330.json`](../results/actor-lr-ramp400-provenance-evaluation-63025330.json).
+
+The VSC provenance snapshot records SHA-256 and byte sizes for all six candidate final
+models/normalizers, and the evaluation records point to those `final_model.zip` paths.
+The checkpoint bytes remain on VSC, so those hashes were not independently recomputed on
+this local archive. Episode files record the common evaluation-set path and `start_xy` but
+not every target/yaw field; full pose identity is supported by the set hash/path and
+evaluator lineage, while local episode-level cross-checking is limited to archived X/Y.
+These are archival limits, not grounds to discard the reported outcome.
+
+## Next proposal
+
+The next capability study is preregistered as a design in
+[`ood-generalization-expansion.md`](./ood-generalization-expansion.md). It tests a 1.5x
+expansion of movable and target positions, a separate square-cube yaw symmetry/observation
+stress, and their combination on matched fresh contexts. It includes the scripted expert
+and all six final policies. No sets or jobs have been created for that study.
 
 ## Retrospective yaw description of sustained-BC failures
 

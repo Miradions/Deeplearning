@@ -210,10 +210,12 @@ PIRLNav-style hand-over). `--continue-from RUN` continues a finished run for
 | 20261209 | yaw-failure diagnostic movable-yaw draws (50) — used by job 63003283 |
 | 20261210 | `stack_dev_both_sustained_bc_v1` (50) — reserved for sustained-BC comparison |
 | 20261211 | `stack_test_both_sustained_bc_v1` (200) — reserved fresh locked test for sustained-BC comparison |
-| 20261212 | `stack_dev_both_yaw_actor_ramp400_v1` (50) — reserved for proposed 400-rollout actor LR hand-over comparison |
-| 20261213 | `stack_test_both_yaw_actor_ramp400_v1` (200) — reserved fresh locked test for proposed 400-rollout actor LR hand-over comparison |
+| 20261212 | `stack_dev_both_yaw_actor_ramp400_v1` (50) — used by actor LR ramp comparison |
+| 20261213 | `stack_test_both_yaw_actor_ramp400_v1` (200) — used once by actor LR ramp comparison |
+| 20261214 | OOD position/yaw symmetry master contexts (100 development contexts) — reserved |
+| 20261215 | OOD position/yaw symmetry master contexts (200 locked contexts) — reserved |
 
-Next free seed: 20261214 and above.
+Next free seed: 20261216 and above.
 
 ---
 
@@ -281,9 +283,10 @@ reported by PIRLNav (CVPR 2023).
 1. **Seed-2 continuation completed (jobs 62901553/62901554):** final development 48/50 (96%), final locked paired test 175/200 (87.5%) versus 1/200 for its preserved baseline. It first reached 80% development success at 3,772,416 total steps and finished at 5,120,000. Both declared thresholds passed for one extended-training seed. Do not present this as equal-budget evidence or as a three-seed result; retain the prior 3.072M-per-seed three-seed results separately. See `agent-tasks/handoffs/RESEARCH_JOURNAL.md` J-008 and `agent-tasks/handoffs/LIVE_STATE.MD`.
 2. **Matched yaw comparison completed (jobs 62909311–62909319):** random-yaw PPO scored 0/200 for all three seeds versus 23%, 45.5%, and 17.5% for zero-yaw PPO. The declared viability/stability criteria failed. Preserve the negative finding; see `docs/both-random-yaw-comparison.md` and journal J-010/J-013.
 3. **Sustained-BC comparison completed (jobs 63006616/63006617; archive commit cf52d62):** locked-test successes were 198/200, 192/200, and 176/200 (99%, 96%, 88%) versus 0/200 matched decay controls. All primary criteria and the two-of-three late stability rule passed. Early collapse still occurred near 250k steps; first >=80% development recovery was approximately 1.40M/1.80M/3.00M. See `docs/sustained-bc-comparison.md` and journal J-025/J-026. Curve timestamps were corrected to the absolute 50k callback schedule.
-4. **Actor LR hand-over implementation is committed, not submitted:** 400-rollout ramp under sustained BC, unchanged 100-rollout critic warm-up, BC sources/normalizers, all other settings, seeds 0–2 and 5.12M budget. See `docs/actor-lr-handover-comparison.md`. Seeds 20261212/20261213 remain reserved; deterministic preparation/validation, all-seed lineage checks, launchers, paired analysis and read-only SHA-256 collection are implemented. The fresh sets must still be generated and committed on VSC. No job has been submitted.
-5. Before submission, on VSC generate and commit the reserved sets, run `preflight-actor-lr-ramp400.sh` (pinned runtime guard, clean `pip check`, full suite with zero skips, artifact/lineage validation and existing model/normalizer hashing), then submit `train-ppo-actor-lr-ramp400.slurm`. Do not select checkpoints on either fresh set.
-6. Remaining research scope includes robot start-pose variation, physical parameter variation, pure-PPO direct-vs-curriculum and sparse-vs-shaped comparisons, and the multi-block tower objective. The teacher presentation is still wanted; `docs/presentation-outline.md` remains an old draft.
+4. **Actor LR ramp-400 comparison completed (jobs 63025329/63025330; archive commit 8c3bae5):** 100-ramp controls scored 190/200, 193/200, 178/200 (561/600; 93.5%); 400-ramp treatments scored 194/200, 198/200, 196/200 (588/600; 98%). Stability and final retention passed; initial-collapse reduction and faster recovery failed. Combined preregistered adoption is not supported. See `docs/actor-lr-handover-comparison.md` and journal J-030.
+5. **Next design:** `docs/ood-generalization-expansion.md` proposes a 1.5x position OOD evaluation, a separate yaw symmetry/representation stress, and their combination. Seeds 20261214/15 are reserved. It includes the expert, all six final policies, matched contexts, feasibility gates and a training pathway if OOD capability fails. It is design-only; no sets or jobs have been created.
+6. Do not select or tune checkpoints using the locked actor-ramp test. For any future OOD work, generate and commit its fresh derived sets before evaluation, rehash the existing artifacts read-only, and use only development data for any later decisions.
+7. Remaining research scope includes robot start-pose variation, physical parameter variation, pure-PPO direct-vs-curriculum and sparse-vs-shaped comparisons, and the multi-block tower objective. The teacher presentation is still wanted; `docs/presentation-outline.md` remains an old draft.
 7. Current branch is `improving`; do not work on or push to `main`. Pull `origin/improving` on VSC before running jobs or archiving results.
 
 ---
@@ -340,17 +343,18 @@ reported by PIRLNav (CVPR 2023).
 
 ## 11. How to continue sensibly
 
-1. Read `agent-tasks/handoffs/LIVE_STATE.MD` and the latest research journal entries J-025/J-026.
-2. The 400-rollout actor LR hand-over implementation is in `docs/actor-lr-handover-comparison.md`;
-   no jobs have been submitted. Do not alter its preregistered criteria.
-3. On VSC, run `prepare-actor-lr-ramp400-eval-sets.sh`, commit both reserved pose JSONs,
-   then run `preflight-actor-lr-ramp400.sh`. This includes the pinned runtime guard,
-   `pip check`, the zero-skip unittest gate, all-seed artifact/lineage validation, and
-   read-only SHA-256 collection. Local Python tests and the miniature simulator run could
-   not be executed on the implementation host because `.venv-aloha` was unavailable.
-4. Preserve the 5.12M absolute budget and compare training recovery on the shared original
-   BC development poses at identical 50k environment-step evaluations. Score final
-   checkpoints only on the fresh sets; never select a checkpoint using them.
+1. Read `agent-tasks/handoffs/LIVE_STATE.MD` and the latest journal entries J-030/J-031.
+2. The actor LR ramp-400 comparison is complete and its combined preregistered adoption
+   criterion was not supported. Preserve both that conclusion and the 98% treatment result;
+   do not resubmit it or alter its historical criteria.
+3. The next work is the design-only OOD generalization study in
+   `docs/ood-generalization-expansion.md`. Seeds 20261214/15 are reserved for matched
+   development/locked master contexts but have not been generated. No training or evaluation
+   jobs are authorized by that design yet.
+4. Before any future set generation, verify physical feasibility across the full declared
+   range using the pinned MuJoCo/IK runtime and the scripted expert; preserve all contexts
+   once locked. The OOD protocol includes its own expert and policy criteria, provenance,
+   artifact validation and resource estimates.
 5. Keep every experiment single-factor, predeclared, and recorded with jobs, wall times,
    hashes, per-seed outcomes, uncertainty, negative findings and limitations.
 6. Work on `improving`; do not push to `main`. Pull the branch on VSC before running jobs
