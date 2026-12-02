@@ -26,14 +26,16 @@ def _must_be_committed(path: Path, root: Path) -> None:
 
 
 def validate_inputs(root: Path, data_dir: Path,
-                    provenance: Path = ood.PROVENANCE_DEFAULT) -> dict:
+                    provenance: Path = ood.PROVENANCE_DEFAULT,
+                    development_analysis: Path | None = None,
+                    config_path: Path = ood.BASE_CONFIG) -> dict:
     branch = subprocess.run(['git', '-C', str(root), 'branch', '--show-current'],
                             capture_output=True, text=True, check=True).stdout.strip()
     if branch != 'improving':
         raise ValueError('OOD evaluation requires branch improving')
     _must_be_committed(provenance, root)
-    _must_be_committed(ood.BASE_CONFIG, root)
-    sets = ood.validate_dev_test(data_dir)
+    _must_be_committed(config_path, root)
+    sets = ood.validate_dev_test(data_dir, config_path)
     for path in [data_dir / f'ood_{split}_master_v1.json' for split in ood.SPLITS]:
         _must_be_committed(path, root)
     for split in ood.SPLITS:
@@ -56,7 +58,7 @@ def validate_inputs(root: Path, data_dir: Path,
                 if not path.is_file() or path.stat().st_size == 0:
                     raise ValueError(f'{key}: unavailable or empty {name}: {path}')
             config = ood.load_config(run / 'config.yaml')
-            base = ood.load_config(ood.BASE_CONFIG)
+            base = ood.load_config(config_path)
             if config['env'] != base['env']:
                 raise ValueError(f'{key}: environment config differs from the training-support config')
             norm = config.get('normalize', {})
@@ -64,7 +66,16 @@ def validate_inputs(root: Path, data_dir: Path,
                 raise ValueError(f'{key}: observation normalization config mismatch')
             runs[key] = run
     hashes = ood.verify_provenance(runs, provenance)
+    development_gate = None
+    if development_analysis is not None:
+        analysis_path = development_analysis.resolve()
+        archive_dir = analysis_path.parent
+        for path in (analysis_path, archive_dir / 'summary.json', *archive_dir.glob('development_*.json')):
+            _must_be_committed(path, root)
+        development_gate = ood.validate_development_analysis(
+            analysis_path, data_dir, provenance, config_path)
     return {'branch': branch, 'sets': sets, 'provenance': hashes,
+            'development_gate': development_gate,
             'locked_test_once_rule': 'locked evaluator requires passing development expert-gate analysis'}
 
 
@@ -88,6 +99,13 @@ def validate_archive(archive: Path, split: str, data_dir: Path | None = None) ->
     expected_n = ood.SPLITS[split][1]
     set_payloads = ({condition: json.loads((data_dir / f'ood_{split}_{condition}_v1.json').read_text(encoding='utf-8'))
                      for condition in ood.CONDITIONS} if data_dir else None)
+    if data_dir:
+        expected_set_hashes = {condition: ood.sha256(data_dir / f'ood_{split}_{condition}_v1.json')
+                               for condition in ood.CONDITIONS}
+        actual_set_hashes = ood.validate_condition_hashes(
+            summary.get('eval_set_hashes'), source=f'{split} archive summary')
+        if actual_set_hashes != expected_set_hashes:
+            raise ValueError(f'{split} archive evaluation-set hashes differ from supplied pose files')
     for path in sorted(archive.glob(f'{split}_*.json')):
         payload = json.loads(path.read_text(encoding='utf-8'))
         stem = path.stem
@@ -142,7 +160,11 @@ def main(argv=None) -> int:
     a.add_argument('--repo-root', type=Path, default=ROOT)
     a.add_argument('--data-dir', type=Path, required=True)
     a.add_argument('--provenance', type=Path, default=ood.PROVENANCE_DEFAULT)
-    a.set_defaults(func=lambda x: validate_inputs(x.repo_root.resolve(), x.data_dir, x.provenance))
+    a.add_argument('--development-analysis', type=Path,
+                   help='revalidate the committed development archive and gate before locked submission')
+    a.add_argument('--config', type=Path, default=ood.BASE_CONFIG)
+    a.set_defaults(func=lambda x: validate_inputs(x.repo_root.resolve(), x.data_dir,
+                                                   x.provenance, x.development_analysis, x.config))
     a = sub.add_parser('archive')
     a.add_argument('--archive', type=Path, required=True)
     a.add_argument('--data-dir', type=Path)

@@ -1,5 +1,12 @@
 # LIVE_STATE.MD — operational snapshot
 
+## OOD locked-job hash-gate correction (2026-12-02)
+
+- Development job 63038307 passed archive validation and the expert gate (95% position-only, 97% combined). Locked job 63043485 failed because `validate_split()` returned empty condition hashes: the hash assignment was unreachable under the alias-balance error branch.
+- Hashes are now collected after validating each condition and strictly require all four SHA-256 values. Locked evaluation and the optional development-analysis preflight revalidate the archived development episodes and compare the analysis and archive hashes against the current committed pose files and provenance before any locked output is created.
+- Independently rehashed the four committed development condition files against both archived job 63038307 records (`analysis.source_eval_set_hashes` and `summary.eval_set_hashes`); all four matched exactly. The failure at the hash comparison occurs before output-directory creation, model loading, or rollout loops; zero locked episodes ran.
+- Added regression coverage for hash-map validation, raw hashes, valid development-to-locked flow, and rejection of changed development pose files. Local Python tests could not execute because `.venv-aloha` is unavailable. No jobs submitted; no sets/models/results modified. See journal J-034 and [OOD study protocol](../../docs/ood-generalization-expansion.md).
+
 ## OOD C4 boundary fix (2026-12-01)
 
 - Fixed the modulo-boundary assertion reported by the VSC preflight: nearest-quarter-turn distance is used in the regression, and the OOD generator/validator now use robust nearest-C4 and circular-angle checks.

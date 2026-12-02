@@ -232,6 +232,8 @@ git commit -m "Archive OOD development feasibility evaluation"
 git push origin improving
 # Submit the locked test only when the development expert gate passed.
 DEV_ANALYSIS="results/ood-generalization-development-${DEV_JOB}/analysis.json"
+# Re-run the complete preflight with the actual committed development archive.
+bash preflight-ood-generalization.sh "$DEV_ANALYSIS"
 sbatch --export=ALL evaluate-ood-generalization.slurm locked project-files/evaluation/ood-generalization-v1 "$DEV_ANALYSIS"
 LOCK_JOB=23456789
 squeue -j "$LOCK_JOB"
@@ -259,7 +261,12 @@ and exact McNemar tests, Holm-adjusted ramp and equivalence comparisons, stage a
 counts, terminal predicates, and matched bootstrap intervals. The scientific thresholds
 and decision rules above are unchanged.
 
-No OOD pose files have yet been generated on VSC, no OOD evaluation has run, and no model,
-checkpoint, or prior locked evaluation set has been modified. Local tests could not be
-executed on the implementation host because its pinned `.venv-aloha` Python runtime is
-unavailable; run the zero-skip unittest gate and miniature MuJoCo fixture in preflight.
+The OOD development evaluation completed as VSC job 63038307. Archive validation passed,
+and scripted-expert feasibility passed at 95% for position-only and 97% for combined.
+Locked job 63043485 stopped at the development-analysis/pose-hash comparison before any
+locked episode ran. The failure was caused by condition hashes being assigned after an
+unconditional error branch, leaving successful validation reports with empty hash maps.
+The correction collects and strictly validates all four raw condition-file hashes, and the
+locked preflight revalidates the committed development archive and source pose files before
+submission. No locked results exist from the failed job. Existing evaluation sets, models,
+normalizers, criteria, and development archive are preserved.

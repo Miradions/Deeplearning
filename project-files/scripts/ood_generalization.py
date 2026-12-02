@@ -74,6 +74,18 @@ def angular_distance(angle: float, reference: float) -> float:
     return abs(math.remainder(angle - reference, 2 * math.pi))
 
 
+def validate_condition_hashes(hashes, *, source: str) -> dict[str, str]:
+    """Require one well-formed content hash for every preregistered condition."""
+    if not isinstance(hashes, dict) or set(hashes) != set(CONDITIONS):
+        raise ValueError(f'{source}: condition hash map must contain exactly {CONDITIONS}')
+    for condition in CONDITIONS:
+        digest = hashes[condition]
+        if (not isinstance(digest, str) or len(digest) != 64
+                or any(c not in '0123456789abcdef' for c in digest)):
+            raise ValueError(f'{source}: missing or invalid SHA-256 for {condition}')
+    return hashes
+
+
 def footprint_half_extent(yaw: float, edge: float) -> float:
     """Axis-aligned half extent of a yaw-rotated square cube footprint."""
     return edge / 2 * (abs(math.cos(yaw)) + abs(math.sin(yaw)))
@@ -314,7 +326,9 @@ def validate_split(data_dir: Path, split: str, config_path: Path = BASE_CONFIG) 
     signs = [c['latent']['shift_sign'] for c in master['contexts']]
     if abs(signs.count(1) - signs.count(-1)) > 1:
         raise ValueError(f'{split}: yaw alias signs are not balanced')
-        hashes[condition] = sha256(path)
+    for condition in CONDITIONS:
+        hashes[condition] = sha256(data_dir / f'ood_{split}_{condition}_v1.json')
+    validate_condition_hashes(hashes, source=f'{split} validation')
     return {'split': split, 'contexts': count, 'master_sha256': sha256(master_path),
             'condition_sha256': hashes}
 
@@ -366,6 +380,49 @@ def verify_provenance(runs: dict[str, Path], provenance_path: Path) -> dict:
     if set(runs) != set(POLICY_LABELS):
         raise ValueError('Must provide exactly all six ramp100/ramp400 final policies')
     return {'provenance_file_sha256': sha256(provenance_path), 'policies': results}
+
+
+def validate_development_analysis(development_analysis: Path, data_dir: Path,
+                                  provenance_path: Path = PROVENANCE_DEFAULT,
+                                  config_path: Path = BASE_CONFIG) -> dict:
+    """Revalidate the development archive, gate, pose sets, and provenance."""
+    from scripts.validate_ood_generalization import validate_archive
+
+    analysis = json.loads(development_analysis.read_text(encoding='utf-8'))
+    gate = analysis.get('criteria', {}).get('physical_task_feasibility', {})
+    if (analysis.get('split') != 'development'
+            or analysis.get('archive_validation', {}).get('pass') is not True
+            or gate.get('expert_gate_passes') is not True
+            or gate.get('expert_position_only_rate', 0) < .90
+            or gate.get('expert_combined_rate', 0) < .90):
+        raise ValueError('Development analysis has not passed the preregistered expert feasibility gate')
+
+    expected_hashes = validate_condition_hashes(
+        validate_split(data_dir, 'development', config_path)['condition_sha256'],
+        source='committed development pose sets')
+    source_hashes = validate_condition_hashes(
+        analysis.get('source_eval_set_hashes'), source='development analysis')
+    if source_hashes != expected_hashes:
+        raise ValueError('Development expert-gate analysis does not match the committed development pose files')
+
+    actual_archive = validate_archive(development_analysis.parent, 'development', data_dir)
+    if analysis.get('archive_validation') != actual_archive:
+        raise ValueError('Development analysis archive validation does not match the archived episode files')
+    summary = json.loads((development_analysis.parent / 'summary.json').read_text(encoding='utf-8'))
+    summary_hashes = validate_condition_hashes(
+        summary.get('eval_set_hashes'), source='development archive summary')
+    if summary_hashes != expected_hashes:
+        raise ValueError('Development archive summary does not match the committed development pose files')
+    provenance_hash = sha256(provenance_path)
+    if (analysis.get('provenance_file_sha256') != provenance_hash
+            or summary.get('provenance', {}).get('provenance_file_sha256') != provenance_hash):
+        raise ValueError('Development analysis checkpoint provenance differs from current evaluation provenance')
+    return {'analysis_sha256': sha256(development_analysis),
+            'condition_sha256': expected_hashes,
+            'archive_validation': actual_archive,
+            'provenance_file_sha256': provenance_hash,
+            'expert_position_only_rate': gate['expert_position_only_rate'],
+            'expert_combined_rate': gate['expert_combined_rate']}
 
 
 def _pose_record(pose, cfg) -> dict:
@@ -486,24 +543,13 @@ def evaluate_split(data_dir: Path, split: str, output_dir: Path, runs: dict[str,
     if split == 'locked':
         if development_analysis is None:
             raise ValueError('Locked evaluation requires a passing development expert-feasibility analysis')
-        dev_analysis = json.loads(development_analysis.read_text(encoding='utf-8'))
-        gate = dev_analysis.get('criteria', {}).get('physical_task_feasibility', {})
-        if (dev_analysis.get('split') != 'development'
-                or dev_analysis.get('archive_validation', {}).get('pass') is not True
-                or gate.get('expert_gate_passes') is not True
-                or gate.get('expert_position_only_rate', 0) < .90
-                or gate.get('expert_combined_rate', 0) < .90):
-            raise ValueError('Development analysis has not passed the preregistered expert feasibility gate')
-        expected_dev_hashes = validate_split(data_dir, 'development', config_path)['condition_sha256']
-        if dev_analysis.get('source_eval_set_hashes') != expected_dev_hashes:
-            raise ValueError('Development expert-gate analysis does not match the committed development pose files')
-        if dev_analysis.get('provenance_file_sha256') != sha256(provenance_path):
-            raise ValueError('Development analysis checkpoint provenance differs from current evaluation provenance')
+        gate = validate_development_analysis(development_analysis, data_dir,
+                                             provenance_path, config_path)
         development_gate_record = {
             'analysis_path': str(development_analysis.resolve()),
-            'analysis_sha256': sha256(development_analysis),
-            'expert_position_only_rate': dev_analysis['criteria']['physical_task_feasibility']['expert_position_only_rate'],
-            'expert_combined_rate': dev_analysis['criteria']['physical_task_feasibility']['expert_combined_rate'],
+            'analysis_sha256': gate['analysis_sha256'],
+            'expert_position_only_rate': gate['expert_position_only_rate'],
+            'expert_combined_rate': gate['expert_combined_rate'],
             'gate_passed': True,
         }
     provenance = verify_provenance(runs, provenance_path)
