@@ -19,10 +19,30 @@ sys.path.insert(0, str(PROJECT_FILES))
 
 from agents.common import load_config, make_env_fn, make_stack_config  # noqa: E402
 from scripts import ood_generalization as ood  # noqa: E402
+from scripts import validate_ood_generalization as ood_validation  # noqa: E402
 from scripts.validate_ood_generalization import validate_archive  # noqa: E402
 
 
 class OODGeneralizationTests(unittest.TestCase):
+    def test_condition_hash_maps_reject_missing_empty_and_invalid_entries(self):
+        complete = {condition: 'a' * 64 for condition in ood.CONDITIONS}
+        self.assertEqual(ood.validate_condition_hashes(complete, source='fixture'), complete)
+        for invalid in ({}, {k: v for k, v in complete.items() if k != 'combined'},
+                        {**complete, 'combined': ''}, {**complete, 'combined': 'z' * 64}):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    ood.validate_condition_hashes(invalid, source='fixture')
+
+    def test_validate_split_collects_actual_sha256_for_all_conditions(self):
+        with tempfile.TemporaryDirectory() as temp:
+            data_dir = Path(temp)
+            with mock.patch.dict(ood.SPLITS, {'development': (1234, 2)}):
+                ood.prepare_split('development', data_dir)
+                report = ood.validate_split(data_dir, 'development')
+            expected = {condition: ood.sha256(data_dir / f'ood_development_{condition}_v1.json')
+                        for condition in ood.CONDITIONS}
+            self.assertEqual(report['condition_sha256'], expected)
+
     def test_matched_conditions_scale_positions_and_apply_c4_yaw_alias(self):
         cfg = make_stack_config(load_config(ood.BASE_CONFIG)['env'])
         latent = {'movable_dx': .01, 'movable_dy': -.02, 'target_dx': -.015,
@@ -106,8 +126,9 @@ class OODGeneralizationTests(unittest.TestCase):
             config_path.write_text(yaml.safe_dump(config, sort_keys=False), encoding='utf-8')
             data_dir = temp / 'sets'
             data_dir.mkdir()
-            with mock.patch.dict(ood.SPLITS, {'development': (1234, 2)}):
+            with mock.patch.dict(ood.SPLITS, {'development': (1234, 2), 'locked': (5678, 2)}):
                 ood.prepare_split('development', data_dir, config_path)
+                ood.prepare_split('locked', data_dir, config_path)
                 env_cfg = make_stack_config(config['env'])
                 vec = VecNormalize(DummyVecEnv([make_env_fn(env_cfg)]), norm_obs=True,
                                    norm_reward=False, clip_obs=10.0)
@@ -127,6 +148,8 @@ class OODGeneralizationTests(unittest.TestCase):
                         run.mkdir()
                         shutil.copyfile(source / 'final_model.zip', run / 'final_model.zip')
                         shutil.copyfile(source / 'vecnormalize.pkl', run / 'vecnormalize.pkl')
+                        (run / 'config.yaml').write_text(yaml.safe_dump(config, sort_keys=False),
+                                                        encoding='utf-8')
                         runs[f'ramp{ramp}_s{seed}'] = run
                         record = {'role': ('matched_sustained_bc_comparator' if ramp == 100
                                            else 'candidate_actor_lr_ramp400'),
@@ -153,9 +176,44 @@ class OODGeneralizationTests(unittest.TestCase):
                                          'stability', 'success_detector'}.issubset(terminal))
                         self.assertEqual(episode['initial_pose']['target_yaw_rad'], 0.0)
                 self.assertTrue(validate_archive(output, 'development', data_dir)['pass'])
-                analysis = ood.analyze_archive(output, 'development')
+                analysis_path = output / 'analysis.json'
+                analysis = ood.analyze_archive(output, 'development', analysis_path)
                 self.assertEqual(analysis['contexts'], 2)
                 self.assertIn('position_capability_ramp400', analysis['criteria'])
+                expected_hashes = {condition: ood.sha256(
+                    data_dir / f'ood_development_{condition}_v1.json') for condition in ood.CONDITIONS}
+                self.assertEqual(analysis['source_eval_set_hashes'], expected_hashes)
+                self.assertEqual(ood.validate_development_analysis(
+                    analysis_path, data_dir, provenance, config_path)['condition_sha256'], expected_hashes)
+                with mock.patch.object(ood_validation, '_must_be_committed'):
+                    preflight = ood_validation.validate_inputs(
+                        ROOT, data_dir, provenance, analysis_path, config_path)
+                self.assertEqual(preflight['development_gate']['condition_sha256'], expected_hashes)
+
+                # Locked evaluation must accept the archived development gate, but
+                # reject even a structurally valid edit to a development pose file
+                # before creating an output archive or running any locked episode.
+                tampered_sets = temp / 'altered-sets'
+                shutil.copytree(data_dir, tampered_sets)
+                altered = tampered_sets / 'ood_development_reference_v1.json'
+                altered_payload = json.loads(altered.read_text(encoding='utf-8'))
+                altered_payload['tamper_probe'] = True
+                altered.write_text(json.dumps(altered_payload), encoding='utf-8')
+                rejected_output = temp / 'locked-rejected'
+                with self.assertRaisesRegex(ValueError, 'does not match the committed development pose files'):
+                    ood.evaluate_split(tampered_sets, 'locked', rejected_output, runs,
+                                       provenance, analysis_path, config_path)
+                self.assertFalse(rejected_output.exists())
+                with mock.patch.object(ood_validation, '_must_be_committed'):
+                    with self.assertRaisesRegex(ValueError, 'does not match the committed development pose files'):
+                        ood_validation.validate_inputs(
+                            ROOT, tampered_sets, provenance, analysis_path, config_path)
+
+                locked_output = temp / 'locked-accepted'
+                locked_report = ood.evaluate_split(data_dir, 'locked', locked_output, runs,
+                                                   provenance, analysis_path, config_path)
+                self.assertTrue(locked_report['development_expert_feasibility']['gate_passed'])
+                self.assertEqual(len(locked_report['episode_files']), 28)
 
 
 if __name__ == '__main__':

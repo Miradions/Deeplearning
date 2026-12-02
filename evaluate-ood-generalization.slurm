@@ -24,15 +24,17 @@ filter_diagnostic_pythonpath
 export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONUNBUFFERED=1
 python project-files/scripts/check_diagnostic_runtime.py
-python project-files/scripts/validate_ood_generalization.py inputs --repo-root "$PWD" --data-dir "$DATA_DIR"
 if [[ "$SPLIT" == locked ]]; then
   test -n "$DEV_ANALYSIS"
   test -f "$DEV_ANALYSIS"
+  python project-files/scripts/validate_ood_generalization.py inputs --repo-root "$PWD" \
+    --data-dir "$DATA_DIR" --development-analysis "$DEV_ANALYSIS"
   python project-files/scripts/ood_generalization.py evaluate --split locked \
     --data-dir "$DATA_DIR" --output-dir "results/ood-generalization-locked-${SLURM_JOB_ID}" \
     --development-analysis "$DEV_ANALYSIS"
 else
   test "$SPLIT" = development
+  python project-files/scripts/validate_ood_generalization.py inputs --repo-root "$PWD" --data-dir "$DATA_DIR"
   python project-files/scripts/ood_generalization.py evaluate --split development \
     --data-dir "$DATA_DIR" --output-dir "results/ood-generalization-development-${SLURM_JOB_ID}"
 fi
