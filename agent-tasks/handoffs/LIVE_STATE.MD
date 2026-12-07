@@ -1,5 +1,13 @@
 # LIVE_STATE.MD — operational snapshot
 
+## Locked OOD pipeline prepared (2026-12-07)
+
+- The development evaluation is archived and passed: expert feasibility was 95% position-only and 97% combined. Locked retry 63043485 stopped at the pre-episode hash comparison; it ran zero locked episodes. Fix `bee418e` matches all four independently recomputed development-set hashes, but has not passed VSC runtime tests.
+- Added `preflight-ood-locked.slurm`, `evaluate-ood-locked.slurm`, and `run-ood-locked-pipeline.sh`. The single wrapper submits CPU preflight and locked evaluation with `afterok`; evaluation repeats its critical checks. No OOD sets, policies, normalizers, criteria, or continuation launchers are changed.
+- Direct VSC access is prohibited for AI assistants. The project owner pulls and runs `bash run-ood-locked-pipeline.sh` manually. No tests were run locally (Python unavailable; Bash execution through Windows was denied), and no job has been submitted. The wrapper must report both job IDs; results include development-gate/hash proof, validation logs, episode archives, `analysis.json`, and `analysis-summary.md`.
+- Retain actor-ramp-400 seed 1 as the fallback model (198/200, 99% on its previous locked test). Its OOD robustness is unverified. Do not start training before the locked results are analyzed.
+- Permanent workflow restrictions are in `AGENTS.md`; full procedure and result retrieval are in [OOD study documentation](../../docs/ood-generalization-expansion.md). Journal J-035 records this implementation and verification limits.
+
 ## OOD locked-job hash-gate correction (2026-12-02)
 
 - Development job 63038307 passed archive validation and the expert gate (95% position-only, 97% combined). Locked job 63043485 failed because `validate_split()` returned empty condition hashes: the hash assignment was unreachable under the alias-balance error branch.
@@ -18,10 +26,10 @@
 ## OOD study implementation (2026-12-01; based on `e8dd745`)
 
 - Evaluation-only implementation is committed in `project-files/scripts/ood_generalization.py`, `project-files/scripts/validate_ood_generalization.py`, `prepare-ood-generalization.sh`, `preflight-ood-generalization.sh`, and `evaluate-ood-generalization.slurm`. No training algorithm or checkpoint path is modified.
-- The deterministic preparer creates shared latent contexts and reference, 1.5x position-only, quarter-turn yaw-symmetry, and combined files for reserved seeds 20261214/15. Whole contexts are rejected across conditions if a range, table/workspace, separation, or IK check fails. The exact independent sets have not been generated on VSC.
+- The deterministic preparer created shared latent contexts and reference, 1.5x position-only, quarter-turn yaw-symmetry, and combined files for reserved seeds 20261214/15; the committed development result is job 63038307. Whole contexts are rejected across conditions if a range, table/workspace, separation, or IK check fails.
 - Evaluation hashes the six final model/normalizer files against existing VSC SHA-256 records, uses frozen original normalizers and deterministic mean actions, evaluates the expert and each policy, and repeats one context per policy/condition for replay verification. Locked evaluation requires the development expert gate to pass.
 - Episode archives include both cubes' full start position/yaw, task-stage step counts, categorized failures, and explicit release/support/robot-clearance/alignment/stability terminal predicates. The paired analysis and archive validator enforce context order, pose identity, file hashes, Wilson intervals, McNemar tests, Holm adjustments, and fixed 10,000-resample context bootstraps.
-- The mini integration fixture initializes SB3 checkpoints and runs the real MuJoCo evaluator without calling PPO training. Local tests could not run because `.venv-aloha` is unavailable; run `bash preflight-ood-generalization.sh` on VSC before evaluating. No VSC jobs were submitted.
+- The mini integration fixture initializes SB3 checkpoints and runs the real MuJoCo evaluator without calling PPO training. The locked retry pipeline now runs that suite and the full OOD preflight before evaluation; local Python is unavailable, and direct VSC access is prohibited for the assistant.
 - Physical screen limitation: top-down IK at four pinch points and tabletop/workspace geometry are checked, and solutions within 1e-5 rad of a joint limit are rejected. The prep step does not perform collision simulation. Expert development success is the preregistered feasibility gate; report this limitation.
 - Full workflow and exact VSC commands: [OOD experiment documentation](../../docs/ood-generalization-expansion.md). See research journal J-032.
 

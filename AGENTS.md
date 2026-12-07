@@ -1,5 +1,14 @@
 # AGENTS.md — complete project briefing for AI assistants
 
+## Current operating requirements (added 2026-12-07)
+
+- **No direct VSC access from an AI assistant.** Do not attempt SSH, remote terminals, VSC Open OnDemand authentication, VS Code remote sessions, or request credentials/authenticated sessions. The project owner submits every VSC job manually. Continue all possible code, documentation, repository and local checks without pausing for VSC access.
+- **Use self-contained SLURM workflows.** Do not give the owner long sequences of individual Python, Bash, or environment-setup commands. Create a complete `.slurm` job (and, for multi-stage workflows, one `.sh` launcher) that loads the verified modules, activates `.venv-aloha`, sets the project directory and MuJoCo/runtime variables, validates dependencies/inputs/checkpoint provenance, runs required tests and work, saves logs/results/metadata, and exits nonzero on any failed gate. Connect dependent stages with `afterok`; use job arrays for independent seeds.
+- **Keep resource use grounded in this repository.** Use the verified wICE `batch` partition, account `lp_deeplearning_gt_2026b`, modules and resource history. Keep MuJoCo simulation and tests on CPU unless benchmark evidence supports GPU use. GPU training must explicitly verify CUDA in the allocated job and preserve resumable checkpoints.
+- **Current OOD state:** development job 63038307 passed (expert feasibility 95% position-only, 97% combined); locked job 63043485 failed in the pre-episode hash comparison and ran zero locked episodes. Hash fix commit `bee418e` is not runtime validated on VSC yet. `run-ood-locked-pipeline.sh` submits a CPU preflight and submits the locked evaluator only with `afterok`; the owner must pull and launch it manually. Preserve the locked sets and preregistered criteria.
+- **Current fallback model:** retain actor-ramp-400 seed 1 as the fallback (198/200, 99% on its previous locked test); OOD robustness is not yet verified. Do not select or replace the fallback using OOD outcomes until the locked study is analyzed.
+- **Continuation launcher edits:** preserve the existing user edits to `evaluate-vsc39425-seed2-continuation.slurm` and `run-vsc39425-seed2-continuation.sh`.
+
 Read this whole file before doing anything in this repository. It is written for an AI
 assistant (Codex, Copilot, Cursor, Claude, ChatGPT, …) that has **no other context**. It
 summarises everything done up to **2026-11-30**: what the project is, how the code and
