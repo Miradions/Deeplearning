@@ -1,9 +1,10 @@
 # Preregistered proposal: position expansion and cube-yaw symmetry stress
 
-**Status: design only.** No evaluation set has been generated, no model/checkpoint has
-been changed, and no job has been submitted. This study evaluates the six final policies
-from the 100- and 400-rollout actor-LR runs plus the scripted expert. It does not retrain
-or select checkpoints.
+**Status: development feasibility passed; locked evaluation pending.** The reserved
+evaluation sets and checkpoint provenance are committed. Final model and normalizer files
+remain on VSC and are not modified by this evaluation. This study evaluates the six final
+policies from the 100- and 400-rollout actor-LR runs plus the scripted expert. It does not
+retrain or select checkpoints.
 
 ## Evidence and question
 
@@ -14,6 +15,10 @@ random-yaw set, the 100-ramp controls scored 190/200, 193/200, and 178/200 (561/
 reduction and faster-recovery criteria failed. Stability and final-retention criteria
 passed. The combined adoption rule therefore remains **not supported**. The complete
 verified outcome is in [`actor-lr-handover-comparison.md`](./actor-lr-handover-comparison.md).
+
+Keep ramp-400 seed 1 (198/200, 99% on its previous locked test) as the current fallback;
+its OOD robustness is unverified. Do not select or replace it using locked OOD results
+before the full analysis is reviewed.
 
 This next evaluation asks whether these final policies work beyond the position support
 used for training, and whether their state representation handles square-cube yaw
@@ -207,42 +212,30 @@ then evaluated on development. The locked launcher refuses to start unless the s
 development analysis passes the >=90% expert gate in both position-only and combined
 conditions. No contexts are removed based on policy outcomes.
 
-On VSC, from `$VSC_DATA/deep_learning/project`, use Bash explicitly; no executable-bit
-change is needed:
+The locked retry uses a single manual pipeline command. Its CPU preflight job runs the
+OOD regression fixture, Bash syntax checks, pinned runtime and dependency checks, full
+zero-skip test gate, four-set hash validation, archived-development episode validation,
+expert gate, and six-checkpoint provenance validation. The evaluation job is submitted
+with `afterok`, repeats the relevant tests and input/provenance checks immediately before
+evaluation, then validates and analyzes the locked archive. A failed gate prevents locked
+episodes from starting. No GPU is requested because this workload is MuJoCo simulation and
+statistical analysis; it uses the established 1 CPU/8 GB configuration and 24-hour cap.
+
+On VSC, from `$VSC_DATA/deep_learning/project`:
 
 ```bash
 cd "$VSC_DATA/deep_learning/project"
 git pull --ff-only origin improving
-unset SLURM_GET_USER_ENV SLURM_EXPORT_ENV
-bash prepare-ood-generalization.sh
-git add project-files/evaluation/ood-generalization-v1
-git commit -m "Add matched OOD generalization evaluation sets"
-git push origin improving
-bash preflight-ood-generalization.sh
-sbatch --export=ALL evaluate-ood-generalization.slurm development project-files/evaluation/ood-generalization-v1
-squeue -u "$USER" -o "%.18i %.9P %.24j %.8T %.10M %.6D %R"
-# After the development job completes, validate/review and commit its result archive.
-DEV_JOB=12345678
-squeue -j "$DEV_JOB"
-sacct -j "$DEV_JOB" --format=JobID,JobName%32,State,Elapsed,ExitCode
-tail -f "ood-generalization-${DEV_JOB}.out"
+bash run-ood-locked-pipeline.sh
+# Use the two numeric IDs printed by the launcher.
+PREFLIGHT_JOB=12345678
+LOCKED_EVALUATION_JOB=12345679
+sacct -j "$PREFLIGHT_JOB,$LOCKED_EVALUATION_JOB" --format=JobID,JobName%28,State,Elapsed,ExitCode
 git pull --ff-only origin improving
-git add "results/ood-generalization-development-${DEV_JOB}"
-git commit -m "Archive OOD development feasibility evaluation"
-git push origin improving
-# Submit the locked test only when the development expert gate passed.
-DEV_ANALYSIS="results/ood-generalization-development-${DEV_JOB}/analysis.json"
-# Re-run the complete preflight with the actual committed development archive.
-bash preflight-ood-generalization.sh "$DEV_ANALYSIS"
-sbatch --export=ALL evaluate-ood-generalization.slurm locked project-files/evaluation/ood-generalization-v1 "$DEV_ANALYSIS"
-LOCK_JOB=23456789
-squeue -j "$LOCK_JOB"
-sacct -j "$LOCK_JOB" --format=JobID,JobName%32,State,Elapsed,ExitCode
-tail -f "ood-generalization-${LOCK_JOB}.out"
-# After successful validation, archive results using the project workflow.
-git pull --ff-only origin improving
-git add "results/ood-generalization-locked-${LOCK_JOB}"
-git commit -m "Archive OOD generalization evaluation"
+git add "results/ood-generalization-locked-preflight-${PREFLIGHT_JOB}" \
+  "results/ood-generalization-locked-runcheck-${LOCKED_EVALUATION_JOB}" \
+  "results/ood-generalization-locked-${LOCKED_EVALUATION_JOB}"
+git commit -m "Archive locked OOD generalization evaluation"
 git push origin improving
 ```
 
@@ -269,4 +262,7 @@ unconditional error branch, leaving successful validation reports with empty has
 The correction collects and strictly validates all four raw condition-file hashes, and the
 locked preflight revalidates the committed development archive and source pose files before
 submission. No locked results exist from the failed job. Existing evaluation sets, models,
-normalizers, criteria, and development archive are preserved.
+normalizers, criteria, and development archive are preserved. The next locked attempt uses
+the automated two-job pipeline defined in `run-ood-locked-pipeline.sh`,
+`preflight-ood-locked.slurm`, and `evaluate-ood-locked.slurm`; it does not regenerate any
+evaluation sets or change the preregistered conditions.

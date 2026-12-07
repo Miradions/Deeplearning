@@ -20,6 +20,7 @@ sys.path.insert(0, str(PROJECT_FILES))
 from agents.common import load_config, make_env_fn, make_stack_config  # noqa: E402
 from scripts import ood_generalization as ood  # noqa: E402
 from scripts import validate_ood_generalization as ood_validation  # noqa: E402
+from scripts.summarize_ood_analysis import render_summary  # noqa: E402
 from scripts.validate_ood_generalization import validate_archive  # noqa: E402
 
 
@@ -214,6 +215,13 @@ class OODGeneralizationTests(unittest.TestCase):
                                                    provenance, analysis_path, config_path)
                 self.assertTrue(locked_report['development_expert_feasibility']['gate_passed'])
                 self.assertEqual(len(locked_report['episode_files']), 28)
+                self.assertTrue(validate_archive(locked_output, 'locked', data_dir)['pass'])
+                locked_analysis = ood.analyze_archive(locked_output, 'locked')
+                markdown = render_summary(locked_analysis)
+                for condition in ood.CONDITIONS:
+                    self.assertIn(f'### {condition.replace("_", " ").title()}', markdown)
+                self.assertIn('Paired condition comparisons', markdown)
+                self.assertIn('Preregistered criteria', markdown)
 
 
 if __name__ == '__main__':
