@@ -1,0 +1,54 @@
+456755e41f874bebeab63109c5ef8b9ec92600e20bbad7f2f7b7b607e92e35a7  project-files/evaluation/stack_test_both_vsc39425_v1.json
+=== fresh_both_s0 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261125T101420127383Z
+{
+  "episodes": 200,
+  "success_rate": 0.98,
+  "mean_return": -30.41330932868544,
+  "mean_max_stage": 3.96,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 59.28061224489796,
+  "failures": 0,
+  "success_stage": 4,
+  "mean_reach": 0.8655453773901942,
+  "mean_grasp": 0.5725292185028958,
+  "mean_lift": 0.5049123701921217,
+  "mean_align": 0.38252097418523107,
+  "mean_stable": 0.20729807822711827
+}
+=== fresh_both_s1 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261125T101420111676Z
+{
+  "episodes": 200,
+  "success_rate": 0.825,
+  "mean_return": -68.80296668708884,
+  "mean_max_stage": 3.635,
+  "grasp_rate": 0.995,
+  "mean_steps_to_success": 84.81818181818181,
+  "failures": 0,
+  "success_stage": 4,
+  "mean_reach": 0.9151677310526306,
+  "mean_grasp": 0.5183474040276801,
+  "mean_lift": 0.4509412512697499,
+  "mean_align": 0.34712301069235707,
+  "mean_stable": 0.18532108213269463
+}
+=== fresh_both_s2 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261125T101420077801Z
+{
+  "episodes": 200,
+  "success_rate": 0.0,
+  "mean_return": -103.60060072308097,
+  "mean_max_stage": 2.935,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": null,
+  "failures": 0,
+  "success_stage": 4,
+  "mean_reach": 0.9300116811968817,
+  "mean_grasp": 0.8575666666666666,
+  "mean_lift": 0.8438390170547214,
+  "mean_align": 0.7622925144157926,
+  "mean_stable": 0.194056249279553
+}
+fresh_both_s0: 196/200 = 0.980  95% CI [0.9497121344948062, 0.9921956998236058]  bands {'abs_dy_0_1.5cm': [29, 29], 'abs_dy_1.5_3cm': [36, 36], 'abs_dy_3_5cm': [38, 39], 'abs_dy_5_8cm': [61, 61], 'abs_dy_8_plus_cm': [32, 35]}
+fresh_both_s1: 165/200 = 0.825  95% CI [0.7663545078991807, 0.8713955882539106]  bands {'abs_dy_0_1.5cm': [21, 29], 'abs_dy_1.5_3cm': [33, 36], 'abs_dy_3_5cm': [31, 39], 'abs_dy_5_8cm': [56, 61], 'abs_dy_8_plus_cm': [24, 35]}
+fresh_both_s2: 0/200 = 0.000  95% CI [0.0, 0.018846005918320894]  bands {'abs_dy_0_1.5cm': [0, 29], 'abs_dy_1.5_3cm': [0, 36], 'abs_dy_3_5cm': [0, 39], 'abs_dy_5_8cm': [0, 61], 'abs_dy_8_plus_cm': [0, 35]}
+SUMMARY=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/results/final-test-both-vsc39425-62901344/summary.json
+ARCHIVE_DIR=results/final-test-both-vsc39425-62901344

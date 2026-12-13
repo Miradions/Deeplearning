@@ -1,0 +1,20 @@
+[ok] joint: action (7,), observation (51,), nq/nv/nu 23/22/16, cube rests at z=0.0200, target bottom at z=-0.0000
+[ok] ee   : action (4,), observation (51,), nq/nv/nu 23/22/16, cube rests at z=0.0200, target bottom at z=-0.0000
+[ok] joint mode: waist travelled 1.96 rad in 40 steps (old limit 0.15), lead <= 0.094 rad, inactive arm moved 0.0087 rad, target clipped at joint limit 3.142
+[ok] ee mode: descended 0.163 m to the workspace floor, xy drift 1.4 mm, gripper within 0.84 deg of vertical, closing axis swung 0.58 deg over a 0.18 m sideways move
+[ok] detector, aligned passive release: success=True, max_stable_steps=10, status={'supported': True, 'released': True, 'xy_error': 0.0, 'z_error': 0.0, 'tilt_deg': 0.0, 'stable_now': True}
+[ok] detector, off-target passive release: success=False, max_stable_steps=0, status={'supported': False, 'released': True, 'xy_error': 0.12, 'z_error': 0.04, 'tilt_deg': 0.0, 'stable_now': False}
+[ok] detector, tilted on a corner: success=False, max_stable_steps=0, status={'supported': True, 'released': True, 'xy_error': 0.0014, 'z_error': 0.0026, 'tilt_deg': 6.3088, 'stable_now': False}
+      -> the pre-fix criteria accept this state; the tilt check (6.3 deg > 5.0 deg) is what rejects it
+[ok] reward ladder (stack): 1.00 <= 2.00 <= 2.90 <= 3.01 <= 3.98 <= 4.00 <= 5.00 <= 6.00
+[ok] reward_mode=shaped: 50 random steps gave rewards in [-0.974, -0.952]
+[ok] reward_mode=sparse: 50 random steps gave rewards in [0.000, 0.000]
+[ok] cube outside the reachable area ends the episode: reward -100, failure='cube_out_of_reach'
+[ok] gymnasium check_env: joint/ee x lift/stack
+[ok] stable-baselines3 check_env: joint and ee
+PASS: geometry + accumulating action interface + detector + reward + Gymnasium API
+NOTE: nothing here is learned behaviour. Robot-driven stacking is covered by test_scripted_grasp_place.py.
+SUMMARY task=stack: 20/20 episodes succeeded (spawn jitter x+-0.05 m, y+-0.1 m, yaw+-0.785 rad)
+  steps to success: mean 110, max 126 of 300
+  branch counts among successes: {'placed': 20, 'dropped': 0}
+PASS: scripted expert reached the environment success condition in every episode, always by placing

@@ -1,0 +1,812 @@
+{
+  "schema": "ood-evaluation-archive-v1",
+  "split": "locked",
+  "set_validation": {
+    "split": "locked",
+    "contexts": 200,
+    "master_sha256": "6148c52d36cb0357fa4b6256511689cbd208a0f11b18d8f7e223cb8539184490",
+    "condition_sha256": {
+      "reference": "e19db8981527561b312829714378d4bcec157004941fdaff2ce53b2141e03346",
+      "position_only": "253ed3bff356b15a562ea4ad372c732801a101d07a3acb69f2b6711312a09456",
+      "yaw_symmetry_only": "8eb24508b57345e17220a26ed677c1f96907cafca2b61c3d11cd0db1cc9f49d5",
+      "combined": "88195e652ee1190bba8c4eba0a5d5f4753d1dd7990849368621ade4df665b8b5"
+    }
+  },
+  "provenance": {
+    "provenance_file_sha256": "6e6a8938baf91cdc363b4019bb4070ae3a6a1572913c0691174d12a1757f5222",
+    "policies": {
+      "ramp100_s0": {
+        "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261130T201917108194Z",
+        "artifacts": {
+          "final_model.zip": {
+            "sha256": "d2903804a4a61a92c64475a731a90355eed24aaf382e6af2174360bb0d711b87",
+            "bytes": 15657188
+          },
+          "vecnormalize.pkl": {
+            "sha256": "8cce994e409610abf478db0fa7b41c5183b9b4aee98d633e37d6fc02a6dfd821",
+            "bytes": 4392
+          }
+        }
+      },
+      "ramp100_s1": {
+        "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261130T201914740074Z",
+        "artifacts": {
+          "final_model.zip": {
+            "sha256": "f33c51dc24daf19f0dc4ad07f5d4a1854eb3a69f9c292ba97e636b4d7240da07",
+            "bytes": 15657196
+          },
+          "vecnormalize.pkl": {
+            "sha256": "deca5235954f74654555d5399a69caee52c8314e87f173267e647a45c945e857",
+            "bytes": 4394
+          }
+        }
+      },
+      "ramp100_s2": {
+        "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261130T201921498512Z",
+        "artifacts": {
+          "final_model.zip": {
+            "sha256": "dc28a4b227bd947caf48838f9e5b3c9554abf8e0727c6b3475f32f1365de16c5",
+            "bytes": 15657188
+          },
+          "vecnormalize.pkl": {
+            "sha256": "ebd91a68b7885577d8d9ca68919dc6f7a7881406b9b5e36b7f0a18fa818f09e6",
+            "bytes": 4392
+          }
+        }
+      },
+      "ramp400_s0": {
+        "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261201T160156281542Z",
+        "artifacts": {
+          "final_model.zip": {
+            "sha256": "fb59bf8285877fe368c664dbb11c7954d9aa2af72ba26bd805c4c72ad4aa3844",
+            "bytes": 15657188
+          },
+          "vecnormalize.pkl": {
+            "sha256": "fd8f2c3a423f2c57d969f2ef5b7ca4701f088ff1b1f199a0c56a5c5556f02eeb",
+            "bytes": 4392
+          }
+        }
+      },
+      "ramp400_s1": {
+        "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261201T160152636316Z",
+        "artifacts": {
+          "final_model.zip": {
+            "sha256": "9d45e37542174dd64a310ff4fe2e9ea2174a3649be485e851a5e06412ee5c91c",
+            "bytes": 15657192
+          },
+          "vecnormalize.pkl": {
+            "sha256": "c49b672159716b1911a85e19b69bbfa9e460dff6a66bd8b8962166609d5796f0",
+            "bytes": 4394
+          }
+        }
+      },
+      "ramp400_s2": {
+        "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261201T160151513326Z",
+        "artifacts": {
+          "final_model.zip": {
+            "sha256": "b041d742caded23b4d6958183c7f0b028bea0c4f7ca6f5c60af3c641d4546bc2",
+            "bytes": 15657188
+          },
+          "vecnormalize.pkl": {
+            "sha256": "21c331d1cfebff26984de6cddc69f436ac54f08d751609d204f05967af3d41dc",
+            "bytes": 4392
+          }
+        }
+      }
+    }
+  },
+  "eval_set_hashes": {
+    "reference": "e19db8981527561b312829714378d4bcec157004941fdaff2ce53b2141e03346",
+    "position_only": "253ed3bff356b15a562ea4ad372c732801a101d07a3acb69f2b6711312a09456",
+    "yaw_symmetry_only": "8eb24508b57345e17220a26ed677c1f96907cafca2b61c3d11cd0db1cc9f49d5",
+    "combined": "88195e652ee1190bba8c4eba0a5d5f4753d1dd7990849368621ade4df665b8b5"
+  },
+  "episode_files": {
+    "locked_reference_ramp100_s0.json": "0468e58c7e2b212b333baf2024197cc46a9831a72ba5eed0198e69d692d21fcb",
+    "locked_reference_ramp100_s1.json": "07a7d2cc9f969bda2f46c8e6a9babcba8f5e5c9e7d880dcb9a73656454174530",
+    "locked_reference_ramp100_s2.json": "dc8c36b939ee6e1d5fbd4b5df8c7f758df5a3ce7e7f7860ad46a8a2e0228dfb3",
+    "locked_reference_ramp400_s0.json": "99bf9755dc4b4bafc67af833ac3315ec135433d63f9e802631c9eb007f56c692",
+    "locked_reference_ramp400_s1.json": "0531dc075a1e215fc17962ca8d3e5467e764c38ccebe91ee4babf50efdfad1b2",
+    "locked_reference_ramp400_s2.json": "027408e2a95ca473eea876b5bfc98472046f58bc81dc27a57e7858cd5db7d415",
+    "locked_reference_expert.json": "85887f13e843d6a19c69bb261501169ab5c00cd59dfe650550c1fe1d92de6f2a",
+    "locked_position_only_ramp100_s0.json": "4921d47bf1b9878a29cf2074a7de7f89fe2c4cfb28770de59cfc511b1ed6a2a7",
+    "locked_position_only_ramp100_s1.json": "8de37407953588ab13fb7a4cea1b79c82e8adb07605fa50195a1827eff53cf45",
+    "locked_position_only_ramp100_s2.json": "402f7d4e0a894a8625b60101d10b174f0b5aa222c8c760e9006774fce9410996",
+    "locked_position_only_ramp400_s0.json": "1b929c8f607cca98e33128adb7b98f8662e68aad4d11efe8feb28cc0bc971d3e",
+    "locked_position_only_ramp400_s1.json": "fcfafeead94feecf96c3a9bed4082be25d00a59002b05dfc71a13dfb86633f5f",
+    "locked_position_only_ramp400_s2.json": "46a553d936c1fed16a5ca6fb0b79417bd6ef2afda7d9e311e07c314610e85a62",
+    "locked_position_only_expert.json": "4ff90eaf3055b89c889541c76b9bfbc6c180ee3386652145e4fe83a1f26dc6aa",
+    "locked_yaw_symmetry_only_ramp100_s0.json": "fc97f29fef8afa44b07ffa43205d466c850774538ed511a7774f55bedd7393f3",
+    "locked_yaw_symmetry_only_ramp100_s1.json": "c3211113566a4c898350ee77e9ddf30a9ed9cd9418bc189a359cdc18d9ff80b5",
+    "locked_yaw_symmetry_only_ramp100_s2.json": "22ae3c255c39a93fcf4af1add0de4a6649a8083d66528aad636285f8eeff2a72",
+    "locked_yaw_symmetry_only_ramp400_s0.json": "1de49120f60243de6df00c9a8d7075d12b32d26b0350f297246565c6a4b9adf0",
+    "locked_yaw_symmetry_only_ramp400_s1.json": "e3e2d79a7292e6cc1c7f1b632e19c399e62af87c1ca6d329ee5d6377b5fe5fa6",
+    "locked_yaw_symmetry_only_ramp400_s2.json": "2d2815a74799fde819c2451bd3a469e6ee4a66a63b3b6feb2d493132af11461e",
+    "locked_yaw_symmetry_only_expert.json": "bcb3703ed284523bd6fb654a36374a3c079026770b85e1cb3f2640aaa618e99d",
+    "locked_combined_ramp100_s0.json": "e2678b85f926a64d428dbc014a0d49e4da1cbc2682b0b3d6b9c3f2b99f295a0a",
+    "locked_combined_ramp100_s1.json": "04e7fa08d1dfd828e42d831297e6d45e80a5b7ba527ca8d673883694691095fd",
+    "locked_combined_ramp100_s2.json": "0618cf13d701102fd36fb620dcddc2f9b36300565e4750f71f0b5d0dc373d140",
+    "locked_combined_ramp400_s0.json": "ac3510733d58344c2116c96746b0e2ac4e7426940e3c0eda15fea00f19e2f4b2",
+    "locked_combined_ramp400_s1.json": "9b7ae9b43ab11dd1483e536706132ad3f68e735810fdaed2328c6a06b0a87859",
+    "locked_combined_ramp400_s2.json": "36edaf6c808f88af15c012d07122f2a876fc79c63cf567761ee6997828e8c3c9",
+    "locked_combined_expert.json": "26af50ef973095acf84a84cdddd92da40d4c6cfe8ba901da363f6fe3895f160e"
+  },
+  "summary": {
+    "reference/ramp100_s0": {
+      "successes": 195,
+      "n": 200,
+      "rate": 0.975,
+      "wilson95": [
+        0.9428208558483829,
+        0.9892754385292123
+      ],
+      "stage_counts": {
+        "4": 195,
+        "3": 4,
+        "2": 1
+      },
+      "failure_mechanisms": {
+        "success": 195,
+        "not_supported_at_termination": 2,
+        "supported_and_released_but_unstable": 2,
+        "lifted_but_not_stably_placed": 1
+      }
+    },
+    "reference/ramp100_s1": {
+      "successes": 193,
+      "n": 200,
+      "rate": 0.965,
+      "wilson95": [
+        0.9295285391333187,
+        0.9829446753626429
+      ],
+      "stage_counts": {
+        "4": 193,
+        "2": 7
+      },
+      "failure_mechanisms": {
+        "success": 193,
+        "lifted_but_not_stably_placed": 7
+      }
+    },
+    "reference/ramp100_s2": {
+      "successes": 183,
+      "n": 200,
+      "rate": 0.915,
+      "wilson95": [
+        0.8681031145576462,
+        0.9462547005301477
+      ],
+      "stage_counts": {
+        "4": 183,
+        "2": 15,
+        "3": 1,
+        "1": 1
+      },
+      "failure_mechanisms": {
+        "success": 183,
+        "lifted_but_not_stably_placed": 15,
+        "supported_and_released_but_unstable": 1,
+        "cube_out_of_reach": 1
+      }
+    },
+    "reference/ramp400_s0": {
+      "successes": 193,
+      "n": 200,
+      "rate": 0.965,
+      "wilson95": [
+        0.9295285391333187,
+        0.9829446753626429
+      ],
+      "stage_counts": {
+        "4": 193,
+        "3": 3,
+        "1": 1,
+        "2": 3
+      },
+      "failure_mechanisms": {
+        "success": 193,
+        "supported_but_not_released_or_robot_clear": 1,
+        "cube_out_of_reach": 1,
+        "lifted_but_not_stably_placed": 3,
+        "not_supported_at_termination": 2
+      }
+    },
+    "reference/ramp400_s1": {
+      "successes": 200,
+      "n": 200,
+      "rate": 1.0,
+      "wilson95": [
+        0.9811539940816791,
+        1.0
+      ],
+      "stage_counts": {
+        "4": 200
+      },
+      "failure_mechanisms": {
+        "success": 200
+      }
+    },
+    "reference/ramp400_s2": {
+      "successes": 196,
+      "n": 200,
+      "rate": 0.98,
+      "wilson95": [
+        0.9497121344948062,
+        0.9921956998236058
+      ],
+      "stage_counts": {
+        "4": 196,
+        "3": 2,
+        "2": 2
+      },
+      "failure_mechanisms": {
+        "success": 196,
+        "not_supported_at_termination": 1,
+        "lifted_but_not_stably_placed": 2,
+        "support_outside_alignment_tolerance": 1
+      }
+    },
+    "reference/expert": {
+      "successes": 198,
+      "n": 200,
+      "rate": 0.99,
+      "wilson95": [
+        0.9642775148038205,
+        0.9972533993962251
+      ],
+      "stage_counts": {
+        "4": 198,
+        "3": 2
+      },
+      "failure_mechanisms": {
+        "success": 198,
+        "supported_and_released_but_unstable": 2
+      }
+    },
+    "position_only/ramp100_s0": {
+      "successes": 179,
+      "n": 200,
+      "rate": 0.895,
+      "wilson95": [
+        0.8448186177864638,
+        0.9302930375380627
+      ],
+      "stage_counts": {
+        "2": 6,
+        "4": 179,
+        "3": 10,
+        "1": 5
+      },
+      "failure_mechanisms": {
+        "lifted_but_not_stably_placed": 6,
+        "success": 179,
+        "supported_and_released_but_unstable": 2,
+        "cube_out_of_reach": 2,
+        "grasped_but_not_lifted": 3,
+        "support_outside_alignment_tolerance": 2,
+        "supported_but_not_released_or_robot_clear": 1,
+        "not_supported_at_termination": 5
+      }
+    },
+    "position_only/ramp100_s1": {
+      "successes": 180,
+      "n": 200,
+      "rate": 0.9,
+      "wilson95": [
+        0.8505931364369146,
+        0.9343300588284289
+      ],
+      "stage_counts": {
+        "2": 15,
+        "4": 180,
+        "1": 4,
+        "3": 1
+      },
+      "failure_mechanisms": {
+        "lifted_but_not_stably_placed": 15,
+        "success": 180,
+        "grasped_but_not_lifted": 4,
+        "not_supported_at_termination": 1
+      }
+    },
+    "position_only/ramp100_s2": {
+      "successes": 155,
+      "n": 200,
+      "rate": 0.775,
+      "wilson95": [
+        0.7122575346140798,
+        0.8273771621308439
+      ],
+      "stage_counts": {
+        "2": 39,
+        "4": 155,
+        "3": 4,
+        "1": 2
+      },
+      "failure_mechanisms": {
+        "lifted_but_not_stably_placed": 39,
+        "success": 155,
+        "supported_and_released_but_unstable": 2,
+        "grasped_but_not_lifted": 2,
+        "supported_but_not_released_or_robot_clear": 1,
+        "support_outside_alignment_tolerance": 1
+      }
+    },
+    "position_only/ramp400_s0": {
+      "successes": 178,
+      "n": 200,
+      "rate": 0.89,
+      "wilson95": [
+        0.8390720169908702,
+        0.9262280983928396
+      ],
+      "stage_counts": {
+        "4": 178,
+        "2": 13,
+        "3": 6,
+        "1": 3
+      },
+      "failure_mechanisms": {
+        "success": 178,
+        "lifted_but_not_stably_placed": 13,
+        "not_supported_at_termination": 4,
+        "grasped_but_not_lifted": 3,
+        "support_outside_alignment_tolerance": 1,
+        "supported_but_not_released_or_robot_clear": 1
+      }
+    },
+    "position_only/ramp400_s1": {
+      "successes": 188,
+      "n": 200,
+      "rate": 0.94,
+      "wilson95": [
+        0.8980673646931491,
+        0.9653481500987285
+      ],
+      "stage_counts": {
+        "2": 4,
+        "4": 188,
+        "3": 6,
+        "1": 2
+      },
+      "failure_mechanisms": {
+        "lifted_but_not_stably_placed": 4,
+        "success": 188,
+        "not_supported_at_termination": 4,
+        "grasped_but_not_lifted": 2,
+        "supported_and_released_but_unstable": 1,
+        "support_outside_alignment_tolerance": 1
+      }
+    },
+    "position_only/ramp400_s2": {
+      "successes": 181,
+      "n": 200,
+      "rate": 0.905,
+      "wilson95": [
+        0.8563973488560237,
+        0.9383373863501365
+      ],
+      "stage_counts": {
+        "4": 181,
+        "2": 11,
+        "3": 5,
+        "1": 3
+      },
+      "failure_mechanisms": {
+        "success": 181,
+        "lifted_but_not_stably_placed": 11,
+        "not_supported_at_termination": 3,
+        "grasped_but_not_lifted": 3,
+        "support_outside_alignment_tolerance": 1,
+        "supported_and_released_but_unstable": 1
+      }
+    },
+    "position_only/expert": {
+      "successes": 190,
+      "n": 200,
+      "rate": 0.95,
+      "wilson95": [
+        0.9104209437021562,
+        0.9726176509713551
+      ],
+      "stage_counts": {
+        "4": 190,
+        "3": 10
+      },
+      "failure_mechanisms": {
+        "success": 190,
+        "supported_and_released_but_unstable": 9,
+        "terminal_predicate_or_settling_failure": 1
+      }
+    },
+    "yaw_symmetry_only/ramp100_s0": {
+      "successes": 164,
+      "n": 200,
+      "rate": 0.82,
+      "wilson95": [
+        0.7608840628376157,
+        0.8670544933746589
+      ],
+      "stage_counts": {
+        "4": 164,
+        "2": 18,
+        "3": 18
+      },
+      "failure_mechanisms": {
+        "success": 164,
+        "lifted_but_not_stably_placed": 18,
+        "not_supported_at_termination": 15,
+        "support_outside_alignment_tolerance": 2,
+        "supported_and_released_but_unstable": 1
+      }
+    },
+    "yaw_symmetry_only/ramp100_s1": {
+      "successes": 85,
+      "n": 200,
+      "rate": 0.425,
+      "wilson95": [
+        0.35853495209243025,
+        0.4942919487953179
+      ],
+      "stage_counts": {
+        "2": 91,
+        "4": 85,
+        "3": 15,
+        "0": 3,
+        "1": 6
+      },
+      "failure_mechanisms": {
+        "lifted_but_not_stably_placed": 91,
+        "success": 85,
+        "supported_but_not_released_or_robot_clear": 8,
+        "support_outside_alignment_tolerance": 2,
+        "failed_before_grasp": 3,
+        "not_supported_at_termination": 4,
+        "terminal_predicate_or_settling_failure": 1,
+        "grasped_but_not_lifted": 6
+      }
+    },
+    "yaw_symmetry_only/ramp100_s2": {
+      "successes": 108,
+      "n": 200,
+      "rate": 0.54,
+      "wilson95": [
+        0.4708216309361468,
+        0.6076706885903875
+      ],
+      "stage_counts": {
+        "4": 108,
+        "2": 86,
+        "3": 3,
+        "1": 3
+      },
+      "failure_mechanisms": {
+        "success": 108,
+        "lifted_but_not_stably_placed": 86,
+        "not_supported_at_termination": 3,
+        "grasped_but_not_lifted": 3
+      }
+    },
+    "yaw_symmetry_only/ramp400_s0": {
+      "successes": 141,
+      "n": 200,
+      "rate": 0.705,
+      "wilson95": [
+        0.6384115802925058,
+        0.7638615572809827
+      ],
+      "stage_counts": {
+        "1": 9,
+        "4": 141,
+        "3": 37,
+        "2": 13
+      },
+      "failure_mechanisms": {
+        "cube_out_of_reach": 4,
+        "success": 141,
+        "not_supported_at_termination": 20,
+        "supported_but_not_released_or_robot_clear": 12,
+        "lifted_but_not_stably_placed": 13,
+        "grasped_but_not_lifted": 5,
+        "supported_and_released_but_unstable": 2,
+        "support_outside_alignment_tolerance": 1,
+        "terminal_predicate_or_settling_failure": 2
+      }
+    },
+    "yaw_symmetry_only/ramp400_s1": {
+      "successes": 171,
+      "n": 200,
+      "rate": 0.855,
+      "wilson95": [
+        0.7995121871510563,
+        0.8971071486469359
+      ],
+      "stage_counts": {
+        "2": 13,
+        "4": 171,
+        "3": 16
+      },
+      "failure_mechanisms": {
+        "lifted_but_not_stably_placed": 13,
+        "success": 171,
+        "support_outside_alignment_tolerance": 1,
+        "supported_and_released_but_unstable": 8,
+        "not_supported_at_termination": 7
+      }
+    },
+    "yaw_symmetry_only/ramp400_s2": {
+      "successes": 134,
+      "n": 200,
+      "rate": 0.67,
+      "wilson95": [
+        0.602165564130804,
+        0.7314267938569671
+      ],
+      "stage_counts": {
+        "4": 134,
+        "2": 59,
+        "1": 2,
+        "3": 5
+      },
+      "failure_mechanisms": {
+        "success": 134,
+        "lifted_but_not_stably_placed": 59,
+        "grasped_but_not_lifted": 2,
+        "not_supported_at_termination": 1,
+        "support_outside_alignment_tolerance": 3,
+        "supported_and_released_but_unstable": 1
+      }
+    },
+    "yaw_symmetry_only/expert": {
+      "successes": 198,
+      "n": 200,
+      "rate": 0.99,
+      "wilson95": [
+        0.9642775148038205,
+        0.9972533993962251
+      ],
+      "stage_counts": {
+        "4": 198,
+        "3": 2
+      },
+      "failure_mechanisms": {
+        "success": 198,
+        "supported_and_released_but_unstable": 2
+      }
+    },
+    "combined/ramp100_s0": {
+      "successes": 129,
+      "n": 200,
+      "rate": 0.645,
+      "wilson95": [
+        0.5765198448160798,
+        0.7080148134676072
+      ],
+      "stage_counts": {
+        "1": 9,
+        "4": 129,
+        "3": 23,
+        "2": 39
+      },
+      "failure_mechanisms": {
+        "grasped_but_not_lifted": 6,
+        "success": 129,
+        "not_supported_at_termination": 16,
+        "lifted_but_not_stably_placed": 39,
+        "supported_but_not_released_or_robot_clear": 1,
+        "cube_out_of_reach": 3,
+        "support_outside_alignment_tolerance": 4,
+        "supported_and_released_but_unstable": 2
+      }
+    },
+    "combined/ramp100_s1": {
+      "successes": 76,
+      "n": 200,
+      "rate": 0.38,
+      "wilson95": [
+        0.3155889366123922,
+        0.4489341048080049
+      ],
+      "stage_counts": {
+        "0": 6,
+        "2": 91,
+        "4": 76,
+        "1": 17,
+        "3": 10
+      },
+      "failure_mechanisms": {
+        "failed_before_grasp": 6,
+        "lifted_but_not_stably_placed": 90,
+        "success": 76,
+        "grasped_but_not_lifted": 15,
+        "supported_but_not_released_or_robot_clear": 6,
+        "cube_out_of_reach": 3,
+        "not_supported_at_termination": 3,
+        "terminal_predicate_or_settling_failure": 1
+      }
+    },
+    "combined/ramp100_s2": {
+      "successes": 83,
+      "n": 200,
+      "rate": 0.415,
+      "wilson95": [
+        0.3489416917324964,
+        0.48426212927361817
+      ],
+      "stage_counts": {
+        "2": 97,
+        "4": 83,
+        "3": 8,
+        "0": 6,
+        "1": 6
+      },
+      "failure_mechanisms": {
+        "lifted_but_not_stably_placed": 97,
+        "success": 83,
+        "support_outside_alignment_tolerance": 3,
+        "failed_before_grasp": 5,
+        "supported_and_released_but_unstable": 2,
+        "cube_out_of_reach": 1,
+        "grasped_but_not_lifted": 6,
+        "not_supported_at_termination": 2,
+        "supported_but_not_released_or_robot_clear": 1
+      }
+    },
+    "combined/ramp400_s0": {
+      "successes": 106,
+      "n": 200,
+      "rate": 0.53,
+      "wilson95": [
+        0.46091557335361155,
+        0.5979536662912893
+      ],
+      "stage_counts": {
+        "2": 26,
+        "4": 106,
+        "3": 44,
+        "1": 19,
+        "0": 5
+      },
+      "failure_mechanisms": {
+        "lifted_but_not_stably_placed": 26,
+        "success": 106,
+        "not_supported_at_termination": 23,
+        "supported_but_not_released_or_robot_clear": 19,
+        "grasped_but_not_lifted": 16,
+        "cube_out_of_reach": 4,
+        "failed_before_grasp": 4,
+        "supported_and_released_but_unstable": 2
+      }
+    },
+    "combined/ramp400_s1": {
+      "successes": 160,
+      "n": 200,
+      "rate": 0.8,
+      "wilson95": [
+        0.7391436038882958,
+        0.8495487925607118
+      ],
+      "stage_counts": {
+        "2": 19,
+        "4": 160,
+        "3": 12,
+        "1": 8,
+        "0": 1
+      },
+      "failure_mechanisms": {
+        "lifted_but_not_stably_placed": 19,
+        "success": 160,
+        "support_outside_alignment_tolerance": 3,
+        "grasped_but_not_lifted": 7,
+        "failed_before_grasp": 1,
+        "cube_out_of_reach": 1,
+        "not_supported_at_termination": 4,
+        "supported_and_released_but_unstable": 4,
+        "terminal_predicate_or_settling_failure": 1
+      }
+    },
+    "combined/ramp400_s2": {
+      "successes": 126,
+      "n": 200,
+      "rate": 0.63,
+      "wilson95": [
+        0.5612250134987606,
+        0.6938750249624759
+      ],
+      "stage_counts": {
+        "2": 63,
+        "4": 126,
+        "1": 7,
+        "3": 4
+      },
+      "failure_mechanisms": {
+        "lifted_but_not_stably_placed": 63,
+        "success": 126,
+        "grasped_but_not_lifted": 7,
+        "supported_and_released_but_unstable": 2,
+        "support_outside_alignment_tolerance": 2
+      }
+    },
+    "combined/expert": {
+      "successes": 191,
+      "n": 200,
+      "rate": 0.955,
+      "wilson95": [
+        0.9167024063390322,
+        0.9761477282752958
+      ],
+      "stage_counts": {
+        "4": 191,
+        "3": 9
+      },
+      "failure_mechanisms": {
+        "success": 191,
+        "supported_and_released_but_unstable": 8,
+        "terminal_predicate_or_settling_failure": 1
+      }
+    }
+  },
+  "runtime": {
+    "deterministic_actions": true,
+    "final_checkpoints_only": true,
+    "normalizers": "saved VecNormalize loaded and frozen; reward normalization disabled",
+    "replay_check": {
+      "reference/ramp100_s0": true,
+      "reference/ramp100_s1": true,
+      "reference/ramp100_s2": true,
+      "reference/ramp400_s0": true,
+      "reference/ramp400_s1": true,
+      "reference/ramp400_s2": true,
+      "reference/expert": true,
+      "position_only/ramp100_s0": true,
+      "position_only/ramp100_s1": true,
+      "position_only/ramp100_s2": true,
+      "position_only/ramp400_s0": true,
+      "position_only/ramp400_s1": true,
+      "position_only/ramp400_s2": true,
+      "position_only/expert": true,
+      "yaw_symmetry_only/ramp100_s0": true,
+      "yaw_symmetry_only/ramp100_s1": true,
+      "yaw_symmetry_only/ramp100_s2": true,
+      "yaw_symmetry_only/ramp400_s0": true,
+      "yaw_symmetry_only/ramp400_s1": true,
+      "yaw_symmetry_only/ramp400_s2": true,
+      "yaw_symmetry_only/expert": true,
+      "combined/ramp100_s0": true,
+      "combined/ramp100_s1": true,
+      "combined/ramp100_s2": true,
+      "combined/ramp400_s0": true,
+      "combined/ramp400_s1": true,
+      "combined/ramp400_s2": true,
+      "combined/expert": true
+    },
+    "versions": {
+      "python": "3.11.3",
+      "platform": "Linux-5.14.0-687.58.1.20260609.el9.x86_64-x86_64-with-glibc2.34",
+      "hostname": "l33c25n3",
+      "numpy": "1.25.1",
+      "gymnasium": "1.0.0",
+      "mujoco": "3.8.1",
+      "cpus_available": 3,
+      "slurm_job_id": "63044005",
+      "slurm_partition": "batch",
+      "git_commit": "bee418eb5e569591dc6a7382bd4ce5dd158399a3 (uncommitted changes)",
+      "dm-control": "1.0.41",
+      "gym-aloha": "0.1.5",
+      "PyYAML": "6.0.3",
+      "tensorboard": "2.15.1",
+      "imageio": "2.38.2",
+      "gym_aloha_commit": "6203fac50be47065056b69094e44308972202258",
+      "torch": "2.1.2",
+      "stable_baselines3": "2.4.1"
+    }
+  },
+  "development_expert_feasibility": {
+    "analysis_path": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/results/ood-generalization-development-63038307/analysis.json",
+    "analysis_sha256": "9d09bb65a158875afd2eb7b454a0cbb260007edfef80628f3efa89d17024a108",
+    "expert_position_only_rate": 0.95,
+    "expert_combined_rate": 0.97,
+    "gate_passed": true
+  }
+}

@@ -1,0 +1,21 @@
+flatpak: /apps/leuven/rocky9/icelake/2023a/software/util-linux/2.39-GCCcore-12.3.0/lib/libmount.so.1: version `MOUNT_2_40' not found (required by /lib64/libgio-2.0.so.0)
+Traceback (most recent call last):
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/yaw_failure_diagnostic.py", line 1146, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/yaw_failure_diagnostic.py", line 1139, in main
+    return args.func(args)
+           ^^^^^^^^^^^^^^^
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/yaw_failure_diagnostic.py", line 1104, in _smoke
+    smoke_evaluate(
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/yaw_failure_diagnostic.py", line 701, in smoke_evaluate
+    result = _run_actor(env, run, base_config, data['pairs'][:1])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/yaw_failure_diagnostic.py", line 604, in _run_actor
+    policy = load_sb3_policy_for_inference(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/agents/inference.py", line 14, in load_sb3_policy_for_inference
+    policy = model_data['policy_class'](
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: ActorCriticPolicy.__init__() got an unexpected keyword argument 'device'
+SMOKE_JSON=FAIL job=63002611 phase=smoke-evaluation exit_status=1

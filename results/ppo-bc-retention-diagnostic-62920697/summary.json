@@ -1,0 +1,271 @@
+{
+  "eval_set": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/evaluation/stack_test_both_retention_v1.json",
+  "eval_set_sha256": "625ae494ac112b935036d735da23289d23ac72dd90a68a7951ebfe4f6b130080",
+  "episodes": 200,
+  "checkpoint": "final",
+  "runs": {
+    "decay_s0": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T120242511442Z",
+      "successes": 198,
+      "rate": 0.99,
+      "wilson95": [
+        0.9642775148038205,
+        0.9972533993962251
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          33,
+          34
+        ],
+        "abs_dy_1.5_3cm": [
+          26,
+          26
+        ],
+        "abs_dy_3_5cm": [
+          40,
+          40
+        ],
+        "abs_dy_5_8cm": [
+          54,
+          55
+        ],
+        "abs_dy_8_plus_cm": [
+          45,
+          45
+        ]
+      }
+    },
+    "persistent_s0": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T184532444792Z",
+      "successes": 199,
+      "rate": 0.995,
+      "wilson95": [
+        0.9722256001302286,
+        0.999116854010634
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          34,
+          34
+        ],
+        "abs_dy_1.5_3cm": [
+          25,
+          26
+        ],
+        "abs_dy_3_5cm": [
+          40,
+          40
+        ],
+        "abs_dy_5_8cm": [
+          55,
+          55
+        ],
+        "abs_dy_8_plus_cm": [
+          45,
+          45
+        ]
+      }
+    },
+    "decay_s1": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261126T120242511422Z",
+      "successes": 200,
+      "rate": 1.0,
+      "wilson95": [
+        0.9811539940816791,
+        1.0
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          34,
+          34
+        ],
+        "abs_dy_1.5_3cm": [
+          26,
+          26
+        ],
+        "abs_dy_3_5cm": [
+          40,
+          40
+        ],
+        "abs_dy_5_8cm": [
+          55,
+          55
+        ],
+        "abs_dy_8_plus_cm": [
+          45,
+          45
+        ]
+      }
+    },
+    "persistent_s1": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261126T184539846221Z",
+      "successes": 199,
+      "rate": 0.995,
+      "wilson95": [
+        0.9722256001302286,
+        0.999116854010634
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          34,
+          34
+        ],
+        "abs_dy_1.5_3cm": [
+          26,
+          26
+        ],
+        "abs_dy_3_5cm": [
+          40,
+          40
+        ],
+        "abs_dy_5_8cm": [
+          54,
+          55
+        ],
+        "abs_dy_8_plus_cm": [
+          45,
+          45
+        ]
+      }
+    },
+    "decay_s2": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261126T120242545611Z",
+      "successes": 192,
+      "rate": 0.96,
+      "wilson95": [
+        0.9230670617058012,
+        0.9795946128493436
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          33,
+          34
+        ],
+        "abs_dy_1.5_3cm": [
+          24,
+          26
+        ],
+        "abs_dy_3_5cm": [
+          40,
+          40
+        ],
+        "abs_dy_5_8cm": [
+          52,
+          55
+        ],
+        "abs_dy_8_plus_cm": [
+          43,
+          45
+        ]
+      }
+    },
+    "persistent_s2": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261126T184539850425Z",
+      "successes": 198,
+      "rate": 0.99,
+      "wilson95": [
+        0.9642775148038205,
+        0.9972533993962251
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          34,
+          34
+        ],
+        "abs_dy_1.5_3cm": [
+          25,
+          26
+        ],
+        "abs_dy_3_5cm": [
+          40,
+          40
+        ],
+        "abs_dy_5_8cm": [
+          54,
+          55
+        ],
+        "abs_dy_8_plus_cm": [
+          45,
+          45
+        ]
+      }
+    }
+  },
+  "pairwise": {
+    "decay_s0__vs__persistent_s0": {
+      "only_first": 1,
+      "only_second": 2,
+      "exact_mcnemar_p": 1.0
+    },
+    "decay_s0__vs__decay_s1": {
+      "only_first": 0,
+      "only_second": 2,
+      "exact_mcnemar_p": 0.5
+    },
+    "decay_s0__vs__persistent_s1": {
+      "only_first": 1,
+      "only_second": 2,
+      "exact_mcnemar_p": 1.0
+    },
+    "decay_s0__vs__decay_s2": {
+      "only_first": 8,
+      "only_second": 2,
+      "exact_mcnemar_p": 0.109375
+    },
+    "decay_s0__vs__persistent_s2": {
+      "only_first": 2,
+      "only_second": 2,
+      "exact_mcnemar_p": 1.0
+    },
+    "persistent_s0__vs__decay_s1": {
+      "only_first": 0,
+      "only_second": 1,
+      "exact_mcnemar_p": 1.0
+    },
+    "persistent_s0__vs__persistent_s1": {
+      "only_first": 1,
+      "only_second": 1,
+      "exact_mcnemar_p": 1.0
+    },
+    "persistent_s0__vs__decay_s2": {
+      "only_first": 8,
+      "only_second": 1,
+      "exact_mcnemar_p": 0.0390625
+    },
+    "persistent_s0__vs__persistent_s2": {
+      "only_first": 2,
+      "only_second": 1,
+      "exact_mcnemar_p": 1.0
+    },
+    "decay_s1__vs__persistent_s1": {
+      "only_first": 1,
+      "only_second": 0,
+      "exact_mcnemar_p": 1.0
+    },
+    "decay_s1__vs__decay_s2": {
+      "only_first": 8,
+      "only_second": 0,
+      "exact_mcnemar_p": 0.0078125
+    },
+    "decay_s1__vs__persistent_s2": {
+      "only_first": 2,
+      "only_second": 0,
+      "exact_mcnemar_p": 0.5
+    },
+    "persistent_s1__vs__decay_s2": {
+      "only_first": 8,
+      "only_second": 1,
+      "exact_mcnemar_p": 0.0390625
+    },
+    "persistent_s1__vs__persistent_s2": {
+      "only_first": 2,
+      "only_second": 1,
+      "exact_mcnemar_p": 1.0
+    },
+    "decay_s2__vs__persistent_s2": {
+      "only_first": 2,
+      "only_second": 8,
+      "exact_mcnemar_p": 0.109375
+    }
+  }
+}

@@ -1,0 +1,6 @@
+RUNTIME_VERSIONS=PASS python=3.11.3 torch=2.1.2 numpy=1.25.1 stable-baselines3=2.4.1 gymnasium=1.0.0 mujoco=3.8.1 dm-control=1.0.41 PyYAML=6.0.3 imageio=2.38.2 imageio-ffmpeg=0.8.1
+POSE_SET_SHA256=9f8e80b9260f65ffd7c83626cf94e2bfb6cb34bcaec72fab364c8322ac9b35a3
+CHECKPOINT_ARTIFACTS=PASS labels=yaw_bc_s0,yaw_ppo_s0
+SMOKE_SUMMARY=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/results/yaw-failure-diagnostic-smoke-63003231/summary.json EPISODES=4
+JSON_VALIDATION=PASS files=3 policies=BC,PPO episodes=4 normalizers=verified
+SMOKE_JSON=PASS job=63003231 output=results/yaw-failure-diagnostic-smoke-63003231

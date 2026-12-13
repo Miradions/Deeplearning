@@ -1,0 +1,59 @@
+{
+  "smoke_test": true,
+  "policy": "yaw_bc_s0",
+  "episodes_run": 2,
+  "successes": 0,
+  "eval_set_sha256": "9f8e80b9260f65ffd7c83626cf94e2bfb6cb34bcaec72fab364c8322ac9b35a3",
+  "normalization_diagnostics": {
+    "observation_count": 52597.0001,
+    "quaternion_mean": [
+      0.9736742358769217,
+      0.0005353695586389577,
+      -0.0011511264579836579,
+      -0.018254322896464448
+    ],
+    "quaternion_std": [
+      0.02416352816664639,
+      0.0027649500818225244,
+      0.009340251623661899,
+      0.22590136490909263
+    ],
+    "quaternion_preclip": {
+      "observations": 600,
+      "clip_obs": 10.0,
+      "component_abs_quantiles": {
+        "p50": [
+          0.7857063926800888,
+          0.44015501785266276,
+          0.3707396856260855,
+          0.5109108213114222
+        ],
+        "p95": [
+          1.089474124174656,
+          2.9633533058688903,
+          1.6959661847202274,
+          0.9436382745871307
+        ],
+        "p99": [
+          1.089474124174656,
+          6.1937899060238975,
+          2.3493197129905097,
+          1.037320798472431
+        ]
+      },
+      "component_clip_fraction": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "any_component_clip_fraction": 0.0,
+      "maximum_absolute_component": 7.609445063000588,
+      "failed_episode_mean_clip_fraction": 0.0,
+      "successful_episode_mean_clip_fraction": null,
+      "failed_episode_any_clip_rate": 0.0,
+      "successful_episode_any_clip_rate": null
+    }
+  },
+  "policy_output": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/results/yaw-failure-diagnostic-smoke-62989253/yaw_bc_s0.json"
+}

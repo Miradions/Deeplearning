@@ -1,0 +1,271 @@
+{
+  "eval_set": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/evaluation/stack_test_both_sustained_bc_v1.json",
+  "eval_set_sha256": "d053864863f57e961795fa89fb8207561c349e4170971b1ceb93272d13459f53",
+  "episodes": 200,
+  "checkpoint": "final",
+  "runs": {
+    "sustained_s0": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261130T201917108194Z",
+      "successes": 198,
+      "rate": 0.99,
+      "wilson95": [
+        0.9642775148038205,
+        0.9972533993962251
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          27,
+          28
+        ],
+        "abs_dy_1.5_3cm": [
+          26,
+          27
+        ],
+        "abs_dy_3_5cm": [
+          43,
+          43
+        ],
+        "abs_dy_5_8cm": [
+          50,
+          50
+        ],
+        "abs_dy_8_plus_cm": [
+          52,
+          52
+        ]
+      }
+    },
+    "decay_s0": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T120235776692Z",
+      "successes": 0,
+      "rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.018846005918320894
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          0,
+          28
+        ],
+        "abs_dy_1.5_3cm": [
+          0,
+          27
+        ],
+        "abs_dy_3_5cm": [
+          0,
+          43
+        ],
+        "abs_dy_5_8cm": [
+          0,
+          50
+        ],
+        "abs_dy_8_plus_cm": [
+          0,
+          52
+        ]
+      }
+    },
+    "sustained_s1": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261130T201914740074Z",
+      "successes": 192,
+      "rate": 0.96,
+      "wilson95": [
+        0.9230670617058012,
+        0.9795946128493436
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          28,
+          28
+        ],
+        "abs_dy_1.5_3cm": [
+          26,
+          27
+        ],
+        "abs_dy_3_5cm": [
+          42,
+          43
+        ],
+        "abs_dy_5_8cm": [
+          48,
+          50
+        ],
+        "abs_dy_8_plus_cm": [
+          48,
+          52
+        ]
+      }
+    },
+    "decay_s1": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261126T120242468933Z",
+      "successes": 0,
+      "rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.018846005918320894
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          0,
+          28
+        ],
+        "abs_dy_1.5_3cm": [
+          0,
+          27
+        ],
+        "abs_dy_3_5cm": [
+          0,
+          43
+        ],
+        "abs_dy_5_8cm": [
+          0,
+          50
+        ],
+        "abs_dy_8_plus_cm": [
+          0,
+          52
+        ]
+      }
+    },
+    "sustained_s2": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261130T201921498512Z",
+      "successes": 176,
+      "rate": 0.88,
+      "wilson95": [
+        0.8276563857409517,
+        0.9180206497611246
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          24,
+          28
+        ],
+        "abs_dy_1.5_3cm": [
+          21,
+          27
+        ],
+        "abs_dy_3_5cm": [
+          38,
+          43
+        ],
+        "abs_dy_5_8cm": [
+          42,
+          50
+        ],
+        "abs_dy_8_plus_cm": [
+          51,
+          52
+        ]
+      }
+    },
+    "decay_s2": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261126T120242468934Z",
+      "successes": 0,
+      "rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.018846005918320894
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          0,
+          28
+        ],
+        "abs_dy_1.5_3cm": [
+          0,
+          27
+        ],
+        "abs_dy_3_5cm": [
+          0,
+          43
+        ],
+        "abs_dy_5_8cm": [
+          0,
+          50
+        ],
+        "abs_dy_8_plus_cm": [
+          0,
+          52
+        ]
+      }
+    }
+  },
+  "pairwise": {
+    "sustained_s0__vs__decay_s0": {
+      "only_first": 198,
+      "only_second": 0,
+      "exact_mcnemar_p": 4.9784122222889134e-60
+    },
+    "sustained_s0__vs__sustained_s1": {
+      "only_first": 8,
+      "only_second": 2,
+      "exact_mcnemar_p": 0.109375
+    },
+    "sustained_s0__vs__decay_s1": {
+      "only_first": 198,
+      "only_second": 0,
+      "exact_mcnemar_p": 4.9784122222889134e-60
+    },
+    "sustained_s0__vs__sustained_s2": {
+      "only_first": 24,
+      "only_second": 2,
+      "exact_mcnemar_p": 1.049041748046875e-05
+    },
+    "sustained_s0__vs__decay_s2": {
+      "only_first": 198,
+      "only_second": 0,
+      "exact_mcnemar_p": 4.9784122222889134e-60
+    },
+    "decay_s0__vs__sustained_s1": {
+      "only_first": 0,
+      "only_second": 192,
+      "exact_mcnemar_p": 3.1861838222649046e-58
+    },
+    "decay_s0__vs__decay_s1": {
+      "only_first": 0,
+      "only_second": 0,
+      "exact_mcnemar_p": 1.0
+    },
+    "decay_s0__vs__sustained_s2": {
+      "only_first": 0,
+      "only_second": 176,
+      "exact_mcnemar_p": 2.088097429759528e-53
+    },
+    "decay_s0__vs__decay_s2": {
+      "only_first": 0,
+      "only_second": 0,
+      "exact_mcnemar_p": 1.0
+    },
+    "sustained_s1__vs__decay_s1": {
+      "only_first": 192,
+      "only_second": 0,
+      "exact_mcnemar_p": 3.1861838222649046e-58
+    },
+    "sustained_s1__vs__sustained_s2": {
+      "only_first": 22,
+      "only_second": 6,
+      "exact_mcnemar_p": 0.0037191659212112427
+    },
+    "sustained_s1__vs__decay_s2": {
+      "only_first": 192,
+      "only_second": 0,
+      "exact_mcnemar_p": 3.1861838222649046e-58
+    },
+    "decay_s1__vs__sustained_s2": {
+      "only_first": 0,
+      "only_second": 176,
+      "exact_mcnemar_p": 2.088097429759528e-53
+    },
+    "decay_s1__vs__decay_s2": {
+      "only_first": 0,
+      "only_second": 0,
+      "exact_mcnemar_p": 1.0
+    },
+    "sustained_s2__vs__decay_s2": {
+      "only_first": 176,
+      "only_second": 0,
+      "exact_mcnemar_p": 2.088097429759528e-53
+    }
+  }
+}

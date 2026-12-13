@@ -1,0 +1,165 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Confirmed stacking and HPC evidence</title><style>body{font:16px/1.6 Segoe UI,Arial,sans-serif;color:#20364a;background:#eef2f5;margin:0}main{max-width:1100px;background:white;margin:35px auto;padding:45px 55px;border-top:7px solid #23866A}h1,h2{color:#174861}h2{margin-top:2em}img{max-width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #dae2e8;padding:9px;text-align:left}th{background:#edf4f6}code{font-size:.9em;overflow-wrap:anywhere}a{color:#176B9A}@media print{body{background:white}main{margin:0;padding:0;border:0}img{break-inside:avoid}}</style></head><body><main><h1>Confirmed evidence: stacking interventions and CPU scaling</h1>
+<p>Consolidated 17 November 2026 from committed JSON/CSV artifacts. GPU results have not yet been supplied (last shown pending), and latest CPU continuation results are not included. This report loads no model and makes no new performance measurement.</p>
+<p>The current evidence favors retaining the original reward, entropy coefficient 0.01 and 1 cm maximum movement increment as the baseline. Removing entropy and halving the increment lowered final success in both tested pairs. Bounded flatness shaping was mixed across four paired continuations; one strong branch is not evidence of a consistent method-level improvement.</p>
+<h2>Final policy comparisons</h2>
+<table>
+<thead>
+<tr>
+<th>Experiment</th>
+<th style="text-align: right;">Source</th>
+<th style="text-align: right;">Continuation</th>
+<th style="text-align: right;">Control</th>
+<th style="text-align: right;">Trial</th>
+<th style="text-align: right;">Change (pp)</th>
+<th style="text-align: right;">Gained / lost poses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>entropy</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">36/50 (72%)</td>
+<td style="text-align: right;">24/50 (48%)</td>
+<td style="text-align: right;">-24</td>
+<td style="text-align: right;">0 / 12</td>
+</tr>
+<tr>
+<td>entropy</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">46/50 (92%)</td>
+<td style="text-align: right;">40/50 (80%)</td>
+<td style="text-align: right;">-12</td>
+<td style="text-align: right;">1 / 7</td>
+</tr>
+<tr>
+<td>precision</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">36/50 (72%)</td>
+<td style="text-align: right;">30/50 (60%)</td>
+<td style="text-align: right;">-12</td>
+<td style="text-align: right;">4 / 10</td>
+</tr>
+<tr>
+<td>precision</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">46/50 (92%)</td>
+<td style="text-align: right;">31/50 (62%)</td>
+<td style="text-align: right;">-30</td>
+<td style="text-align: right;">1 / 16</td>
+</tr>
+<tr>
+<td>flatness</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">116/200 (58%)</td>
+<td style="text-align: right;">114/200 (57%)</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">18 / 20</td>
+</tr>
+<tr>
+<td>flatness</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">101</td>
+<td style="text-align: right;">122/200 (61%)</td>
+<td style="text-align: right;">122/200 (61%)</td>
+<td style="text-align: right;">+0</td>
+<td style="text-align: right;">24 / 24</td>
+</tr>
+<tr>
+<td>flatness</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">174/200 (87%)</td>
+<td style="text-align: right;">169/200 (84.5%)</td>
+<td style="text-align: right;">-2.5</td>
+<td style="text-align: right;">19 / 24</td>
+</tr>
+<tr>
+<td>flatness</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">101</td>
+<td style="text-align: right;">171/200 (85.5%)</td>
+<td style="text-align: right;">187/200 (93.5%)</td>
+<td style="text-align: right;">+8</td>
+<td style="text-align: right;">22 / 6</td>
+</tr>
+</tbody>
+</table>
+<p>The entropy and precision results use the <strong>same 50 reused validation poses</strong> and final checkpoints after 1,024,000 additional transitions per branch. The trials are entropy 0 versus 0.01 and 0.5 cm versus 1 cm maximum XYZ target increment. Each pair starts from matching selected best source weights/normalizer, uses matching seeds and fresh optimizers. These are selected source policies 0 and 2, not a full rerun of three independent curriculum seeds. Seed 1's previous stacking failure remains part of the study.</p>
+<p>The flatness results use the <strong>declared new 200-pose ±4 cm zero-yaw final comparison</strong>, excluded from training callbacks and checkpoint selection. Four continuation pairs are nested within two selected source policies, with continuation seeds 100/101. The trial changes only bounded within-stage flatness credit (weight 0.5 versus zero). All final checkpoints receive the same evaluation poses in the same order. This set has now been examined and is no longer untouched for subsequent adaptive choices.</p>
+<p>The source checkpoints scored 123/200 (61.5%) and 178/200 (89%) on that final set. Source 2's checkpoint here is the later 92%-validation KL-threshold source, not its older 94%-validation checkpoint.</p>
+<p>"Gained / lost" counts are paired changes: trial succeeds where control fails / trial fails where control succeeds. They are descriptive, not a significance test. Equal success rates can conceal different solved poses. Do not pool all pose evaluations as independent training replications or infer a universal optimum from these selected runs. Successful-episode duration is conditional on success and can change because the successful subset changes.</p>
+<p><img alt="Paired final outcomes" src="paired_success_comparisons.png" /></p>
+<h2>Learning histories</h2>
+<p><img alt="Validation learning curves" src="validation_learning_curves.png" /></p>
+<p>These individual curves retain negative outcomes and show only the additional run counter; prior curriculum interactions are not included on the x axis. Control outcomes for the entropy and precision runs reproduce the same per-pose success and return values (verified from saved final evaluations). They are preserved as separately executed artifacts, <strong>not counted as additional independent sources</strong>. There is no across-seed confidence band. Fluctuation and best-checkpoint selection must not be confused with systematic improvement. Final scores, not maxima, are used above.</p>
+<p>Flatness training histories/configurations have not yet been copied into the local result package available to this report. Its final evaluations and per-pose outcomes are present; no missing learning curves have been reconstructed or invented. Raw returns should not be compared directly across reward designs.</p>
+<h2>HPC measurements</h2>
+<table>
+<thead>
+<tr>
+<th>Workload</th>
+<th style="text-align: right;">Workers</th>
+<th style="text-align: right;">Mean transitions/s</th>
+<th style="text-align: right;">Timing repeats</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>simulation</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1,545.8</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>simulation</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4,839.9</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>simulation</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">10,124.6</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>ppo</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1,903.8</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>ppo</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">3,897.0</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+<p>Simulation-only speedup: 4 versus 1 workers <strong>3.13×</strong>; 16 versus 1 <strong>6.55×</strong>. Complete timed PPO: 16 versus 4 <strong>2.05×</strong>. The independent benchmark jobs ran on <code>l33c32n3</code> and <code>l33c27n4</code>, so cross-panel throughput is not a paired same-host comparison.</p>
+<p><img alt="CPU scaling" src="hpc_scaling.png" /></p>
+<p>Simulation-only measurements use pregenerated random actions, no policy inference/rendering, a warm-up and 1,000 timed steps per worker; worker startup is separate. One worker uses DummyVecEnv and multiple workers use spawned SubprocVecEnv. Full PPO measures inference/collection, normalization, IPC, GAE and optimization, but excludes setup, validation, checkpoint writes and rendering from learning throughput. Each run has 65,536 transitions, aggregate rollout 2,048, batch 256, ten epochs, one Torch thread and target-KL stopping disabled for a fixed optimization workload. Four workers use 512 steps each, sixteen use 128: the GAE/trajectory boundaries change, so speed does not establish equal learning quality.</p>
+<p>Collection falls from about 27.4 seconds to 9.8 seconds per PPO run; optimization remains about 7.0 seconds. Sixteen workers therefore accelerate collection, not the unchanged optimizer workload. Both measurements reserve a 16-core allocation even during smaller-worker cases. No direct four-core billing comparison or actual credit total is established. Timing points are three repeats, not independent training seeds. Metadata includes dirty Git states and package versions; a source commit alone does not fully reconstruct every uncommitted file at execution time.</p>
+<p>CPU-versus-GPU performance remains <strong>unmeasured in these saved inputs</strong>. No GPU benefit, GPU disadvantage, or hardware optimum is claimed.</p>
+<h2>What follows from this evidence</h2>
+<ol>
+<li>Preserve the original baseline and all negative/mixed branches; report the failed original seed as well as successful selected policies.</li>
+<li>Review the currently submitted ±4 cm continuations against their actual sources and complete learning histories before another method change.</li>
+<li>Separate the GPU/runtime decision from the learning-method decision. More throughput is not a solution to grasp alignment, tipping or recovery.</li>
+<li>Freeze a complete stage/selection/budget protocol before an all-seed rerun; count ancestor interactions and record lineage.</li>
+<li>If training plateaus, expert imitation followed by PPO can be evaluated as a <strong>separate method</strong>, not presented as pure PPO or assumed to generalize automatically.</li>
+<li>Sparse-versus-shaped and direct-versus-curriculum equal-budget comparisons remain pending; these ablations do not replace them. Reserve a new untouched test only after locking a future protocol.</li>
+</ol>
+<h2>Package provenance</h2>
+<ul>
+<li>Entropy/precision archive: <code>results/controlled-comparisons-20261117T172139354359Z/</code>.</li>
+<li>Flatness final outcomes: <code>results/flatness-final-62737746/</code>.</li>
+<li>HPC: <code>results/hpc/wice-62738229.json</code>, <code>results/hpc/ppo-runtime-62738393.json</code>.</li>
+<li><code>provenance.json</code> records exact input hashes; <code>paired_comparisons.csv</code> preserves all eight pair outcomes and discordance counts; <code>hpc_summary.csv</code> records descriptive timing summaries.</li>
+<li>PNG and SVG are provided for each figure; SVG text is editable. Figures contain descriptive estimates only and no unsupported significance annotations.</li>
+</ul></main></body></html>

@@ -1,0 +1,194 @@
+{
+  "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T120235776692Z",
+  "checkpoint": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T120235776692Z/final_model.zip",
+  "normalization": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T120235776692Z/vecnormalize.pkl",
+  "eval_set": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/evaluation/stack_yaw_diagnostic_pairs_v1.json",
+  "eval_set_sha256": "9f8e80b9260f65ffd7c83626cf94e2bfb6cb34bcaec72fab364c8322ac9b35a3",
+  "episodes": [
+    {
+      "policy": "yaw_ppo_s0",
+      "context_id": 0,
+      "condition": "zero_yaw",
+      "start_pose": [
+        0.24163253,
+        0.49089993,
+        0.02,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.06432017,
+        0.5356512
+      ],
+      "movable_yaw_rad": 0.0,
+      "success": false,
+      "steps": 300,
+      "max_stage": 2,
+      "stage3_steps": 0,
+      "first_stage3_step": null,
+      "timeout": true,
+      "failure": null,
+      "return": -115.35350097861483,
+      "final_cube_height": 0.06441327929496765,
+      "final_xy_error": 0.024675093011995785,
+      "final_z_error": 0.0044132798642918525,
+      "final_tilt_deg": 5.390771446475778,
+      "final_linear_speed": 0.0035042582121653184,
+      "final_angular_speed": 0.12373258074820097,
+      "final_gripper_opening": 0.9500673413276672,
+      "final_predicates": {
+        "supported": false,
+        "gripper_open": true,
+        "released": false,
+        "robot_contact": true,
+        "xy_within_tolerance": false,
+        "z_within_tolerance": true,
+        "tilt_within_tolerance": false,
+        "linear_speed_within_tolerance": true,
+        "angular_speed_within_tolerance": true,
+        "stable_now": false,
+        "opening": 0.9500673413276672,
+        "xy_error": 0.024675093011995785,
+        "z_error": 0.0044132798642918525,
+        "tilt_deg": 5.390771446475778,
+        "linear_speed": 0.0035042582121653184,
+        "angular_speed": 0.12373258074820097
+      },
+      "blocking_conditions": [
+        "supported",
+        "released",
+        "xy_within_tolerance",
+        "tilt_within_tolerance",
+        "robot_contact"
+      ],
+      "consecutive_stable_steps": 0,
+      "required_stable_steps": 10,
+      "mean_reward_terms": {
+        "reach": 0.9195561711815227,
+        "grasp": 0.95,
+        "lift": 0.9416583002825375,
+        "align": 0.8076987114610444,
+        "stable": 0.0
+      },
+      "quaternion_clip_fraction": 0.0
+    },
+    {
+      "policy": "yaw_ppo_s0",
+      "context_id": 0,
+      "condition": "random_yaw",
+      "start_pose": [
+        0.24163253,
+        0.49089993,
+        0.02,
+        0.9809348,
+        0.0,
+        0.0,
+        0.19433711,
+        0.06432017,
+        0.5356512
+      ],
+      "movable_yaw_rad": 0.39116326337386326,
+      "success": false,
+      "steps": 300,
+      "max_stage": 3,
+      "stage3_steps": 5,
+      "first_stage3_step": 49,
+      "timeout": true,
+      "failure": null,
+      "return": -109.83275530192319,
+      "final_cube_height": 0.06319335103034973,
+      "final_xy_error": 0.01533236297271606,
+      "final_z_error": 0.003193353888636924,
+      "final_tilt_deg": 5.90663481380481,
+      "final_linear_speed": 0.003171638432918125,
+      "final_angular_speed": 0.10347168138993358,
+      "final_gripper_opening": 0.9495317935943604,
+      "final_predicates": {
+        "supported": false,
+        "gripper_open": true,
+        "released": false,
+        "robot_contact": true,
+        "xy_within_tolerance": false,
+        "z_within_tolerance": true,
+        "tilt_within_tolerance": false,
+        "linear_speed_within_tolerance": true,
+        "angular_speed_within_tolerance": true,
+        "stable_now": false,
+        "opening": 0.9495317935943604,
+        "xy_error": 0.01533236297271606,
+        "z_error": 0.003193353888636924,
+        "tilt_deg": 5.90663481380481,
+        "linear_speed": 0.003171638432918125,
+        "angular_speed": 0.10347168138993358
+      },
+      "blocking_conditions": [
+        "supported",
+        "released",
+        "xy_within_tolerance",
+        "tilt_within_tolerance",
+        "robot_contact"
+      ],
+      "consecutive_stable_steps": 0,
+      "required_stable_steps": 10,
+      "mean_reward_terms": {
+        "reach": 0.9247165015629876,
+        "grasp": 0.9566666666666667,
+        "lift": 0.9481646724868709,
+        "align": 0.8513910371317862,
+        "stable": 0.011954852012963644
+      },
+      "quaternion_clip_fraction": 0.0
+    }
+  ],
+  "normalization_diagnostics": {
+    "observation_count": 52597.0001,
+    "quaternion_mean": [
+      0.9736742358769217,
+      0.0005353695586389577,
+      -0.0011511264579836579,
+      -0.018254322896464448
+    ],
+    "quaternion_std": [
+      0.02416352816664639,
+      0.0027649500818225244,
+      0.009340251623661899,
+      0.22590136490909263
+    ],
+    "quaternion_preclip": {
+      "observations": 600,
+      "clip_obs": 10.0,
+      "component_abs_quantiles": {
+        "p50": [
+          1.0438069048074365,
+          2.985241260593134,
+          4.7497612882959865,
+          0.09581147139518464
+        ],
+        "p95": [
+          1.0840053306619168,
+          6.888832910547969,
+          5.588660284890353,
+          0.6388552184257462
+        ],
+        "p99": [
+          1.089474124174656,
+          8.39215101240713,
+          6.7183194736550655,
+          0.9562497985558512
+        ]
+      },
+      "component_clip_fraction": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "any_component_clip_fraction": 0.0,
+      "maximum_absolute_component": 8.848471901856707,
+      "failed_episode_mean_clip_fraction": 0.0,
+      "successful_episode_mean_clip_fraction": null,
+      "failed_episode_any_clip_rate": 0.0,
+      "successful_episode_any_clip_rate": null
+    }
+  }
+}

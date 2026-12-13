@@ -2,6 +2,8 @@
 
 ## Project report guide and handoff
 
+**Current project evidence.** The guide below covers the initial simulator milestones at `a7c0bff`. Its status and results descriptions apply to that historical snapshot. For the later training, evaluation, and VSC jobs, use the [agent handoff](agent-tasks/handoffs/LIVE_STATE.MD), [research journal](agent-tasks/handoffs/RESEARCH_JOURNAL.md), and [training guide](docs/training.md). The [archived locked OOD evaluation for job 63044005](results/ood-generalization-locked-63044005/) provides a later results record.
+
 This document maps the code, latest milestones, and available evidence to the sections of a project report. [README_updated.md](README_updated.md) contains the original research plan, VSC setup notes, and development history through milestone 3. Use the source at the revision under review for implementation details and run records for results.
 
 ## Project scope

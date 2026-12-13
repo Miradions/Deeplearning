@@ -1,0 +1,271 @@
+{
+  "eval_set": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/evaluation/stack_test_both_yaw_v1.json",
+  "eval_set_sha256": "70870576c35584c397af07e5d60b1bda6410b660660ba6881962712ed9cf7a6d",
+  "episodes": 200,
+  "checkpoint": "final",
+  "runs": {
+    "yaw_seed0": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T120235776692Z",
+      "successes": 0,
+      "rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.018846005918320894
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          0,
+          35
+        ],
+        "abs_dy_1.5_3cm": [
+          0,
+          27
+        ],
+        "abs_dy_3_5cm": [
+          0,
+          34
+        ],
+        "abs_dy_5_8cm": [
+          0,
+          61
+        ],
+        "abs_dy_8_plus_cm": [
+          0,
+          43
+        ]
+      }
+    },
+    "yaw_seed1": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261126T120242468933Z",
+      "successes": 0,
+      "rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.018846005918320894
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          0,
+          35
+        ],
+        "abs_dy_1.5_3cm": [
+          0,
+          27
+        ],
+        "abs_dy_3_5cm": [
+          0,
+          34
+        ],
+        "abs_dy_5_8cm": [
+          0,
+          61
+        ],
+        "abs_dy_8_plus_cm": [
+          0,
+          43
+        ]
+      }
+    },
+    "yaw_seed2": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261126T120242468934Z",
+      "successes": 0,
+      "rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.018846005918320894
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          0,
+          35
+        ],
+        "abs_dy_1.5_3cm": [
+          0,
+          27
+        ],
+        "abs_dy_3_5cm": [
+          0,
+          34
+        ],
+        "abs_dy_5_8cm": [
+          0,
+          61
+        ],
+        "abs_dy_8_plus_cm": [
+          0,
+          43
+        ]
+      }
+    },
+    "zero_seed0": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261126T120242511442Z",
+      "successes": 46,
+      "rate": 0.23,
+      "wilson95": [
+        0.1770925624139232,
+        0.2930842807819702
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          10,
+          35
+        ],
+        "abs_dy_1.5_3cm": [
+          9,
+          27
+        ],
+        "abs_dy_3_5cm": [
+          10,
+          34
+        ],
+        "abs_dy_5_8cm": [
+          13,
+          61
+        ],
+        "abs_dy_8_plus_cm": [
+          4,
+          43
+        ]
+      }
+    },
+    "zero_seed1": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261126T120242511422Z",
+      "successes": 91,
+      "rate": 0.455,
+      "wilson95": [
+        0.38748099090226035,
+        0.5242151496303886
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          18,
+          35
+        ],
+        "abs_dy_1.5_3cm": [
+          14,
+          27
+        ],
+        "abs_dy_3_5cm": [
+          18,
+          34
+        ],
+        "abs_dy_5_8cm": [
+          28,
+          61
+        ],
+        "abs_dy_8_plus_cm": [
+          13,
+          43
+        ]
+      }
+    },
+    "zero_seed2": {
+      "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261126T120242545611Z",
+      "successes": 35,
+      "rate": 0.175,
+      "wilson95": [
+        0.12860441174608936,
+        0.23364549210081922
+      ],
+      "by_closing_axis_offset": {
+        "abs_dy_0_1.5cm": [
+          12,
+          35
+        ],
+        "abs_dy_1.5_3cm": [
+          3,
+          27
+        ],
+        "abs_dy_3_5cm": [
+          5,
+          34
+        ],
+        "abs_dy_5_8cm": [
+          11,
+          61
+        ],
+        "abs_dy_8_plus_cm": [
+          4,
+          43
+        ]
+      }
+    }
+  },
+  "pairwise": {
+    "yaw_seed0__vs__yaw_seed1": {
+      "only_first": 0,
+      "only_second": 0,
+      "exact_mcnemar_p": 1.0
+    },
+    "yaw_seed0__vs__yaw_seed2": {
+      "only_first": 0,
+      "only_second": 0,
+      "exact_mcnemar_p": 1.0
+    },
+    "yaw_seed0__vs__zero_seed0": {
+      "only_first": 0,
+      "only_second": 46,
+      "exact_mcnemar_p": 2.842170943040401e-14
+    },
+    "yaw_seed0__vs__zero_seed1": {
+      "only_first": 0,
+      "only_second": 91,
+      "exact_mcnemar_p": 8.077935669463161e-28
+    },
+    "yaw_seed0__vs__zero_seed2": {
+      "only_first": 0,
+      "only_second": 35,
+      "exact_mcnemar_p": 5.820766091346741e-11
+    },
+    "yaw_seed1__vs__yaw_seed2": {
+      "only_first": 0,
+      "only_second": 0,
+      "exact_mcnemar_p": 1.0
+    },
+    "yaw_seed1__vs__zero_seed0": {
+      "only_first": 0,
+      "only_second": 46,
+      "exact_mcnemar_p": 2.842170943040401e-14
+    },
+    "yaw_seed1__vs__zero_seed1": {
+      "only_first": 0,
+      "only_second": 91,
+      "exact_mcnemar_p": 8.077935669463161e-28
+    },
+    "yaw_seed1__vs__zero_seed2": {
+      "only_first": 0,
+      "only_second": 35,
+      "exact_mcnemar_p": 5.820766091346741e-11
+    },
+    "yaw_seed2__vs__zero_seed0": {
+      "only_first": 0,
+      "only_second": 46,
+      "exact_mcnemar_p": 2.842170943040401e-14
+    },
+    "yaw_seed2__vs__zero_seed1": {
+      "only_first": 0,
+      "only_second": 91,
+      "exact_mcnemar_p": 8.077935669463161e-28
+    },
+    "yaw_seed2__vs__zero_seed2": {
+      "only_first": 0,
+      "only_second": 35,
+      "exact_mcnemar_p": 5.820766091346741e-11
+    },
+    "zero_seed0__vs__zero_seed1": {
+      "only_first": 11,
+      "only_second": 56,
+      "exact_mcnemar_p": 2.1457960315833698e-08
+    },
+    "zero_seed0__vs__zero_seed2": {
+      "only_first": 25,
+      "only_second": 14,
+      "exact_mcnemar_p": 0.10812902140605729
+    },
+    "zero_seed1__vs__zero_seed2": {
+      "only_first": 66,
+      "only_second": 10,
+      "exact_mcnemar_p": 2.960046439225788e-11
+    }
+  }
+}

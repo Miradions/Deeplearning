@@ -1,0 +1,260 @@
+RUNTIME_VERSIONS=PASS python=3.11.3 torch=2.1.2 numpy=1.25.1 stable-baselines3=2.4.1 gymnasium=1.0.0 mujoco=3.8.1 dm-control=1.0.41 PyYAML=6.0.3 imageio=2.38.2 imageio-ffmpeg=0.8.1
+ACTOR_LR_RAMP400_EVAL_SETS=PASS development=50 test=200
+{
+  "ACTOR_LR_RAMP400_INPUTS": "PASS",
+  "phase": "evaluation",
+  "seeds": {
+    "0": {
+      "bc_run": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed0_20261126T120134806139Z",
+      "matched_sustained_63006616": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261130T201917108194Z",
+      "candidate": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261201T160156281542Z"
+    },
+    "1": {
+      "bc_run": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed1_20261126T120128959255Z",
+      "matched_sustained_63006616": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261130T201914740074Z",
+      "candidate": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261201T160152636316Z"
+    },
+    "2": {
+      "bc_run": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/bc_seed2_20261126T120129301756Z",
+      "matched_sustained_63006616": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261130T201921498512Z",
+      "candidate": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261201T160151513326Z"
+    }
+  }
+}
+ACTOR_LR_RAMP400_PROVENANCE=PASS existing=9 candidates=3 output=results/actor-lr-ramp400-provenance-evaluation-63025330.json
+=== ramp400_s0 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261201T160156281542Z
+{
+  "episodes": 50,
+  "success_rate": 1.0,
+  "mean_return": -27.334990574620043,
+  "mean_max_stage": 4.0,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 58.98,
+  "failures": 0,
+  "success_stage": 4,
+  "mean_reach": 0.9077531678285371,
+  "mean_grasp": 0.516080566738466,
+  "mean_lift": 0.456760655873478,
+  "mean_align": 0.3145842781040242,
+  "mean_stable": 0.22518899611732127
+}
+=== sustained_s0 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261130T201917108194Z
+{
+  "episodes": 50,
+  "success_rate": 0.98,
+  "mean_return": -26.441802700320373,
+  "mean_max_stage": 3.98,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 51.08163265306123,
+  "failures": 0,
+  "success_stage": 4,
+  "mean_reach": 0.884006013117475,
+  "mean_grasp": 0.476392199928956,
+  "mean_lift": 0.41575170616675244,
+  "mean_align": 0.28876578491608934,
+  "mean_stable": 0.24638748969990115
+}
+=== ramp400_s1 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261201T160152636316Z
+{
+  "episodes": 50,
+  "success_rate": 1.0,
+  "mean_return": -23.705851242608937,
+  "mean_max_stage": 4.0,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 51.6,
+  "failures": 0,
+  "success_stage": 4,
+  "mean_reach": 0.9089854259719305,
+  "mean_grasp": 0.512627942282618,
+  "mean_lift": 0.4444885713269921,
+  "mean_align": 0.30797476875196145,
+  "mean_stable": 0.24946913748353758
+}
+=== sustained_s1 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261130T201914740074Z
+{
+  "episodes": 50,
+  "success_rate": 1.0,
+  "mean_return": -25.067475515619712,
+  "mean_max_stage": 4.0,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 54.08,
+  "failures": 0,
+  "success_stage": 4,
+  "mean_reach": 0.9134358342052971,
+  "mean_grasp": 0.5288632912557033,
+  "mean_lift": 0.46546588800610467,
+  "mean_align": 0.31555593794546877,
+  "mean_stable": 0.2341932020314761
+}
+=== ramp400_s2 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261201T160151513326Z
+{
+  "episodes": 50,
+  "success_rate": 1.0,
+  "mean_return": -27.147078906086254,
+  "mean_max_stage": 4.0,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 55.88,
+  "failures": 0,
+  "success_stage": 4,
+  "mean_reach": 0.8977838131740051,
+  "mean_grasp": 0.5186548192245836,
+  "mean_lift": 0.4595958806679839,
+  "mean_align": 0.3240892480294996,
+  "mean_stable": 0.21160321204866023
+}
+=== sustained_s2 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261130T201921498512Z
+{
+  "episodes": 50,
+  "success_rate": 0.92,
+  "mean_return": -43.01244323220785,
+  "mean_max_stage": 3.84,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 76.65217391304348,
+  "failures": 0,
+  "success_stage": 4,
+  "mean_reach": 0.9071509333533061,
+  "mean_grasp": 0.5966556365463175,
+  "mean_lift": 0.5494073439705045,
+  "mean_align": 0.4135553632513794,
+  "mean_stable": 0.16553687827457286
+}
+ramp400_s0: 50/50 = 1.000  95% CI [0.9286499658256813, 1.0]  bands {'abs_dy_0_1.5cm': [5, 5], 'abs_dy_1.5_3cm': [9, 9], 'abs_dy_3_5cm': [12, 12], 'abs_dy_5_8cm': [14, 14], 'abs_dy_8_plus_cm': [10, 10]}
+sustained_s0: 49/50 = 0.980  95% CI [0.8950431352816304, 0.9964608319110235]  bands {'abs_dy_0_1.5cm': [5, 5], 'abs_dy_1.5_3cm': [9, 9], 'abs_dy_3_5cm': [12, 12], 'abs_dy_5_8cm': [13, 14], 'abs_dy_8_plus_cm': [10, 10]}
+ramp400_s1: 50/50 = 1.000  95% CI [0.9286499658256813, 1.0]  bands {'abs_dy_0_1.5cm': [5, 5], 'abs_dy_1.5_3cm': [9, 9], 'abs_dy_3_5cm': [12, 12], 'abs_dy_5_8cm': [14, 14], 'abs_dy_8_plus_cm': [10, 10]}
+sustained_s1: 50/50 = 1.000  95% CI [0.9286499658256813, 1.0]  bands {'abs_dy_0_1.5cm': [5, 5], 'abs_dy_1.5_3cm': [9, 9], 'abs_dy_3_5cm': [12, 12], 'abs_dy_5_8cm': [14, 14], 'abs_dy_8_plus_cm': [10, 10]}
+ramp400_s2: 50/50 = 1.000  95% CI [0.9286499658256813, 1.0]  bands {'abs_dy_0_1.5cm': [5, 5], 'abs_dy_1.5_3cm': [9, 9], 'abs_dy_3_5cm': [12, 12], 'abs_dy_5_8cm': [14, 14], 'abs_dy_8_plus_cm': [10, 10]}
+sustained_s2: 46/50 = 0.920  95% CI [0.8116149745493629, 0.9684509967442093]  bands {'abs_dy_0_1.5cm': [5, 5], 'abs_dy_1.5_3cm': [9, 9], 'abs_dy_3_5cm': [10, 12], 'abs_dy_5_8cm': [12, 14], 'abs_dy_8_plus_cm': [10, 10]}
+SUMMARY=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/results/actor-lr-ramp400-development-63025330/summary.json
+0ad39b3b38d8c36797c7730b8fc45c0a2caa43db2f6cfe4259a40e163f313a03  project-files/evaluation/stack_test_both_yaw_actor_ramp400_v1.json
+=== ramp400_s0 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261201T160156281542Z
+{
+  "episodes": 200,
+  "success_rate": 0.97,
+  "mean_return": -31.216969846424213,
+  "mean_max_stage": 3.965,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 57.922680412371136,
+  "failures": 0,
+  "success_stage": 4,
+  "mean_reach": 0.9082699315777509,
+  "mean_grasp": 0.5281705264024787,
+  "mean_lift": 0.46994423927798495,
+  "mean_align": 0.32740350339982993,
+  "mean_stable": 0.21469055461425335
+}
+=== sustained_s0 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261130T201917108194Z
+{
+  "episodes": 200,
+  "success_rate": 0.95,
+  "mean_return": -30.972100945883042,
+  "mean_max_stage": 3.925,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 52.66315789473684,
+  "failures": 1,
+  "success_stage": 4,
+  "mean_reach": 0.8881237474338635,
+  "mean_grasp": 0.4915785042753207,
+  "mean_lift": 0.43228910166048407,
+  "mean_align": 0.3042761967962198,
+  "mean_stable": 0.23675275050500344
+}
+=== ramp400_s1 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261201T160152636316Z
+{
+  "episodes": 200,
+  "success_rate": 0.99,
+  "mean_return": -24.68167285181505,
+  "mean_max_stage": 3.99,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 52.343434343434346,
+  "failures": 0,
+  "success_stage": 4,
+  "mean_reach": 0.9107217104615646,
+  "mean_grasp": 0.5285387277159558,
+  "mean_lift": 0.4606047672604933,
+  "mean_align": 0.3203472457548546,
+  "mean_stable": 0.24239476994007617
+}
+=== sustained_s1 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261130T201914740074Z
+{
+  "episodes": 200,
+  "success_rate": 0.965,
+  "mean_return": -29.337893235036123,
+  "mean_max_stage": 3.93,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 54.09326424870466,
+  "failures": 0,
+  "success_stage": 4,
+  "mean_reach": 0.9144083866202664,
+  "mean_grasp": 0.5420205513172741,
+  "mean_lift": 0.4796392413665177,
+  "mean_align": 0.32833313644811013,
+  "mean_stable": 0.22813021670379363
+}
+=== ramp400_s2 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261201T160151513326Z
+{
+  "episodes": 200,
+  "success_rate": 0.98,
+  "mean_return": -30.766290866470996,
+  "mean_max_stage": 3.965,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 57.15816326530612,
+  "failures": 0,
+  "success_stage": 4,
+  "mean_reach": 0.8998173640119288,
+  "mean_grasp": 0.5193516949977489,
+  "mean_lift": 0.4615114712817171,
+  "mean_align": 0.3232514138490782,
+  "mean_stable": 0.21011389857993173
+}
+=== sustained_s2 /vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261130T201921498512Z
+{
+  "episodes": 200,
+  "success_rate": 0.89,
+  "mean_return": -42.056259631507885,
+  "mean_max_stage": 3.78,
+  "grasp_rate": 1.0,
+  "mean_steps_to_success": 67.57865168539325,
+  "failures": 0,
+  "success_stage": 4,
+  "mean_reach": 0.9104012465524667,
+  "mean_grasp": 0.6071491429376479,
+  "mean_lift": 0.5582795599685015,
+  "mean_align": 0.4113719091140722,
+  "mean_stable": 0.1663369938422656
+}
+ramp400_s0: 194/200 = 0.970  95% CI [0.9361048802675267, 0.9861798741692518]  bands {'abs_dy_0_1.5cm': [28, 28], 'abs_dy_1.5_3cm': [28, 32], 'abs_dy_3_5cm': [36, 37], 'abs_dy_5_8cm': [60, 61], 'abs_dy_8_plus_cm': [42, 42]}
+sustained_s0: 190/200 = 0.950  95% CI [0.9104209437021562, 0.9726176509713551]  bands {'abs_dy_0_1.5cm': [27, 28], 'abs_dy_1.5_3cm': [29, 32], 'abs_dy_3_5cm': [34, 37], 'abs_dy_5_8cm': [59, 61], 'abs_dy_8_plus_cm': [41, 42]}
+ramp400_s1: 198/200 = 0.990  95% CI [0.9642775148038205, 0.9972533993962251]  bands {'abs_dy_0_1.5cm': [27, 28], 'abs_dy_1.5_3cm': [31, 32], 'abs_dy_3_5cm': [37, 37], 'abs_dy_5_8cm': [61, 61], 'abs_dy_8_plus_cm': [42, 42]}
+sustained_s1: 193/200 = 0.965  95% CI [0.9295285391333187, 0.9829446753626429]  bands {'abs_dy_0_1.5cm': [27, 28], 'abs_dy_1.5_3cm': [31, 32], 'abs_dy_3_5cm': [36, 37], 'abs_dy_5_8cm': [59, 61], 'abs_dy_8_plus_cm': [40, 42]}
+ramp400_s2: 196/200 = 0.980  95% CI [0.9497121344948062, 0.9921956998236058]  bands {'abs_dy_0_1.5cm': [28, 28], 'abs_dy_1.5_3cm': [31, 32], 'abs_dy_3_5cm': [37, 37], 'abs_dy_5_8cm': [60, 61], 'abs_dy_8_plus_cm': [40, 42]}
+sustained_s2: 178/200 = 0.890  95% CI [0.8390720169908702, 0.9262280983928396]  bands {'abs_dy_0_1.5cm': [25, 28], 'abs_dy_1.5_3cm': [30, 32], 'abs_dy_3_5cm': [36, 37], 'abs_dy_5_8cm': [49, 61], 'abs_dy_8_plus_cm': [38, 42]}
+SUMMARY=/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/results/actor-lr-ramp400-locked-test-63025330/summary.json
+{
+  "criteria": {
+    "initial_collapse": {
+      "seed_gains_at_least_20_percentage_points": 0,
+      "material_reduction_pass": false,
+      "seeds_with_minimum_at_most_10_percent": 3,
+      "severe_collapse_persists": true
+    },
+    "recovery": {
+      "seeds_recovered_at_least_20_percent_earlier": 1,
+      "median_treatment_to_control_censored_time_ratio": 1.0833333333333333,
+      "faster_recovery_pass": false,
+      "censoring_note": "Not-reached events are right-censored at 5,120,000 and represented by that budget for preregistered paired ratios."
+    },
+    "training_stability": {
+      "ramp400_seeds_with_zero_streak_at_most_two": 3,
+      "stability_pass": true,
+      "common_window": "strictly after 1,024,000 through 5,120,000 absolute steps"
+    },
+    "final_performance_retention": {
+      "ramp400_seeds_at_least_80_percent": 3,
+      "matched_seeds_no_more_than_10pp_below_control": 3,
+      "retention_pass": true
+    }
+  },
+  "supported_for_adoption": false
+}
+ACTOR_LR_RAMP400_ANALYSIS=PASS output=results/actor-lr-ramp400-locked-test-63025330/actor-lr-ramp400-analysis.json
+ACTOR_LR_RAMP400_EVALUATION=PASS development=results/actor-lr-ramp400-development-63025330 locked_test=results/actor-lr-ramp400-locked-test-63025330

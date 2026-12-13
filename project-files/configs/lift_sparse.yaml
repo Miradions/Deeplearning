@@ -1,0 +1,34 @@
+name: lift_sparse
+env:
+  task: lift
+  action_mode: ee
+  reward_mode: sparse
+  max_steps: 150
+ppo:
+  learning_rate: 0.0003
+  n_steps: 512
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.01
+  policy_kwargs:
+    net_arch: [64, 64]
+train:
+  seeds: [0, 1, 2]
+  total_timesteps: 512000
+  n_envs: 4
+  vec_env: subproc
+  torch_threads: 1
+  device: cpu
+  checkpoint_freq: 50000
+  output_dir: runs
+normalize:
+  norm_obs: true
+  norm_reward: false
+  clip_obs: 10.0
+eval:
+  path: project-files/evaluation/eval_set_v1.json
+  episodes: 20
+  freq: 50000

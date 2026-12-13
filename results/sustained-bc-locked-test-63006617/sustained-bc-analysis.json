@@ -1,0 +1,79 @@
+{
+  "eval_set_sha256": "d053864863f57e961795fa89fb8207561c349e4170971b1ceb93272d13459f53",
+  "checkpoint": "final",
+  "by_seed": {
+    "0": {
+      "episodes": 200,
+      "decay_successes": 0,
+      "decay_rate": 0.0,
+      "decay_wilson95": [
+        0.0,
+        0.018846005918320894
+      ],
+      "sustained_successes": 198,
+      "sustained_rate": 0.99,
+      "sustained_wilson95": [
+        0.9642775148038205,
+        0.9972533993962251
+      ],
+      "gain": 0.99,
+      "only_sustained": 198,
+      "only_decay": 0,
+      "exact_mcnemar_p": 4.9784122222889134e-60
+    },
+    "1": {
+      "episodes": 200,
+      "decay_successes": 0,
+      "decay_rate": 0.0,
+      "decay_wilson95": [
+        0.0,
+        0.018846005918320894
+      ],
+      "sustained_successes": 192,
+      "sustained_rate": 0.96,
+      "sustained_wilson95": [
+        0.9230670617058012,
+        0.9795946128493436
+      ],
+      "gain": 0.96,
+      "only_sustained": 192,
+      "only_decay": 0,
+      "exact_mcnemar_p": 3.1861838222649046e-58
+    },
+    "2": {
+      "episodes": 200,
+      "decay_successes": 0,
+      "decay_rate": 0.0,
+      "decay_wilson95": [
+        0.0,
+        0.018846005918320894
+      ],
+      "sustained_successes": 176,
+      "sustained_rate": 0.88,
+      "sustained_wilson95": [
+        0.8276563857409517,
+        0.9180206497611246
+      ],
+      "gain": 0.88,
+      "only_sustained": 176,
+      "only_decay": 0,
+      "exact_mcnemar_p": 2.088097429759528e-53
+    }
+  },
+  "pooled_discordance": {
+    "only_sustained": 566,
+    "only_decay": 0,
+    "exact_mcnemar_p_descriptive": 8.280421605278095e-171,
+    "interpretation": "descriptive across seeds; pose contexts are repeated by seed"
+  },
+  "predeclared_decision": {
+    "task_viability_seed_count_ge_80_percent": 3,
+    "treatment_supporting_seed_ids": [
+      "0",
+      "1",
+      "2"
+    ],
+    "all_seed_gains_nonnegative": true,
+    "treatment_supported": true
+  }
+}

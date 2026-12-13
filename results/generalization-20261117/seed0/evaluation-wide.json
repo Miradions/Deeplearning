@@ -1,0 +1,397 @@
+{
+  "model": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/runs/stack_overnight_jitter2cm_seed0_20261117T031531385068Z/final_model.zip",
+  "normalization": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/runs/stack_overnight_jitter2cm_seed0_20261117T031531385068Z/vecnormalize.pkl",
+  "eval_set": "/vsc-hard-mounts/leuven-data/394/vsc39402/deep_learning/project/project-files/evaluation/eval_set_v1.json",
+  "summary": {
+    "episodes": 20,
+    "success_rate": 0.0,
+    "mean_return": -263.044384064368,
+    "mean_max_stage": 0.45,
+    "grasp_rate": 0.25,
+    "mean_steps_to_success": null,
+    "failures": 1,
+    "success_stage": 4,
+    "mean_reach": 0.5061039118855413,
+    "mean_grasp": 0.012833333333333332,
+    "mean_lift": 0.007976685233690982,
+    "mean_align": 0.0036376827417346352,
+    "mean_stable": 0.0271587302317086
+  },
+  "nominal": {
+    "episodes": 1,
+    "success_rate": 1.0,
+    "mean_return": -12.496076034358527,
+    "mean_max_stage": 4.0,
+    "grasp_rate": 1.0,
+    "mean_steps_to_success": 32.0,
+    "failures": 0,
+    "success_stage": 4,
+    "mean_reach": 0.8841899355007117,
+    "mean_grasp": 0.4375,
+    "mean_lift": 0.34913971959815787,
+    "mean_align": 0.2426416581128401,
+    "mean_stable": 0.40625
+  },
+  "episodes": [
+    {
+      "success": false,
+      "return": -107.06283849694547,
+      "steps": 300,
+      "max_stage": 3,
+      "final_xy_error": 0.013278789378120087,
+      "final_cube_height": 0.047918526484208995,
+      "failure": null,
+      "start_xy": [
+        0.16956,
+        0.48366
+      ],
+      "mean_reach": 0.5764396519518322,
+      "mean_grasp": 0.09666666666666666,
+      "mean_lift": 0.06921289878849421,
+      "mean_align": 0.023403711823315115,
+      "mean_stable": 0.543174604634172
+    },
+    {
+      "success": false,
+      "return": -282.8353076612375,
+      "steps": 300,
+      "max_stage": 1,
+      "final_xy_error": 0.0617320503833019,
+      "final_cube_height": 0.006673770871002405,
+      "failure": null,
+      "start_xy": [
+        0.18934,
+        0.47786
+      ],
+      "mean_reach": 0.36072429487182417,
+      "mean_grasp": 0.006666666666666667,
+      "mean_lift": 0.000580635211697913,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -285.05149601843124,
+      "steps": 300,
+      "max_stage": 0,
+      "final_xy_error": 0.1626642729673606,
+      "final_cube_height": -3.5313389250973826e-08,
+      "failure": null,
+      "start_xy": [
+        0.23476,
+        0.44991
+      ],
+      "mean_reach": 0.38850902669582255,
+      "mean_grasp": 0.0,
+      "mean_lift": 0.0,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -278.6825173855434,
+      "steps": 300,
+      "max_stage": 0,
+      "final_xy_error": 0.0866637750030327,
+      "final_cube_height": 0.0046635836118369065,
+      "failure": null,
+      "start_xy": [
+        0.19538,
+        0.42752
+      ],
+      "mean_reach": 0.4731120650528164,
+      "mean_grasp": 0.0,
+      "mean_lift": 0.0,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -286.01326490657203,
+      "steps": 300,
+      "max_stage": 0,
+      "final_xy_error": 0.1424581216671296,
+      "final_cube_height": 3.524238255228282e-05,
+      "failure": null,
+      "start_xy": [
+        0.17175,
+        0.56226
+      ],
+      "mean_reach": 0.3759607626302682,
+      "mean_grasp": 0.0,
+      "mean_lift": 0.0,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -288.0212143257147,
+      "steps": 300,
+      "max_stage": 0,
+      "final_xy_error": 0.19069565490592597,
+      "final_cube_height": -3.5313389250973826e-08,
+      "failure": null,
+      "start_xy": [
+        0.24602,
+        0.59382
+      ],
+      "mean_reach": 0.3461547864625671,
+      "mean_grasp": 0.0,
+      "mean_lift": 0.0,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -154.6977087420587,
+      "steps": 60,
+      "max_stage": 1,
+      "final_xy_error": 0.1988420418383401,
+      "final_cube_height": 0.00822996765802942,
+      "failure": "cube_out_of_reach",
+      "start_xy": [
+        0.15757,
+        0.54416
+      ],
+      "mean_reach": 0.4404540293898497,
+      "mean_grasp": 0.05,
+      "mean_lift": 0.009111839554402376,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -269.63085582689604,
+      "steps": 300,
+      "max_stage": 0,
+      "final_xy_error": 0.11389151554578174,
+      "final_cube_height": 3.683282135596988e-05,
+      "failure": null,
+      "start_xy": [
+        0.16261,
+        0.5785
+      ],
+      "mean_reach": 0.7147841833511818,
+      "mean_grasp": 0.0,
+      "mean_lift": 0.0,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -257.06623327528666,
+      "steps": 300,
+      "max_stage": 2,
+      "final_xy_error": 0.049430067819667765,
+      "final_cube_height": 0.0035059258846681374,
+      "failure": null,
+      "start_xy": [
+        0.23994,
+        0.52489
+      ],
+      "mean_reach": 0.78450789469397,
+      "mean_grasp": 0.05333333333333334,
+      "mean_lift": 0.0402543656456337,
+      "mean_align": 0.020760618955306884,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -273.6286811217601,
+      "steps": 300,
+      "max_stage": 0,
+      "final_xy_error": 0.1261031079749134,
+      "final_cube_height": 0.006147034061594468,
+      "failure": null,
+      "start_xy": [
+        0.23468,
+        0.45676
+      ],
+      "mean_reach": 0.6299222903695461,
+      "mean_grasp": 0.0,
+      "mean_lift": 0.0,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -263.27156890368644,
+      "steps": 300,
+      "max_stage": 0,
+      "final_xy_error": 0.07988151843209489,
+      "final_cube_height": -3.728581072934972e-05,
+      "failure": null,
+      "start_xy": [
+        0.15022,
+        0.44543
+      ],
+      "mean_reach": 0.7873565904053538,
+      "mean_grasp": 0.0,
+      "mean_lift": 0.0,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -290.25960758324635,
+      "steps": 300,
+      "max_stage": 0,
+      "final_xy_error": 0.17598395296162658,
+      "final_cube_height": -3.531338924750438e-08,
+      "failure": null,
+      "start_xy": [
+        0.23766,
+        0.42181
+      ],
+      "mean_reach": 0.2755687407912666,
+      "mean_grasp": 0.0,
+      "mean_lift": 0.0,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -274.83415920805385,
+      "steps": 300,
+      "max_stage": 2,
+      "final_xy_error": 0.019653237821709163,
+      "final_cube_height": 0.04000951166789646,
+      "failure": null,
+      "start_xy": [
+        0.1845,
+        0.51277
+      ],
+      "mean_reach": 0.3948371968869503,
+      "mean_grasp": 0.05,
+      "mean_lift": 0.040373965473591435,
+      "mean_align": 0.028589324056070703,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -276.73930443672475,
+      "steps": 300,
+      "max_stage": 0,
+      "final_xy_error": 0.16243574856514473,
+      "final_cube_height": 3.7406384862180564e-05,
+      "failure": null,
+      "start_xy": [
+        0.21724,
+        0.58606
+      ],
+      "mean_reach": 0.5770182907647157,
+      "mean_grasp": 0.0,
+      "mean_lift": 0.0,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -273.19089374432707,
+      "steps": 300,
+      "max_stage": 0,
+      "final_xy_error": 0.08151906025561778,
+      "final_cube_height": 3.22710789779912e-05,
+      "failure": null,
+      "start_xy": [
+        0.15866,
+        0.53963
+      ],
+      "mean_reach": 0.6050026113136158,
+      "mean_grasp": 0.0,
+      "mean_lift": 0.0,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -280.9275680854509,
+      "steps": 300,
+      "max_stage": 0,
+      "final_xy_error": 0.1726286282746868,
+      "final_cube_height": -3.531338924750438e-08,
+      "failure": null,
+      "start_xy": [
+        0.24433,
+        0.55288
+      ],
+      "mean_reach": 0.43982600716491277,
+      "mean_grasp": 0.0,
+      "mean_lift": 0.0,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -283.28119935523176,
+      "steps": 300,
+      "max_stage": 0,
+      "final_xy_error": 0.12231535390129891,
+      "final_cube_height": -3.531338924750438e-08,
+      "failure": null,
+      "start_xy": [
+        0.16057,
+        0.40797
+      ],
+      "mean_reach": 0.34442934027618743,
+      "mean_grasp": 0.0,
+      "mean_lift": 0.0,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -283.08294320912546,
+      "steps": 300,
+      "max_stage": 0,
+      "final_xy_error": 0.15755513814888203,
+      "final_cube_height": 6.864428340920548e-07,
+      "failure": null,
+      "start_xy": [
+        0.20777,
+        0.40783
+      ],
+      "mean_reach": 0.42043977487548234,
+      "mean_grasp": 0.0,
+      "mean_lift": 0.0,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -273.0994757020762,
+      "steps": 300,
+      "max_stage": 0,
+      "final_xy_error": 0.18584757473677144,
+      "final_cube_height": 1.5943896870505847e-06,
+      "failure": null,
+      "start_xy": [
+        0.24444,
+        0.41405
+      ],
+      "mean_reach": 0.6703805286837284,
+      "mean_grasp": 0.0,
+      "mean_lift": 0.0,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    },
+    {
+      "success": false,
+      "return": -279.5108432989915,
+      "steps": 300,
+      "max_stage": 0,
+      "final_xy_error": 0.11574748593382059,
+      "final_cube_height": -3.531338924403493e-08,
+      "failure": null,
+      "start_xy": [
+        0.15922,
+        0.58439
+      ],
+      "mean_reach": 0.5166501710789342,
+      "mean_grasp": 0.0,
+      "mean_lift": 0.0,
+      "mean_align": 0.0,
+      "mean_stable": 0.0
+    }
+  ]
+}

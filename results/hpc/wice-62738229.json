@@ -1,0 +1,120 @@
+{
+  "kind": "simulation_throughput",
+  "scope": "vsc",
+  "created_utc": "2026-11-17T18:00:29.314362+00:00",
+  "versions": {
+    "python": "3.11.3",
+    "platform": "Linux-5.14.0-687.58.1.20260609.el9.x86_64-x86_64-with-glibc2.34",
+    "hostname": "l33c32n3",
+    "numpy": "1.25.1",
+    "gymnasium": "1.0.0",
+    "mujoco": "3.8.1",
+    "cpus_available": 16,
+    "slurm_job_id": "62738229",
+    "slurm_partition": "batch",
+    "git_commit": "ee03af9a2c13a2b15dcc4408494f54f608999e64 (uncommitted changes)",
+    "dm-control": "1.0.41",
+    "gym-aloha": "0.1.5",
+    "PyYAML": "6.0",
+    "tensorboard": "2.15.1",
+    "imageio": "2.38.2",
+    "gym_aloha_commit": "6203fac50be47065056b69094e44308972202258",
+    "torch": "2.1.2",
+    "stable_baselines3": "2.4.1"
+  },
+  "environment": {
+    "task": "stack",
+    "action_mode": "ee",
+    "reward_mode": "shaped",
+    "max_steps": 300
+  },
+  "steps_per_worker": 1000,
+  "warmup_vector_steps": 100,
+  "repeats": 3,
+  "seed": 0,
+  "policy": "pregenerated_uniform_random_actions",
+  "rendering": false,
+  "results": [
+    {
+      "workers": 1,
+      "backend": "dummy",
+      "repeat": 0,
+      "transitions": 1000,
+      "seconds": 0.6470010229386389,
+      "steps_per_second": 1545.5926104383288,
+      "startup_seconds": 0.0377535168081522
+    },
+    {
+      "workers": 1,
+      "backend": "dummy",
+      "repeat": 1,
+      "transitions": 1000,
+      "seconds": 0.650250927079469,
+      "steps_per_second": 1537.8678573998975,
+      "startup_seconds": 0.0377535168081522
+    },
+    {
+      "workers": 1,
+      "backend": "dummy",
+      "repeat": 2,
+      "transitions": 1000,
+      "seconds": 0.6435505650006235,
+      "steps_per_second": 1553.8794531227413,
+      "startup_seconds": 0.0377535168081522
+    },
+    {
+      "workers": 4,
+      "backend": "subproc_spawn",
+      "repeat": 0,
+      "transitions": 4000,
+      "seconds": 0.8110040621832013,
+      "steps_per_second": 4932.157786278045,
+      "startup_seconds": 3.3097034101374447
+    },
+    {
+      "workers": 4,
+      "backend": "subproc_spawn",
+      "repeat": 1,
+      "transitions": 4000,
+      "seconds": 0.8351867999881506,
+      "steps_per_second": 4789.347724433325,
+      "startup_seconds": 3.3097034101374447
+    },
+    {
+      "workers": 4,
+      "backend": "subproc_spawn",
+      "repeat": 2,
+      "transitions": 4000,
+      "seconds": 0.8336397702805698,
+      "steps_per_second": 4798.235572007031,
+      "startup_seconds": 3.3097034101374447
+    },
+    {
+      "workers": 16,
+      "backend": "subproc_spawn",
+      "repeat": 0,
+      "transitions": 16000,
+      "seconds": 1.4383858400397003,
+      "steps_per_second": 11123.580026036958,
+      "startup_seconds": 4.124263579025865
+    },
+    {
+      "workers": 16,
+      "backend": "subproc_spawn",
+      "repeat": 1,
+      "transitions": 16000,
+      "seconds": 1.714031410869211,
+      "steps_per_second": 9334.718079574843,
+      "startup_seconds": 4.124263579025865
+    },
+    {
+      "workers": 16,
+      "backend": "subproc_spawn",
+      "repeat": 2,
+      "transitions": 16000,
+      "seconds": 1.6136133847758174,
+      "steps_per_second": 9915.634160547641,
+      "startup_seconds": 4.124263579025865
+    }
+  ]
+}
