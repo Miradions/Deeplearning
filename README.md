@@ -1,10 +1,34 @@
 # Robotic block stacking in MuJoCo
 
-## Project report guide and handoff
+## Final findings
 
-**Current project evidence.** The guide below covers the initial simulator milestones at `a7c0bff`. Its status and results descriptions apply to that historical snapshot. For the later training, evaluation, and VSC jobs, use the [agent handoff](agent-tasks/handoffs/LIVE_STATE.MD), [research journal](agent-tasks/handoffs/RESEARCH_JOURNAL.md), and [training guide](docs/training.md). The [archived locked OOD evaluation for job 63044005](results/ood-generalization-locked-63044005/) provides a later results record.
+This completed KU Leuven project trained a simulated ALOHA arm to pick up a movable cube, stack it on a target cube, and release it so the stack remains stable. The experiments compared pure PPO, behaviour cloning (BC) from a scripted expert, and PPO fine-tuned from the cloned policy.
 
-This document maps the code, latest milestones, and available evidence to the sections of a project report. [README_updated.md](README_updated.md) contains the original research plan, VSC setup notes, and development history through milestone 3. Use the source at the revision under review for implementation details and run records for results.
+- **Learning from demonstrations improved stacking.** On the locked ±4 cm test, PPO from imitation averaged **87.8%**, compared with **76.0%** for pure PPO. Training on the wider fixed-target distribution reached **595/600 (99.2%)** across three seeds on its own locked test. These are separate pose distributions. [±4 cm test, VSC job 62742200](results/final-test-62742200/) · [Wide-range test, VSC job 62743133](results/final-test-wide-62743133/)
+- **Retaining imitation supervision helped the learned policy recover.** In the sustained-BC experiment, final scores were **99%, 96%, and 88%** versus **0% for each matched decay control**. A separate 400-rollout actor learning-rate ramp experiment improved late stability and final retention, but missed the preregistered criteria for reducing initial collapse and recovering faster. Its combined adoption criterion was unmet. [Sustained-BC test, VSC job 63006617](results/sustained-bc-locked-test-63006617/) · [Actor learning-rate comparison](docs/actor-lr-handover-comparison.md)
+
+### Yaw and generalization
+
+The final locked out-of-distribution (OOD) evaluation used **200 matched contexts per condition**. Each learned-policy column pools 600 outcomes across three training seeds. The scripted expert ran 200 episodes per condition.
+
+| Locked condition | 100-rollout ramp | 400-rollout ramp | Scripted expert |
+| --- | ---: | ---: | ---: |
+| Reference positions and canonical yaw | 571/600 (95.2%) | 589/600 (98.2%) | 198/200 (99.0%) |
+| Wider positions only | 514/600 (85.7%) | 547/600 (91.2%) | 190/200 (95.0%) |
+| Quarter-turn yaw variants at the same positions | 357/600 (59.5%) | 446/600 (74.3%) | 198/200 (99.0%) |
+| Wider positions and quarter-turn yaw variants | 288/600 (48.0%) | 392/600 (65.3%) | 191/200 (95.5%) |
+
+Both ramp groups met the predefined position-only criterion. Both missed the yaw-equivalence and combined generalization criteria. Quarter turns about the vertical axis preserve the horizontal footprint of these cubes, yet the learned policies were sensitive to those equivalent poses. The scripted expert's identical reference and yaw-only scores show that it handled the same variants consistently. The observation encodes cube orientation as a sign-normalized quaternion, which still distinguishes equivalent quarter turns. Whether that encoding caused the performance drop remains unresolved. [Locked OOD analysis, VSC job 63044005](results/ood-generalization-locked-63044005/analysis.json) · [Study design](docs/ood-generalization-expansion.md) · [Observation code](project-files/environments/stacking_env.py)
+
+Placement was the largest single failure category for the 400-rollout group in the combined condition. **108 of its 208 failed episodes** lifted the cube without achieving stable placement. An earlier yaw diagnostic of different policies also recorded frequent incomplete release and continued robot contact. Together these findings make the transition from lift through placement, release, and retraction a specific target for follow-up research. [Locked OOD analysis](results/ood-generalization-locked-63044005/analysis.json) · [Yaw diagnostic, VSC job 63003283](results/yaw-failure-diagnostic-63003283/summary.json)
+
+### Limitations and future research
+
+The demonstrated result is two-block stacking in simulation using privileged state observations. Wider positions reduced success, and the additional yaw challenge exposed a substantial generalization gap. Follow-up research could compare a cube-symmetry-aware orientation encoding against the current quaternion input, or inspect matched trajectories to improve placement and release. A separate held-out evaluation could then quantify yaw and reach improvements independently.
+
+## Historical report guide and handoff
+
+The following guide documents the initial simulator milestones at `a7c0bff`. Its interface and verification notes apply to that snapshot. For the completed training pipeline and later VSC records, see the [training guide](docs/training.md), [agent handoff](agent-tasks/handoffs/LIVE_STATE.MD), and [research journal](agent-tasks/handoffs/RESEARCH_JOURNAL.md). [README_updated.md](README_updated.md) preserves the initial research plan and VSC setup notes.
 
 ## Project scope
 
@@ -12,9 +36,9 @@ The project investigates how a simulated ALOHA arm can pick up a movable cube an
 
 A useful report question is **how far does the existing simulator and controller pipeline demonstrate the prerequisites for learning stable two-block stacking?** Organize the answer around separate evidence for physics, the Gymnasium task, and active robot manipulation.
 
-## Latest work and where it happened
+## Initial milestones and source files
 
-The reviewed repository tip is `a7c0bff` on `main`. Git dates below are commit dates. VSC run observations are recorded separately in the project notes.
+The initial milestone review used commit `a7c0bff`. Git dates below are commit dates. VSC run observations are recorded separately in the project notes.
 
 | Commit | Date | Work and source |
 | --- | --- | --- |
@@ -94,4 +118,4 @@ python project-files/scripts/test_stacking_env.py
 python project-files/scripts/test_scripted_grasp_place.py
 ```
 
-For the handoff, the last code milestone is the scripted manipulation probe in `a7c0bff`. The report can be drafted from the implementation and attributed VSC results above. Any remaining numerical results depend on locating an existing transcript, job log, or other run record for the exact check.
+The last milestone covered by this historical guide is the scripted manipulation probe in `a7c0bff`. The report can be drafted from the implementation and attributed VSC results above. Any remaining numerical results depend on locating an existing transcript, job log, or other run record for the exact check.
