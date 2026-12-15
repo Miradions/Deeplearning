@@ -145,7 +145,7 @@ def score(controller, rows, path):
 
 
 def fit(controller, sequences, validation, epochs, history, round_id, checkpoint, dev_rows,
-        results, deadline):
+        results, deadline, snapshot_epochs=()):
     torch.set_num_threads(4)
     net = controller.network
     optimizer = torch.optim.Adam(net.parameters(), lr=1e-3 if round_id == 0 else 3e-4)
@@ -200,6 +200,8 @@ def fit(controller, sequences, validation, epochs, history, round_id, checkpoint
             handle.flush()
             print('TRAIN', json.dumps(row), flush=True)
             controller.save(checkpoint)
+            if epoch in snapshot_epochs:
+                controller.save(checkpoint.with_name(f'round{round_id}-epoch{epoch}.pt'))
             if epoch % 10 == 0 or epoch == epochs or time.perf_counter() >= deadline:
                 score(controller, dev_rows, results / f'development-round{round_id}-epoch{epoch}.json')
             if time.perf_counter() >= deadline:

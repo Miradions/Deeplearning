@@ -231,8 +231,10 @@ PIRLNav-style hand-over). `--continue-from RUN` continues a finished run for
 | 20261220 | three-cube recurrent pilot locked test contexts (100); evaluate once after final model is saved |
 | 20261221 / 20261222 / 20261223 | reserved three-cube recurrent DAgger correction contexts, rounds 1/2/3 (100 each) |
 | 20261224 | recurrent pilot supervised split/shuffle RNG only; not a pose seed |
+| 20261225 | clean recurrent BC 40-vs-80-epoch development contexts (40) |
+| 20261226 | clean recurrent BC 40-vs-80-epoch locked contexts (100) |
 
-Next free pose/demo seed: 20261225 and above.
+Next free pose/demo seed: 20261227 and above.
 
 ---
 

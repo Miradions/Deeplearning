@@ -43,6 +43,7 @@ class RecurrentThreeCubeTests(unittest.TestCase):
         def one_epoch(*args, **kwargs):
             args = list(args)
             args[3] = 1
+            kwargs['snapshot_epochs'] = (1,)
             return original_fit(*args, **kwargs)
 
         with tempfile.TemporaryDirectory() as temp:
@@ -61,6 +62,7 @@ class RecurrentThreeCubeTests(unittest.TestCase):
             self.assertEqual(summary['locked_test']['episodes'], 1)
             self.assertEqual(summary['completed_dagger_rounds'], 0)
             model = RecurrentController.load(root / 'run/final_model.pt')
+            self.assertTrue((root / 'run/round0-epoch1.pt').is_file())
             self.assertGreater(model.mean[31], .02)
             self.assertGreater(np.sqrt(model.var[31]), .01)
             torch.manual_seed(0)
