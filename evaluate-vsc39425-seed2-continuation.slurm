@@ -16,6 +16,9 @@ continuation_job=${1:?Pass the new continuation array job number}
 [[ "$continuation_job" =~ ^[0-9]+$ ]]
 eval_set=project-files/evaluation/stack_test_both_vsc39425_continue_s2_v1.json
 test -f "$eval_set"
+expected_eval_sha=f97915327a86b303ea3418350f43620518618d0219d17ab0e70903c461655c8a
+actual_eval_sha=$(sha256sum "$eval_set" | cut -d' ' -f1)
+test "$actual_eval_sha" = "$expected_eval_sha"
 
 module load PyTorch-bundle/2.1.2-foss-2023a-CUDA-12.1.1
 module load Mesa/23.1.4-GCCcore-12.3.0

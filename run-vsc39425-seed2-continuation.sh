@@ -5,7 +5,11 @@ set -euo pipefail
 cd "$(dirname "$0")"
 test -n "${VSC_DATA:-}"
 test -f .venv-aloha/bin/activate
-test -f project-files/evaluation/stack_test_both_vsc39425_continue_s2_v1.json
+eval_set=project-files/evaluation/stack_test_both_vsc39425_continue_s2_v1.json
+test -f "$eval_set"
+expected_eval_sha=f97915327a86b303ea3418350f43620518618d0219d17ab0e70903c461655c8a
+actual_eval_sha=$(sha256sum "$eval_set" | cut -d' ' -f1)
+test "$actual_eval_sha" = "$expected_eval_sha"
 test -f ppo-gradual-62884078_2.out
 test ! -e both-vsc39425-seed2-continuation-jobs.txt
 
