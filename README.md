@@ -46,9 +46,34 @@ A quarter turn about the vertical axis preserves the cube's footprint. At matche
 
 The most common failure category for the 400-rollout group in the combined condition was **lifted but not stably placed** (108 of 208 failures). In the earlier yaw diagnostic, 149 of 150 random-yaw episodes from the yaw-trained PPO policies ended without release, and 141 ended with robot contact. These diagnostics point to the lift-to-placement transition and release as places to investigate. They describe two different policy comparisons. [Locked OOD analysis](results/ood-generalization-locked-63044005/analysis.json) · [Yaw diagnostic, J-023](agent-tasks/handoffs/RESEARCH_JOURNAL.md)
 
+## Exploratory three-block extension
+
+A newly trained **recurrent behaviour-cloning policy** completed **91/100 stable
+three-block towers** on a fresh held-out test (Wilson 95% CI: 83.8–95.2%). A matched
+40-epoch checkpoint scored 74/100; the 80-epoch result improved the paired outcome
+(exact McNemar p=0.000221). This is one model seed and a separate extension from
+the historical PPO experiments. A per-step mixed-control correction pilot failed
+at 0/100 and is retained in the records.
+
+The neural policy learns movement and gripper actions for grasping, lifting,
+carrying, placement and release. A task controller selects the active cube and
+target, switches pairs, resets recurrent memory and performs the final withdrawal.
+The blue base is fixed within an episode; both other cubes are dynamic and all
+initial positions are randomized. Success requires both placements and one further
+second of stability. **The 91% is assisted-system performance; controller-free
+block selection and sequencing have not been trained or tested.**
+
+The extension trained quickly by reusing the existing simulator/IK/expert and
+learning from recorded trajectories, with memory and training data for both
+placement heights. It did not repeat millions of PPO exploration steps or
+continue the historical PPO weights. Only the 40-versus-80-epoch comparison
+isolates a single training factor. [Protocol and results](docs/three-cube-bc-epochs.md)
+· [Poster/report wording](docs/three-block-poster-amendment.md)
+· [Actual neural-policy video](results/videos-three-cube-recurrent-20261215/gru80_three_cube_development.mp4)
+
 ## Conclusion and limitations
 
-The project demonstrated stable two-block stacking in simulation and measured where it breaks down. Learning from demonstrations improved fixed-target stacking, and sustained imitation supervision preserved more of the learned behaviour during fine-tuning. The final reference results were strong across seeds, while equivalent cube orientations and wider positions together remained the hardest evaluated condition. The evidence covers state-based simulated control of one active arm and two cubes.
+The original study demonstrated stable two-block stacking in simulation and measured where it breaks down. Learning from demonstrations improved fixed-target stacking, and sustained imitation supervision preserved more of the learned behaviour during fine-tuning. The final reference results were strong across seeds, while equivalent cube orientations and wider positions together remained the hardest evaluated condition. That multi-seed evidence covers state-based simulated control of one active arm and two cubes. The later recurrent-imitation extension demonstrates assisted three-block stacking for one model seed; autonomous sequencing and replication across seeds remain open.
 
 For future research, the most direct comparison would test a cube-symmetry-aware orientation representation against the existing quaternion input. Matched successful and failed trajectories could also identify whether better placement demonstrations or an explicit release-and-retract strategy would address the post-lift failures. Fresh held-out poses would be needed to measure any gains after tuning; the archived locked poses have already been evaluated.
 
@@ -61,5 +86,6 @@ For future research, the most direct comparison would test a cube-symmetry-aware
 | Job history, experiment rationale, and negative results | [Research journal](agent-tasks/handoffs/RESEARCH_JOURNAL.md) · [Development chronology](docs/from-first-grasp-to-stable-stack-2026-11-17.md) |
 | Earliest physics checks and initial project plan | [Initial project notes](README_updated.md) |
 | Qualitative examples of the learned policies | [Comparison videos on three selected poses](results/videos-62743416/) |
+| Three-block extension and controller boundaries | [Updated Word report](last_files/DeepLearning_ProjectReport_revised.docx) · [Local recurrent-BC results](results/three-cube-bc-epochs-seed0/) · [Poster/amendment text](docs/three-block-poster-amendment.md) |
 
 The experiment records link metrics to saved pose sets, checkpoints, and VSC jobs. Use the job-specific archive when citing a result. The OOD archive includes pose-set and episode-file hashes and validation results. Model and normalizer provenance is recorded in the [checkpoint manifest](experiments/manifests/actor-lr-ramp400-checkpoint-provenance.json); the large checkpoint files were retained on VSC. For a report figure, the four-condition OOD table supports a comparison of yaw and position robustness. The selected videos illustrate behaviour and the locked archives supply the quantitative success rates.

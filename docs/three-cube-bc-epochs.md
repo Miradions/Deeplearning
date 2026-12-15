@@ -63,6 +63,12 @@ and unchanged post-test checkpoint hashes were independently verified.
 
 The previously fixed 91% outcome describes **one newly trained recurrent-BC
 seed**, with a fixed base and explicit pair-selection/memory-reset assistance.
+The task controller also executes the final open-gripper withdrawal. The 91%
+score measures the combined learned-policy/controller system: movement, grasp,
+transport, placement and release are learned, while block selection, task
+switching, memory resets and final withdrawal are programmed. The policy sees
+only the selected pair, so removing that selector does not yield autonomous
+three-block behaviour. Controller-free sequencing was not trained or tested.
 It is not a three-seed result, a continuation of PPO, a five-block result or a
 causal ablation of memory versus normalization. Historical PPO-transfer 0/90
 and these new test percentages come from different contexts and training recipes.
