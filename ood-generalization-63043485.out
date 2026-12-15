@@ -1,0 +1,116 @@
+RUNTIME_VERSIONS=PASS python=3.11.3 torch=2.1.2 numpy=1.25.1 stable-baselines3=2.4.1 gymnasium=1.0.0 mujoco=3.8.1 dm-control=1.0.41 PyYAML=6.0.3 imageio=2.38.2 imageio-ffmpeg=0.8.1
+{
+  "branch": "improving",
+  "sets": {
+    "development": {
+      "split": "development",
+      "contexts": 100,
+      "master_sha256": "6cbcf8e8ea16af4feb0095d851d5451ef711b3e7c6810b9282864c90644c7176",
+      "condition_sha256": {}
+    },
+    "locked": {
+      "split": "locked",
+      "contexts": 200,
+      "master_sha256": "6148c52d36cb0357fa4b6256511689cbd208a0f11b18d8f7e223cb8539184490",
+      "condition_sha256": {}
+    },
+    "disjoint": true
+  },
+  "provenance": {
+    "provenance_file_sha256": "6e6a8938baf91cdc363b4019bb4070ae3a6a1572913c0691174d12a1757f5222",
+    "policies": {
+      "ramp100_s0": {
+        "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261130T201917108194Z",
+        "artifacts": {
+          "final_model.zip": {
+            "sha256": "d2903804a4a61a92c64475a731a90355eed24aaf382e6af2174360bb0d711b87",
+            "bytes": 15657188
+          },
+          "vecnormalize.pkl": {
+            "sha256": "8cce994e409610abf478db0fa7b41c5183b9b4aee98d633e37d6fc02a6dfd821",
+            "bytes": 4392
+          }
+        }
+      },
+      "ramp100_s1": {
+        "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261130T201914740074Z",
+        "artifacts": {
+          "final_model.zip": {
+            "sha256": "f33c51dc24daf19f0dc4ad07f5d4a1854eb3a69f9c292ba97e636b4d7240da07",
+            "bytes": 15657196
+          },
+          "vecnormalize.pkl": {
+            "sha256": "deca5235954f74654555d5399a69caee52c8314e87f173267e647a45c945e857",
+            "bytes": 4394
+          }
+        }
+      },
+      "ramp100_s2": {
+        "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261130T201921498512Z",
+        "artifacts": {
+          "final_model.zip": {
+            "sha256": "dc28a4b227bd947caf48838f9e5b3c9554abf8e0727c6b3475f32f1365de16c5",
+            "bytes": 15657188
+          },
+          "vecnormalize.pkl": {
+            "sha256": "ebd91a68b7885577d8d9ca68919dc6f7a7881406b9b5e36b7f0a18fa818f09e6",
+            "bytes": 4392
+          }
+        }
+      },
+      "ramp400_s0": {
+        "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed0_20261201T160156281542Z",
+        "artifacts": {
+          "final_model.zip": {
+            "sha256": "fb59bf8285877fe368c664dbb11c7954d9aa2af72ba26bd805c4c72ad4aa3844",
+            "bytes": 15657188
+          },
+          "vecnormalize.pkl": {
+            "sha256": "fd8f2c3a423f2c57d969f2ef5b7ca4701f088ff1b1f199a0c56a5c5556f02eeb",
+            "bytes": 4392
+          }
+        }
+      },
+      "ramp400_s1": {
+        "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed1_20261201T160152636316Z",
+        "artifacts": {
+          "final_model.zip": {
+            "sha256": "9d45e37542174dd64a310ff4fe2e9ea2174a3649be485e851a5e06412ee5c91c",
+            "bytes": 15657192
+          },
+          "vecnormalize.pkl": {
+            "sha256": "c49b672159716b1911a85e19b69bbfa9e460dff6a66bd8b8962166609d5796f0",
+            "bytes": 4394
+          }
+        }
+      },
+      "ramp400_s2": {
+        "run_dir": "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/runs/ppo_from_bc_seed2_20261201T160151513326Z",
+        "artifacts": {
+          "final_model.zip": {
+            "sha256": "b041d742caded23b4d6958183c7f0b028bea0c4f7ca6f5c60af3c641d4546bc2",
+            "bytes": 15657188
+          },
+          "vecnormalize.pkl": {
+            "sha256": "21c331d1cfebff26984de6cddc69f436ac54f08d751609d204f05967af3d41dc",
+            "bytes": 4392
+          }
+        }
+      }
+    }
+  },
+  "locked_test_once_rule": "locked evaluator requires passing development expert-gate analysis"
+}
+OOD_INPUTS_VALIDATION=PASS
+Traceback (most recent call last):
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/ood_generalization.py", line 843, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/ood_generalization.py", line 838, in main
+    args.func(args)
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/ood_generalization.py", line 829, in <lambda>
+    p.set_defaults(func=lambda a: print(json.dumps(evaluate_split(
+                                                   ^^^^^^^^^^^^^^^
+  File "/vsc-hard-mounts/leuven-data/394/vsc39425/deep_learning/project/project-files/scripts/ood_generalization.py", line 499, in evaluate_split
+    raise ValueError('Development expert-gate analysis does not match the committed development pose files')
+ValueError: Development expert-gate analysis does not match the committed development pose files
