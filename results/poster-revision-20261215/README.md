@@ -1,0 +1,40 @@
+# Revised A1 poster — 15 December 2026
+
+Final editable poster: `last_files/Poster_Block_Stacking_revised.pptx`.
+Print export: `last_files/Poster_Block_Stacking_revised.pdf`.
+Rendered review: `poster-preview.png`.
+Copies of the two final files are also in the owner's Downloads folder; the
+original `Poster Block Stacking.pptx` was preserved unchanged.
+
+The main story is reliable two-block stacking. Changes from the supplied draft:
+
+- Entered Carlos Gourine and Valentino Yang as the authors.
+- Replaced the generic negative-first banner with a balanced two-block takeaway.
+- Added a large real-policy grasp/carry/stack sequence and closer manipulation
+  views, using the original verified PPO-from-BC seed-1 model. Native MuJoCo
+  rendering uses brighter visualization-only colors/lighting; no trained actions
+  or physical cube/arm poses were edited. Provenance is in `assets/`.
+- Added a metric top-down diagram and explicit red/blue spawn ranges, minimum
+  separation, yaw range and between-episode versus within-episode distinction.
+  These are evaluated spawn ranges, not a maximum-reach claim.
+- Prominently labelled 99.2% as the wide fixed-target, zero-yaw study with 595/600
+  outcomes and a 10 x 20 cm red-cube starting region. Kept it separate from the
+  later 98.2% both-random/yaw reference study.
+- Relabelled the imitation-loss comparison as PPO plus decaying/sustained loss.
+- Kept three-block stacking as a small exploratory sidebar, with its one-seed
+  limitation, controller roles and negative correction pilot.
+- Corrected speaker notes: GRU memory is within a placement, reset between
+  placements. Historical PPO runs were on VSC; recurrent extension was local.
+
+PowerPoint opens the new file without repair and exports a portrait A1 PDF.
+All 42 native text boxes were checked via PowerPoint text bounds: zero
+overflows. The PNG preview was visually inspected after the final corrections.
+ZIP/XML/image relationships, authors and key scientific claims were checked.
+`validation.json` records final hashes and dimensions. No new experiment or
+training was performed for this poster revision.
+
+`project-files/scripts/build_project_poster.py` builds native editable text,
+cards, arrows and embedded assets while retaining the source KU Leuven master.
+Pass the original supplied one-slide poster with `--source`; the file is never
+overwritten. Charts/diagrams are deterministic matplotlib assets; simulator
+screenshots are genuine renders. No generative image model was used.

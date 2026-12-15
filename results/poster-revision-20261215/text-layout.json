@@ -1,0 +1,380 @@
+[
+  {
+    "name": "faculty",
+    "x": 10.1,
+    "y": 2.85,
+    "w": 12.5,
+    "h": 0.5,
+    "font_pt": 24,
+    "text": "Faculty of Engineering Technology, Campus Group T"
+  },
+  {
+    "name": "title",
+    "x": 0.75,
+    "y": 4.75,
+    "w": 21.885416666666668,
+    "h": 0.87,
+    "font_pt": 50,
+    "text": "Learning reliable two-block stacking"
+  },
+  {
+    "name": "subtitle",
+    "x": 0.75,
+    "y": 5.66,
+    "w": 21.885416666666668,
+    "h": 0.5,
+    "font_pt": 28,
+    "text": "Demonstrations, PPO and generalization in a simulated ALOHA arm"
+  },
+  {
+    "name": "authors",
+    "x": 0.75,
+    "y": 6.2,
+    "w": 21.885416666666668,
+    "h": 0.46,
+    "font_pt": 26,
+    "text": "Carlos Gourine  •  Valentino Yang"
+  },
+  {
+    "name": "takeaway text",
+    "x": 1.0,
+    "y": 6.82,
+    "w": 21.385416666666668,
+    "h": 0.44,
+    "font_pt": 25,
+    "text": "Reliable two-block stacking from demonstrations; generalization remains challenging."
+  },
+  {
+    "name": "introduction heading",
+    "x": 1.05,
+    "y": 7.78,
+    "w": 21.285416666666666,
+    "h": 0.5729166666666666,
+    "font_pt": 33,
+    "text": "Introduction | Pick up, transfer, stack and release"
+  },
+  {
+    "name": "research question",
+    "x": 1.05,
+    "y": 8.39,
+    "w": 21.285416666666666,
+    "h": 0.45,
+    "font_pt": 24,
+    "text": "Can a state-based policy learn a stable stack and handle randomized cube positions and orientations?"
+  },
+  {
+    "name": "1  Grasp and lift caption",
+    "x": 1.05,
+    "y": 11.8,
+    "w": 6.55,
+    "h": 0.44,
+    "font_pt": 25,
+    "text": "1  Grasp and lift"
+  },
+  {
+    "name": "2  Carry toward the target caption",
+    "x": 8.42,
+    "y": 11.8,
+    "w": 6.55,
+    "h": 0.44,
+    "font_pt": 25,
+    "text": "2  Carry toward the target"
+  },
+  {
+    "name": "3  Stack and release caption",
+    "x": 15.79,
+    "y": 11.8,
+    "w": 6.55,
+    "h": 0.44,
+    "font_pt": 25,
+    "text": "3  Stack and release"
+  },
+  {
+    "name": "task provenance",
+    "x": 1.05,
+    "y": 12.3,
+    "w": 21.285416666666666,
+    "h": 0.3,
+    "font_pt": 17,
+    "text": "Actual frames from one successful learned PPO-from-BC rollout. Carry/stack panels show closer views; example only."
+  },
+  {
+    "name": "environment heading",
+    "x": 1.05,
+    "y": 13.1,
+    "w": 10.092708333333334,
+    "h": 0.5729166666666666,
+    "font_pt": 33,
+    "text": "Dataset / Environment"
+  },
+  {
+    "name": "environment key facts",
+    "x": 1.05,
+    "y": 13.82,
+    "w": 10.092708333333334,
+    "h": 0.88,
+    "font_pt": 24,
+    "text": "4 cm cubes  •  51 state inputs (no images)  •  4 actions\nΔX / ΔY / ΔZ + gripper; simulator IK; 50 Hz; 6 s limit"
+  },
+  {
+    "name": "range heading",
+    "x": 1.05,
+    "y": 14.86,
+    "w": 10.092708333333334,
+    "h": 0.4513888888888889,
+    "font_pt": 26,
+    "text": "Tested starting-position ranges"
+  },
+  {
+    "name": "explicit spawn ranges",
+    "x": 6.55,
+    "y": 15.48,
+    "w": 4.592708333333334,
+    "h": 3.85,
+    "font_pt": 23,
+    "text": "Red: X ±5 cm; Y ±10 cm\nBlue: X ±4 cm; Y ±10 cm\n\nBlue is randomized between episodes, but fixed during each episode.\n\n≥10 cm centre separation.\nLater movable yaw: ±45°."
+  },
+  {
+    "name": "range caveats",
+    "x": 1.05,
+    "y": 19.5,
+    "w": 10.092708333333334,
+    "h": 0.7,
+    "font_pt": 19,
+    "text": "Wide fixed-target study: red 10 × 20 cm region; blue fixed. Initial comparison: ±4 cm.\nShaded regions are cube-centre spawn ranges, not maximum arm reach."
+  },
+  {
+    "name": "methods heading",
+    "x": 1.05,
+    "y": 20.9,
+    "w": 10.092708333333334,
+    "h": 0.5555555555555556,
+    "font_pt": 32,
+    "text": "Methods | Three original approaches"
+  },
+  {
+    "name": "method title 1  Pure PPO",
+    "x": 1.17,
+    "y": 21.77,
+    "w": 3.0242361111111116,
+    "h": 0.3993055555555556,
+    "font_pt": 23,
+    "text": "1  Pure PPO"
+  },
+  {
+    "name": "method body 1  Pure PPO",
+    "x": 1.1500000000000001,
+    "y": 22.2,
+    "w": 3.064236111111111,
+    "h": 0.68,
+    "font_pt": 20,
+    "text": "Learn by interaction\nLift-to-stack curriculum"
+  },
+  {
+    "name": "method title 2  BC (imitation)",
+    "x": 4.584236111111111,
+    "y": 21.77,
+    "w": 3.0242361111111116,
+    "h": 0.3993055555555556,
+    "font_pt": 23,
+    "text": "2  BC (imitation)"
+  },
+  {
+    "name": "method body 2  BC (imitation)",
+    "x": 4.564236111111111,
+    "y": 22.2,
+    "w": 3.064236111111111,
+    "h": 0.68,
+    "font_pt": 20,
+    "text": "Imitate expert actions\nOffline supervised fit"
+  },
+  {
+    "name": "method title 3  PPO from BC",
+    "x": 7.998472222222222,
+    "y": 21.77,
+    "w": 3.0242361111111116,
+    "h": 0.3993055555555556,
+    "font_pt": 23,
+    "text": "3  PPO from BC"
+  },
+  {
+    "name": "method body 3  PPO from BC",
+    "x": 7.978472222222222,
+    "y": 22.2,
+    "w": 3.064236111111111,
+    "h": 0.68,
+    "font_pt": 20,
+    "text": "Start from cloned actor\nRetain imitation loss"
+  },
+  {
+    "name": "demonstration pipeline",
+    "x": 1.05,
+    "y": 23.17,
+    "w": 10.092708333333334,
+    "h": 0.4,
+    "font_pt": 23,
+    "text": "Scripted expert  →  demonstrations  →  BC  →  PPO fine-tuning"
+  },
+  {
+    "name": "method settings",
+    "x": 1.05,
+    "y": 23.76,
+    "w": 10.092708333333334,
+    "h": 1.1,
+    "font_pt": 20.5,
+    "text": "Expert data: 200–600 episodes/condition; 80/20 split by whole episode.\nMLPs 64 × 64; BC 40 epochs; PPO lr 3 × 10⁻⁴; batch 256.\nPPO: 4 envs × 512 steps; compare loss retention and 100/400-rollout ramps."
+  },
+  {
+    "name": "evaluation heading",
+    "x": 1.05,
+    "y": 25.7,
+    "w": 10.092708333333334,
+    "h": 0.5555555555555556,
+    "font_pt": 32,
+    "text": "Evaluation | A released, stable stack"
+  },
+  {
+    "name": "evaluation rules",
+    "x": 1.05,
+    "y": 26.46,
+    "w": 10.092708333333334,
+    "h": 2.68,
+    "font_pt": 21.5,
+    "text": "Support + release + no robot contact; holding does not count.\nXY ≤1.5 cm; Z ≤0.9 cm; tilt ≤5°; low speed.\nAll success conditions hold for 10 steps (0.2 s).\nFinal checkpoints • deterministic actions • frozen normalization.\nSeparate development/test poses; no test-based tuning.\nWilson 95% intervals + paired exact McNemar tests.\nOriginal locked tests: 200 poses/policy; most use three seeds."
+  },
+  {
+    "name": "learning heading",
+    "x": 12.242708333333335,
+    "y": 13.1,
+    "w": 10.092708333333334,
+    "h": 0.5555555555555556,
+    "font_pt": 32,
+    "text": "Results | Learning two-block stacking"
+  },
+  {
+    "name": "wide success number",
+    "x": 12.422708333333334,
+    "y": 13.96,
+    "w": 3.24,
+    "h": 1.08,
+    "font_pt": 62,
+    "text": "99.2%"
+  },
+  {
+    "name": "wide success scope",
+    "x": 15.662708333333335,
+    "y": 13.96,
+    "w": 6.442708333333334,
+    "h": 1.13,
+    "font_pt": 22,
+    "text": "595/600 outcomes across three seeds\nWide fixed target; zero yaw\nRed cube starts in a 10 × 20 cm region"
+  },
+  {
+    "name": "learning result caption",
+    "x": 12.242708333333335,
+    "y": 19.0,
+    "w": 10.092708333333334,
+    "h": 0.65,
+    "font_pt": 19.5,
+    "text": "±4 cm: 304/400 vs 527/600. Sustained loss: 566/600 vs 0/600.\nSeparate studies; dots show seeds. Early collapse still occurred."
+  },
+  {
+    "name": "generalization heading",
+    "x": 12.242708333333335,
+    "y": 20.4,
+    "w": 10.092708333333334,
+    "h": 0.5555555555555556,
+    "font_pt": 32,
+    "text": "Results | Where does it generalize?"
+  },
+  {
+    "name": "generalization scope",
+    "x": 12.242708333333335,
+    "y": 24.94,
+    "w": 10.092708333333334,
+    "h": 1.3,
+    "font_pt": 18.5,
+    "text": "Reference: both positions randomized + canonical yaw (±45°).\n200 matched contexts/condition; three-seed pooling is descriptive.\nPosition ranges ×1.5; quarter-turns preserve cube geometry.\nLonger ramp missed joint adoption rule; encoding cause unproven."
+  },
+  {
+    "name": "extension heading",
+    "x": 12.242708333333335,
+    "y": 26.97,
+    "w": 10.092708333333334,
+    "h": 0.46875,
+    "font_pt": 27,
+    "text": "Extra | Three-block exploratory extension"
+  },
+  {
+    "name": "extension text",
+    "x": 14.972708333333333,
+    "y": 27.52,
+    "w": 7.362708333333334,
+    "h": 1.72,
+    "font_pt": 19.5,
+    "text": "91/100 stable towers; one new GRU128 imitation seed.\n40 epochs: 74%; 80 epochs: 91% (CI 83.8–95.2%).\nController: pair selection, memory reset, withdrawal.\nNetwork: grasp, move, place and release.\nExpert corpus: 363/400 scenes. Correction pilot: 0/100."
+  },
+  {
+    "name": "conclusion heading",
+    "x": 1.05,
+    "y": 29.85,
+    "w": 12.7,
+    "h": 0.5555555555555556,
+    "font_pt": 32,
+    "text": "Conclusion / Future Work"
+  },
+  {
+    "name": "conclusion body",
+    "x": 1.05,
+    "y": 30.48,
+    "w": 12.7,
+    "h": 0.8,
+    "font_pt": 23,
+    "text": "Demonstrations enabled reliable two-block stacking. Sustained imitation improved final success, but position and orientation shifts still limit generalization."
+  },
+  {
+    "name": "limits",
+    "x": 1.05,
+    "y": 31.24,
+    "w": 12.7,
+    "h": 0.2951388888888889,
+    "font_pt": 17,
+    "text": "Simulation • privileged state • fixed robot start. Three-block result: one assisted seed."
+  },
+  {
+    "name": "future heading",
+    "x": 14.4,
+    "y": 29.94,
+    "w": 7.6,
+    "h": 0.46875,
+    "font_pt": 27,
+    "text": "Next steps"
+  },
+  {
+    "name": "future text",
+    "x": 14.4,
+    "y": 30.5,
+    "w": 7.6,
+    "h": 0.84,
+    "font_pt": 22,
+    "text": "Symmetry-aware inputs; varied starts and physics;\nreplicate seeds; learn autonomous block selection."
+  },
+  {
+    "name": "references",
+    "x": 0.75,
+    "y": 31.88,
+    "w": 16.4,
+    "h": 0.75,
+    "font_pt": 14.5,
+    "text": "References: Todorov et al., MuJoCo (2012); Zhao et al., ALOHA (2023); Schulman et al., PPO (2017);\nRoss et al., DAgger (2011); Rajeswaran et al., DAPG (2018); Raffin et al., Stable-Baselines3 (2021)."
+  },
+  {
+    "name": "repository label",
+    "x": 17.0,
+    "y": 31.9,
+    "w": 4.0,
+    "h": 0.9,
+    "font_pt": 16,
+    "text": "Code, results and videos\ngithub.com/Miradions/Deeplearning\nLatest extension: branch lito"
+  }
+]

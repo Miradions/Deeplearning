@@ -1,0 +1,56 @@
+{
+  "actor": {
+    "label": "ramp400_s1",
+    "run_dir": "C:\\Deeplearning\\runs\\ppo_from_bc_seed1_20261201T160152636316Z",
+    "artifacts": {
+      "final_model.zip": "9d45e37542174dd64a310ff4fe2e9ea2174a3649be485e851a5e06412ee5c91c",
+      "vecnormalize.pkl": "c49b672159716b1911a85e19b69bbfa9e460dff6a66bd8b8962166609d5796f0"
+    },
+    "provenance_sha256": "6e6a8938baf91cdc363b4019bb4070ae3a6a1572913c0691174d12a1757f5222"
+  },
+  "context_id": 0,
+  "pose_sha256": "7817e94130fb9058c5df14d7a4159422e3a03403498f19d6a864731abb20d82d",
+  "episode_success": true,
+  "frames": [
+    {
+      "step": 17,
+      "time_seconds": 0.34,
+      "image": "task_pick.png",
+      "image_sha256": "bec7c8640f442681dcbabeaa117f080663f2c400931081ffa79d2633a878cbdd",
+      "cube_xyz": [
+        0.21940420433697258,
+        0.40778062540512094,
+        0.033473670926507604
+      ],
+      "grasped": true,
+      "success": false
+    },
+    {
+      "step": 26,
+      "time_seconds": 0.52,
+      "image": "task_carry.png",
+      "image_sha256": "3ed1c945c96ce90e37c10e481feb6b0b739a2073b06c527af5741dc1062dd327",
+      "cube_xyz": [
+        0.15818638170736202,
+        0.47376775572206137,
+        0.07778331515906683
+      ],
+      "grasped": true,
+      "success": false
+    },
+    {
+      "step": 54,
+      "time_seconds": 1.08,
+      "image": "task_stack.png",
+      "image_sha256": "0bcb742c88732182375c55730d670cc04d1142df57700ab3bd7e9f680d4c3484",
+      "cube_xyz": [
+        0.0663545849851116,
+        0.516901957585856,
+        0.05999997230218685
+      ],
+      "grasped": false,
+      "success": true
+    }
+  ],
+  "notes": "Native MuJoCo frames from original trained PPO. Sky/table/robot visualization colors and camera only changed; original actions/physics unchanged. Detail views are same recorded states. Qualitative only."
+}

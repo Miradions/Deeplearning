@@ -89,6 +89,7 @@ delayed original final scores is not assumed to be blanket approval of new work.
 
 ## Presentation artifacts
 
+- Final revised A1 poster: `last_files/Poster_Block_Stacking_revised.pptx`; print-ready PDF alongside it. Main focus is two-block stacking with explicit randomized ranges; three-block work is a smaller extension. Assets and validation: `results/poster-revision-20261215/`.
 - Two-block pick/carry/stack screenshot sequence: `results/robot-pick-transfer-stack-20261215/pick_carry_stack_sequence.png` (also SVG/PDF). Three genuine simulator frames from a successful original PPO-from-BC seed-1 rollout; model/pose/frame provenance and individual screenshots are alongside it. Use this to illustrate the original task, separately from the recurrent three-block extension.
 - Updated Word report: `last_files/DeepLearning_ProjectReport_revised.docx` (Section VII).
 - Figure: `results/three-cube-bc-epochs-seed0/heldout-success.svg` (vector) or `.png`.
