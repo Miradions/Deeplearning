@@ -52,6 +52,24 @@ performance. Expert failures remain in the report; no contexts are filtered.
 
 ## Execution
 
+### All-seed extension declared before learned-policy evaluation (15 December 2026)
+
+The owner supplied all three original actor-ramp-400 run archives and requested
+the seed comparison. The existing seed-1 diagnostic is extended to seeds 0/1/2,
+each evaluated on the same 30 contexts and the same two-/three-cube protocol.
+No checkpoint, normalizer, controller, context or success threshold is tuned.
+Each seed is reported separately against the existing 24/30 threshold. At least
+two seeds meeting that threshold is the declared group-level criterion. Pooled
+counts are descriptive because the same contexts repeat across seeds. This is
+an exploratory extension of the seed-1 diagnostic, not a fresh locked test.
+
+The downloaded archive is retained unchanged; only the final models, normalizers,
+configs and small metadata/logs are extracted into ignored `runs/` folders.
+Each model and normalizer must match its own seed's archived SHA-256 values.
+The evaluator supports `--all-seeds` or `--seed 0/1/2`; the local launcher supports
+`-AllSeeds` or `-Seed 0/1/2`. All three artifacts are preflighted before the first
+all-seed rollout. No seed is selected using these new outcomes.
+
 **Owner update, 15 December 2026:** VSC is no longer available. Prefer the local
 Windows launcher below. This machine has 16 logical CPU cores and an RTX 4060
 Laptop GPU; the current torch installation is CPU-only. MuJoCo simulation and
@@ -112,3 +130,44 @@ Four new regressions pass. The complete local suite runs 68 tests: 67 pass and
 the previously identified OOD one-step expert-feasibility fixture still errors.
 Git Bash validates the new SLURM syntax. The selected trained model is absent
 locally; learned-policy evaluation has not run, and no VSC job was submitted.
+
+## Recovered trained models and actual local policy results (15 December 2026)
+
+The owner subsequently supplied a 2.87 GB WeTransfer ZIP containing the three
+full actor-ramp-400 run archives. Model and normalizer SHA-256 values match the
+original provenance for every seed; the files are now available in ignored
+`runs/` folders. The original archive is preserved. The preceding missing-model
+notes describe the earlier state and are superseded by this recovery.
+
+After the all-seed extension was declared, the local launcher completed all
+180 episodes (30 contexts x two conditions x three seeds), with deterministic
+frozen actors and unchanged saved normalizers:
+
+| Policy seed | Two-cube control | First placement in three-cube scene | Full three-cube tower |
+|---|---:|---:|---:|
+| 0 | 30/30 | 30/30 | 0/30 |
+| 1 | 30/30 | 30/30 | 0/30 |
+| 2 | 30/30 | 30/30 | 0/30 |
+
+Every second placement timed out at 300 steps with maximum task stage 0 (no
+grasp detected). None reached full-tower verification. Thus no seed meets the
+declared 24/30 threshold and the two-of-three group criterion fails. Per-seed
+Wilson 95% intervals are 88.65–100% for control success and 0–11.35% for full
+towers. Repeated contexts make pooled 90/90 and 0/90 counts descriptive.
+
+The second placement supplies the red cube's actual centre, about 6 cm above
+the table, as target position. All 90 initial second-placement normalized
+target-Z inputs equal +10 (the saved clipping limit). The saved target-Z mean
+is 0.02000768 m and its effective standard deviation is 0.00010937 m in every
+seed. This exposes a large height distribution shift in addition to the task
+switch and unobserved third cube. The experiment establishes failure of this
+unchanged policy-plus-sequencer setup; it does not isolate a sole causal feature
+or establish that three-cube training cannot work. No statistics were patched
+and no policy was retrained or selected using these outcomes.
+
+Archive: `results/three-cube-policy-local-20261215-all-seeds/`, with original-file
+hashes, runtime metadata, per-episode predicates, raw/normalized target inputs,
+per-seed summaries and aggregate analysis. All 180 records and post-run model/
+normalizer hashes were independently checked. The four physical regressions and
+the inference checkpoint regression passed before rollout. The unrelated
+pre-existing OOD fixture failure remains unchanged.

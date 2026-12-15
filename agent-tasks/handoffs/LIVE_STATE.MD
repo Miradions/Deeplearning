@@ -1,5 +1,13 @@
 # LIVE_STATE.MD — operational snapshot
 
+## Latest verified local result: three-cube policy diagnostic (2026-12-15)
+
+- The owner recovered all three original actor-ramp-400 run archives. Their final-model and normalizer SHA-256 values match `results/actor-lr-ramp400-provenance-evaluation-63025330.json` exactly. Final artifacts and small logs are extracted into ignored local `runs/` folders; the supplied WeTransfer archive is retained unchanged. Old missing-checkpoint statements below are superseded.
+- The local all-seed launcher completed 180 paired episodes: all seeds scored 30/30 on two cubes and 0/30 on full three-cube towers. First placement within the three-cube scene passed 30/30 for every seed. All 90 second placements timed out at maximum stage 0, with normalized target Z clipped to +10. No full-tower verification was reached. The unchanged historical policies do not solve this sequential reuse diagnostic; clipping is measured but not proven as the sole cause.
+- Four physical regressions and the inference regression pass. Saved models and normalizers remain unchanged. No training was run and no checkpoint was selected using the diagnostic. Archive: `results/three-cube-policy-local-20261215-all-seeds/`; protocol: `docs/three-cube-diagnostic.md`; journal: J-037.
+- Work remains on `lito` per the owner's session instructions. New teammate Git changes (revised report/poster template and continuation-launcher updates through `origin/main` 5a434dc) were merged locally. The current two-cube models are locally available for future checks. Any training, representation change or new locked comparison is a separate task.
+- The earlier OOD-pending notes below are historical: final locked OOD job 63044005 is archived and was independently reproduced in the prior repository review. Do not rerun its exposed sets as a new untouched test.
+
 ## Locked OOD pipeline prepared (2026-12-07)
 
 - The development evaluation is archived and passed: expert feasibility was 95% position-only and 97% combined. Locked retry 63043485 stopped at the pre-episode hash comparison; it ran zero locked episodes. Fix `bee418e` matches all four independently recomputed development-set hashes, but has not passed VSC runtime tests.

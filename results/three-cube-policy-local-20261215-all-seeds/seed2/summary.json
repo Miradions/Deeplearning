@@ -1,0 +1,39 @@
+{
+  "actor": {
+    "label": "ramp400_s2",
+    "run_dir": "C:\\Deeplearning\\runs\\ppo_from_bc_seed2_20261201T160151513326Z",
+    "artifacts": {
+      "final_model.zip": "b041d742caded23b4d6958183c7f0b028bea0c4f7ca6f5c60af3c641d4546bc2",
+      "vecnormalize.pkl": "21c331d1cfebff26984de6cddc69f436ac54f08d751609d204f05967af3d41dc"
+    },
+    "provenance_sha256": "6e6a8938baf91cdc363b4019bb4070ae3a6a1572913c0691174d12a1757f5222"
+  },
+  "conditions": {
+    "two_cubes": {
+      "episodes": 30,
+      "successes": 30,
+      "success_rate": 1.0,
+      "wilson95": [
+        0.8864829086095221,
+        1.0
+      ],
+      "first_placement_successes": 30,
+      "reached_second_placement": 0,
+      "second_placement_successes": 0,
+      "second_success_given_first": null
+    },
+    "three_cubes": {
+      "episodes": 30,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.113517091390478
+      ],
+      "first_placement_successes": 30,
+      "reached_second_placement": 30,
+      "second_placement_successes": 0,
+      "second_success_given_first": 0.0
+    }
+  }
+}

@@ -74,10 +74,12 @@ def load_contexts(path):
     return data['contexts']
 
 
-def resolve_policy(provenance, run_dir=None):
+def resolve_policy(provenance, run_dir=None, seed=1):
+    if seed not in (0, 1, 2):
+        raise ValueError('Policy seed must be 0, 1 or 2')
     records = json.loads(provenance.read_text(encoding='utf-8'))
     record, = [r for r in records['candidate_records']
-               if r['role'] == 'candidate_actor_lr_ramp400' and r['seed'] == 1]
+               if r['role'] == 'candidate_actor_lr_ramp400' and r['seed'] == seed]
     run = Path(run_dir) if run_dir else Path(record['run_dir'])
     if run_dir is None and not run.is_dir():
         run = ROOT / 'runs' / run.name
@@ -85,14 +87,14 @@ def resolve_policy(provenance, run_dir=None):
     for name in ('final_model.zip', 'vecnormalize.pkl'):
         path = run / name
         if not path.is_file():
-            raise FileNotFoundError(f'Trained ramp400 seed1 artifact unavailable: {path}')
+            raise FileNotFoundError(f'Trained ramp400 seed{seed} artifact unavailable: {path}')
         hashes[name] = sha256(path)
         if hashes[name] != record['artifacts'][name]['sha256']:
             raise ValueError(f'Checkpoint provenance mismatch: {path}')
     config = load_config(run / 'config.yaml')
     if config['env'] != load_config(CONFIG)['env']:
         raise ValueError('Saved policy environment differs from the declared diagnostic config')
-    return run, {'label': 'ramp400_s1', 'run_dir': str(run), 'artifacts': hashes,
+    return run, {'label': f'ramp400_s{seed}', 'run_dir': str(run), 'artifacts': hashes,
                  'provenance_sha256': sha256(provenance)}
 
 
@@ -153,7 +155,8 @@ def summarize(rows):
             'second_success_given_first': second_ok / reached_second if reached_second else None}
 
 
-def evaluate(output, actor_kind='policy', run_dir=None, pose_path=POSES, provenance=PROVENANCE):
+def evaluate(output, actor_kind='policy', run_dir=None, pose_path=POSES, provenance=PROVENANCE,
+             policy_seed=1):
     import torch
     from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 
@@ -164,7 +167,7 @@ def evaluate(output, actor_kind='policy', run_dir=None, pose_path=POSES, provena
     metadata = {'label': 'scripted_expert', 'engineering_feasibility_only': True}
     actor = None
     if actor_kind == 'policy':
-        run, metadata = resolve_policy(provenance, run_dir)
+        run, metadata = resolve_policy(provenance, run_dir, policy_seed)
         vec = VecNormalize.load(str(run / 'vecnormalize.pkl'), DummyVecEnv([make_env_fn(cfg)]))
         vec.training = False
         vec.norm_reward = False
@@ -201,19 +204,46 @@ def main():
     parser.add_argument('--preflight', action='store_true',
                         help='verify the selected trained artifacts and fixed contexts without running episodes')
     parser.add_argument('--actor', choices=('expert', 'policy'), default='policy')
+    seeds = parser.add_mutually_exclusive_group()
+    seeds.add_argument('--seed', type=int, choices=(0, 1, 2), default=1)
+    seeds.add_argument('--all-seeds', action='store_true',
+                       help='evaluate all three preregistered ramp400 final checkpoints')
     parser.add_argument('--run-dir', type=Path)
     parser.add_argument('--output-dir', type=Path)
     args = parser.parse_args()
+    if args.all_seeds and (args.run_dir or args.actor != 'policy'):
+        parser.error('--all-seeds requires policy mode and resolves each run from provenance')
     if args.prepare:
         prepare()
     elif args.preflight:
         load_contexts(POSES)
-        _, record = resolve_policy(PROVENANCE, args.run_dir)
-        print(json.dumps(record, indent=2))
+        records = [resolve_policy(PROVENANCE, args.run_dir, s)[1]
+                   for s in ((0, 1, 2) if args.all_seeds else (args.seed,))]
+        print(json.dumps(records, indent=2))
     else:
         if args.output_dir is None:
             parser.error('--output-dir is required')
-        print(json.dumps(evaluate(args.output_dir, args.actor, args.run_dir), indent=2))
+        if args.all_seeds:
+            # Validate every run before starting the first policy evaluation.
+            for seed in range(3):
+                resolve_policy(PROVENANCE, seed=seed)
+            args.output_dir.mkdir(parents=True, exist_ok=False)
+            summaries = {}
+            for seed in range(3):
+                summaries[f'seed{seed}'] = evaluate(args.output_dir / f'seed{seed}', policy_seed=seed)
+            report = {'by_seed': summaries,
+                      'three_cube_seeds_ge_80pct': sum(
+                          s['three_cubes']['success_rate'] >= .80 for s in summaries.values()),
+                      'pooled_counts_descriptive': {
+                          condition: {'successes': sum(s[condition]['successes'] for s in summaries.values()),
+                                      'episodes': sum(s[condition]['episodes'] for s in summaries.values())}
+                          for condition in ('two_cubes', 'three_cubes')},
+                      'interpretation': 'The same 30 contexts are repeated across seeds; pooled counts are descriptive.'}
+            write_json(args.output_dir / 'summary.json', report)
+            print(json.dumps(report, indent=2))
+        else:
+            print(json.dumps(evaluate(args.output_dir, args.actor, args.run_dir,
+                                      policy_seed=args.seed), indent=2))
 
 
 if __name__ == '__main__':

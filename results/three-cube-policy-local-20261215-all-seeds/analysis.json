@@ -1,0 +1,75 @@
+{
+  "schema": "three-cube-diagnostic-analysis-v1",
+  "contexts": 30,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "pose_set_sha256": "7817e94130fb9058c5df14d7a4159422e3a03403498f19d6a864731abb20d82d",
+  "per_seed": {
+    "0": {
+      "control_successes": 30,
+      "first_placement_successes": 30,
+      "full_tower_successes": 0,
+      "second_placement_max_stage_counts": {
+        "0": 30
+      },
+      "second_placement_failure_counts": {
+        "timeout": 30
+      },
+      "second_placement_initial_target_z_clipped": 30,
+      "saved_target_z_mean_m": 0.0200076847888113,
+      "saved_target_z_effective_std_m": 0.00010936685957915733,
+      "post_run_artifact_sha256": {
+        "final_model.zip": "fb59bf8285877fe368c664dbb11c7954d9aa2af72ba26bd805c4c72ad4aa3844",
+        "vecnormalize.pkl": "fd8f2c3a423f2c57d969f2ef5b7ca4701f088ff1b1f199a0c56a5c5556f02eeb"
+      }
+    },
+    "1": {
+      "control_successes": 30,
+      "first_placement_successes": 30,
+      "full_tower_successes": 0,
+      "second_placement_max_stage_counts": {
+        "0": 30
+      },
+      "second_placement_failure_counts": {
+        "timeout": 30
+      },
+      "second_placement_initial_target_z_clipped": 30,
+      "saved_target_z_mean_m": 0.0200076847888113,
+      "saved_target_z_effective_std_m": 0.00010936685957915733,
+      "post_run_artifact_sha256": {
+        "final_model.zip": "9d45e37542174dd64a310ff4fe2e9ea2174a3649be485e851a5e06412ee5c91c",
+        "vecnormalize.pkl": "c49b672159716b1911a85e19b69bbfa9e460dff6a66bd8b8962166609d5796f0"
+      }
+    },
+    "2": {
+      "control_successes": 30,
+      "first_placement_successes": 30,
+      "full_tower_successes": 0,
+      "second_placement_max_stage_counts": {
+        "0": 30
+      },
+      "second_placement_failure_counts": {
+        "timeout": 30
+      },
+      "second_placement_initial_target_z_clipped": 30,
+      "saved_target_z_mean_m": 0.0200076847888113,
+      "saved_target_z_effective_std_m": 0.00010936685957915733,
+      "post_run_artifact_sha256": {
+        "final_model.zip": "b041d742caded23b4d6958183c7f0b028bea0c4f7ca6f5c60af3c641d4546bc2",
+        "vecnormalize.pkl": "21c331d1cfebff26984de6cddc69f436ac54f08d751609d204f05967af3d41dc"
+      }
+    }
+  },
+  "group_criterion": "at least 2/3 seeds with >=24/30 full towers",
+  "group_passes": false,
+  "pooled_counts_are_descriptive": true,
+  "source_file_sha256": {
+    "project-files/environments/stacking_env.py": "9e25ec1b29ed69a345e6df89e3b5e6c3ead3facea0b1f901c58e6830893c05af",
+    "project-files/environments/three_cube_env.py": "7d0f2f08cc879ea56e13991c45cb1effabf759099bb4c9c52ee3f41378e31bfd",
+    "project-files/scripts/evaluate_three_cubes.py": "3068b7791ca0f4ac6aec0c42832d6667e7298a1b24c3fdd9e11964a06e9fe23f"
+  },
+  "interpretation": "Unchanged frozen actors fail this assisted sequential reuse diagnostic. Target-height normalization shift is observed; no sole causal feature is established."
+}

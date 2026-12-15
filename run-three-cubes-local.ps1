@@ -1,6 +1,9 @@
 param(
     [string]$RunDir,
-    [string]$OutputDir
+    [string]$OutputDir,
+    [ValidateSet(0, 1, 2)]
+    [int]$Seed = 1,
+    [switch]$AllSeeds
 )
 
 # CPU inference is sufficient for the small policy; MuJoCo simulation is CPU work.
@@ -14,6 +17,8 @@ try {
         throw 'Missing .venv-aloha\Scripts\python.exe.'
     }
     $preflightArgs = @('project-files/scripts/evaluate_three_cubes.py', '--preflight')
+    if ($AllSeeds) { $preflightArgs += '--all-seeds' }
+    else { $preflightArgs += @('--seed', $Seed) }
     if ($RunDir) { $preflightArgs += @('--run-dir', $RunDir) }
     & $pythonPath @preflightArgs
     if ($LASTEXITCODE -ne 0) {
@@ -29,6 +34,8 @@ try {
     }
     $evaluationArgs = @('project-files/scripts/evaluate_three_cubes.py',
                         '--actor', 'policy', '--output-dir', $OutputDir)
+    if ($AllSeeds) { $evaluationArgs += '--all-seeds' }
+    else { $evaluationArgs += @('--seed', $Seed) }
     if ($RunDir) { $evaluationArgs += @('--run-dir', $RunDir) }
     & $pythonPath @evaluationArgs
     if ($LASTEXITCODE -ne 0) { throw 'Three-cube evaluation failed; preserve any partial results.' }
