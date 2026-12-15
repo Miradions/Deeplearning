@@ -224,8 +224,9 @@ PIRLNav-style hand-over). `--continue-from RUN` continues a finished run for
 | 20261214 | OOD position/yaw symmetry master contexts (100 development contexts) — reserved |
 | 20261215 | OOD position/yaw symmetry master contexts (200 locked contexts) — reserved |
 | 20261216 | OOD context-bootstrap analysis RNG only; not a pose/demo seed |
+| 20261217 | `three_cube_diagnostic_v1` (30 contexts): paired two-/three-cube diagnostic; expert evaluated locally, learned-policy evaluation prepared |
 
-Next free pose/demo seed: 20261217 and above.
+Next free pose/demo seed: 20261218 and above.
 
 ---
 

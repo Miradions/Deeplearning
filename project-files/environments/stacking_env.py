@@ -368,9 +368,16 @@ class StackingEnv(gym.Env):
                 'mode': 'targetbody', 'target': 'stack_view_focus',
             })
             tree.write(temp_dir / 'scene.xml', encoding='unicode', xml_declaration=True)
+            entry = temp_dir / 'bimanual_viperx_transfer_cube.xml'
+            model_tree = ET.parse(entry)
+            self._customize_model(model_tree)
+            model_tree.write(entry, encoding='unicode', xml_declaration=True)
             # MuJoCo resolves the original XML includes and mesh assets.
             return mujoco.Physics.from_xml_path(
-                str(temp_dir / 'bimanual_viperx_transfer_cube.xml'))
+                str(entry))
+
+    def _customize_model(self, tree):
+        """Optional evaluation-scene extension; ordinary two-cube models are unchanged."""
 
     # ----------------------------------------------------------------- state queries
     def _cube_xyz(self):
