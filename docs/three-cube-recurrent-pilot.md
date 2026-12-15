@@ -94,3 +94,25 @@ The final checkpoint includes network weights and its fitted normalizer; the
 controller class restores both together. The standard historical PPO loader
 must not be used for this new architecture. Existing policy archives remain
 available for the completed baseline and diagnostics.
+
+## Completed outcome (15 December 2026)
+
+Collection produced 363/400 episodes with both placements successful. The
+initial recurrent BC model reached 29/40 full development towers after 40 epochs.
+The per-step mixed-control DAgger variant then collapsed to 0/40 after its first
+correction round and remained there through rounds two and three. The final
+checkpoint scored **0/100** on its preregistered locked test (Wilson 95% 0–3.70%).
+None completed the first placement. The pipeline completed in 674.8 seconds.
+
+Mixed-control collection succeeded on both placements in 39/100, 0/100 and
+0/100 scenes in correction rounds 1/2/3 respectively. This is a negative result
+for this particular recurrent learner / phase-machine teacher / per-step
+mixing recipe, not evidence that DAgger generally cannot work. No sole causal
+mechanism is established. Corpus hashes, loss history, all development scores,
+final model hash and locked failures are retained in
+`results/three-cube-recurrent-pilot-seed0/`. Models/corpora remain in `runs/`.
+
+The independent clean-duration comparison was declared using only this pilot's
+development evidence before its locked outcome informed any decision. See
+`docs/three-cube-bc-epochs.md`; it preserves both clean checkpoints and uses a
+different fresh test set. Do not select this pilot's final model for deployment.

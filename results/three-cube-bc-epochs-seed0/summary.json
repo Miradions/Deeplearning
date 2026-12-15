@@ -1,0 +1,38 @@
+{
+  "status": "complete",
+  "model_seed": 0,
+  "locked_test": {
+    "40": {
+      "episodes": 100,
+      "successes": 74,
+      "success_rate": 0.74,
+      "wilson95": [
+        0.6462882736813838,
+        0.8159542187301354
+      ],
+      "first_placement_successes": 90,
+      "reached_second_placement": 90,
+      "second_placement_successes": 74,
+      "second_success_given_first": 0.8222222222222222
+    },
+    "80": {
+      "episodes": 100,
+      "successes": 91,
+      "success_rate": 0.91,
+      "wilson95": [
+        0.8377362530335634,
+        0.9519280048361151
+      ],
+      "first_placement_successes": 98,
+      "reached_second_placement": 98,
+      "second_placement_successes": 91,
+      "second_success_given_first": 0.9285714285714286
+    }
+  },
+  "paired_80_only": 19,
+  "paired_40_only": 2,
+  "exact_mcnemar_p": 0.00022125244140625,
+  "epoch80_ge_80pct": true,
+  "wall_seconds": 337.7008713999967,
+  "interpretation": "One-seed clean recurrent BC duration comparison; not PPO and not a three-seed claim."
+}

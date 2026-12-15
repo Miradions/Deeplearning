@@ -1,5 +1,14 @@
 # LIVE_STATE.MD — operational snapshot
 
+## New recurrent policy stacks three cubes: 91/100 held-out (2026-12-15)
+
+- The owner authorized a quick local training extension with a 2–3 hour deadline. Fresh protocols/sets were committed before training. A GRU128 recurrent imitator trained on the original 363 successful expert scenes out of 400 attempts (whole-episode supervised split; fresh training-only frozen normalization covering both heights).
+- The first BC/DAgger pilot reached 29/40 after clean BC but collapsed after mixed-control corrections, finishing 0/100 on its reserved test in 674.8 seconds. That negative result is retained in `results/three-cube-recurrent-pilot-seed0/`.
+- A separate clean single-factor duration comparison, declared from development evidence before the first pilot's locked outcome informed it, scored 74/100 at 40 epochs versus **91/100 at 80 epochs** on the same fresh 100 contexts. Exact paired McNemar p=0.000221 (19 vs 2 discordances); epoch-80 Wilson 95% 83.8–95.2%. Both preliminary viability and duration-gain criteria pass. Runtime: 337.7 seconds. First placement 98/100, second 91/98; all completed towers survived the one-second withdrawal check.
+- The new model is **recurrent BC, one seed**, not PPO. It has a fixed blue base, pair-selection and memory-reset assistance. Original models and normalizers remain unchanged. Do not turn the separate 0/90 frozen-transfer diagnostic into a controlled causal comparison with this new test.
+- Final checkpoint with integrated normalization: `runs/three-cube-bc-epochs-seed0/round0-epoch80.pt`. Portable backup: `runs/three-cube-bc-epochs-seed0/three-cube-gru80-model-bundle.zip` (Git-ignored). Results: `results/three-cube-bc-epochs-seed0/`. Selected learned-policy video/still: `results/videos-three-cube-recurrent-20261215/`. Poster/report wording: `docs/three-block-poster-amendment.md`. Journal J-040/J-041.
+- Pose seeds through 20261226 are consumed/reserved as recorded; next free pose/demo seed is 20261227. All test sets used here are now exposed. No additional tuning was performed after their test scores. Further seed replication or task changes require a fresh experiment declaration and evaluation set.
+
 ## Latest verified local result: three-cube policy diagnostic (2026-12-15)
 
 - The owner recovered all three original actor-ramp-400 run archives. Their final-model and normalizer SHA-256 values match `results/actor-lr-ramp400-provenance-evaluation-63025330.json` exactly. Final artifacts and small logs are extracted into ignored local `runs/` folders; the supplied WeTransfer archive is retained unchanged. Old missing-checkpoint statements below are superseded.

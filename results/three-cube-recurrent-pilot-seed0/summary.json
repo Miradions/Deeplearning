@@ -1,0 +1,36 @@
+{
+  "status": "complete",
+  "method": "recurrent_behavior_cloning_with_dagger",
+  "model_seed": 0,
+  "wall_seconds": 674.8182081999985,
+  "completed_dagger_rounds": 3,
+  "expert_collection_success_rate": 0.9075,
+  "development": {
+    "episodes": 40,
+    "successes": 0,
+    "success_rate": 0.0,
+    "wilson95": [
+      0.0,
+      0.08762453925039232
+    ],
+    "first_placement_successes": 0,
+    "reached_second_placement": 0,
+    "second_placement_successes": 0,
+    "second_success_given_first": null
+  },
+  "locked_test": {
+    "episodes": 100,
+    "successes": 0,
+    "success_rate": 0.0,
+    "wilson95": [
+      0.0,
+      0.03699480747600191
+    ],
+    "first_placement_successes": 0,
+    "reached_second_placement": 0,
+    "second_placement_successes": 0,
+    "second_success_given_first": null
+  },
+  "declared_80pct_test_threshold_passes": false,
+  "interpretation": "One-seed exploratory recurrent imitation extension; not an equal-budget PPO comparison."
+}

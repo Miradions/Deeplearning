@@ -1,0 +1,4162 @@
+{
+  "summary": {
+    "episodes": 40,
+    "successes": 27,
+    "success_rate": 0.675,
+    "wilson95": [
+      0.52017458088898,
+      0.7991568303733828
+    ],
+    "first_placement_successes": 35,
+    "reached_second_placement": 35,
+    "second_placement_successes": 28,
+    "second_success_given_first": 0.8
+  },
+  "episodes": [
+    {
+      "context_id": 0,
+      "placements": [
+        {
+          "success": true,
+          "steps": 119,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.07205794751644135,
+            0.5484715104103088,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -0.07500959187746048,
+            0.7643352746963501,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.003752573166848478,
+            "z_error": 3.2192851398549216e-08,
+            "tilt_deg": 1.679570459689203e-05,
+            "linear_speed": 8.217609861427614e-07,
+            "angular_speed": 1.7279001505166616e-05,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 142,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.06867588311433792,
+            0.5500974059104919,
+            0.059999968856573105
+          ],
+          "initial_normalized_target_xyz": [
+            -0.23287132382392883,
+            0.7931716442108154,
+            0.9231708645820618
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.014973347477786388,
+            "z_error": 4.633211833231232e-05,
+            "tilt_deg": 0.191262478336137,
+            "linear_speed": 8.499685964562973e-05,
+            "angular_speed": 0.0035451262591402804,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.003825430075942594,
+                "z_error": 3.913352222134625e-08,
+                "tilt_deg": 0.00011461255350454174,
+                "linear_speed": 8.869791985483746e-07,
+                "angular_speed": 4.124278538536399e-05,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.014973347477786388,
+                "z_error": 4.633211833231232e-05,
+                "tilt_deg": 0.191262478336137,
+                "linear_speed": 8.499685964562973e-05,
+                "angular_speed": 0.0035451262591402804,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.003825427719521312,
+          "z_error": 3.4694928367773326e-08,
+          "tilt_deg": 5.335231447113581e-05,
+          "linear_speed": 3.652674925483895e-08,
+          "angular_speed": 1.8064746931651606e-06,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.014946293357156061,
+          "z_error": 6.24420306433171e-08,
+          "tilt_deg": 0.00012841845517177924,
+          "linear_speed": 8.066308443237992e-07,
+          "angular_speed": 3.455300887197502e-05,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 1,
+      "placements": [
+        {
+          "success": false,
+          "steps": 300,
+          "max_stage": 2,
+          "initial_target_xyz": [
+            0.11577438563108444,
+            0.5220901966094971,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            1.9655053615570068,
+            0.29644474387168884,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": false,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.06427313565944057,
+            "z_error": 0.03657060676548027,
+            "tilt_deg": 10.948949586594466,
+            "linear_speed": 0.011907696397913966,
+            "angular_speed": 0.4032285284288381,
+            "stable_now": false
+          }
+        }
+      ],
+      "both_placements_succeeded": false,
+      "verification_stable_steps": 0,
+      "success": false,
+      "final_tower": {
+        "middle": {
+          "supported": false,
+          "xy_error": 0.06427313565944057,
+          "z_error": 0.03657060676548027,
+          "tilt_deg": 10.948949586594466,
+          "linear_speed": 0.011907696397913966,
+          "angular_speed": 0.4032285284288381,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "top": {
+          "supported": false,
+          "xy_error": 0.17610902400416462,
+          "z_error": 0.04342942854790899,
+          "tilt_deg": 0.0,
+          "linear_speed": 5.238475756450468e-16,
+          "angular_speed": 3.373372204964223e-18,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "stable_now": false
+      }
+    },
+    {
+      "context_id": 2,
+      "placements": [
+        {
+          "success": false,
+          "steps": 300,
+          "max_stage": 2,
+          "initial_target_xyz": [
+            0.10854030400514603,
+            0.4892081618309021,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            1.6278462409973145,
+            -0.2867405116558075,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": false,
+            "released": false,
+            "gripper_open": false,
+            "robot_contact": true,
+            "xy_error": 0.0049018578247942675,
+            "z_error": 0.041084109995860776,
+            "tilt_deg": 1.277783038382591,
+            "linear_speed": 0.090963302361632,
+            "angular_speed": 0.016436240477308486,
+            "stable_now": false
+          }
+        }
+      ],
+      "both_placements_succeeded": false,
+      "verification_stable_steps": 0,
+      "success": false,
+      "final_tower": {
+        "middle": {
+          "supported": false,
+          "xy_error": 0.0049018578247942675,
+          "z_error": 0.041084109995860776,
+          "tilt_deg": 1.277783038382591,
+          "linear_speed": 0.090963302361632,
+          "angular_speed": 0.016436240477308486,
+          "robot_contact": true,
+          "stable_now": false
+        },
+        "top": {
+          "supported": false,
+          "xy_error": 0.12461075908614336,
+          "z_error": 0.12108414530925002,
+          "tilt_deg": 0.0,
+          "linear_speed": 5.215288280852529e-16,
+          "angular_speed": 1.1661336778033307e-19,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "stable_now": false
+      }
+    },
+    {
+      "context_id": 3,
+      "placements": [
+        {
+          "success": true,
+          "steps": 123,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.04241780564188957,
+            0.5076397657394409,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -1.4584972858428955,
+            0.0401565246284008,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.004561284697976927,
+            "z_error": 3.310695335240199e-08,
+            "tilt_deg": 6.502146373618258e-06,
+            "linear_speed": 8.120319329307426e-07,
+            "angular_speed": 9.974035057406407e-06,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 160,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.03793361783027649,
+            0.5084748864173889,
+            0.059999965131282806
+          ],
+          "initial_normalized_target_xyz": [
+            -1.667801856994629,
+            0.054967958480119705,
+            0.9231706857681274
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.010109265620631587,
+            "z_error": 3.453662580085726e-05,
+            "tilt_deg": 0.2928319529827695,
+            "linear_speed": 0.0021310468000727816,
+            "angular_speed": 0.004660790002386374,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.004701661358765722,
+                "z_error": 3.451995127744245e-05,
+                "tilt_deg": 0.12610519221808095,
+                "linear_speed": 0.0013930079026630714,
+                "angular_speed": 0.05151630217549452,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.010109265620631587,
+                "z_error": 3.453662580085726e-05,
+                "tilt_deg": 0.2928319529827695,
+                "linear_speed": 0.0021310468000727816,
+                "angular_speed": 0.004660790002386374,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.0046737556382904916,
+          "z_error": 1.0891388605167862e-05,
+          "tilt_deg": 0.040851778889112574,
+          "linear_speed": 6.630416172767072e-05,
+          "angular_speed": 0.0026261896367309693,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.009998088189591922,
+          "z_error": 7.192043592688102e-06,
+          "tilt_deg": 0.04090728157961124,
+          "linear_speed": 0.00015560207573154594,
+          "angular_speed": 0.0025321720954825785,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 4,
+      "placements": [
+        {
+          "success": true,
+          "steps": 114,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.05416422709822655,
+            0.4272669553756714,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -0.9102195501327515,
+            -1.3853099346160889,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.008775941616088207,
+            "z_error": 1.7949100244302185e-07,
+            "tilt_deg": 0.0004610741319761736,
+            "linear_speed": 2.477442068558681e-05,
+            "angular_speed": 0.001102837041536318,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 151,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.046088848263025284,
+            0.4307028651237488,
+            0.059999819844961166
+          ],
+          "initial_normalized_target_xyz": [
+            -1.2871471643447876,
+            -1.3243716955184937,
+            0.9231634140014648
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.010426042983437713,
+            "z_error": 0.0003189932659169725,
+            "tilt_deg": 1.2589687051798009,
+            "linear_speed": 0.000327229085296153,
+            "angular_speed": 0.004938941542713843,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.008827328346465546,
+                "z_error": 0.00011685113748977072,
+                "tilt_deg": 0.41014769674099005,
+                "linear_speed": 0.00012091003051861597,
+                "angular_speed": 0.005914769236203638,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.010426042983437713,
+                "z_error": 0.0003189932659169725,
+                "tilt_deg": 1.2589687051798009,
+                "linear_speed": 0.000327229085296153,
+                "angular_speed": 0.004938941542713843,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.00879298229425585,
+          "z_error": 4.475721618840689e-05,
+          "tilt_deg": 0.15537754703411935,
+          "linear_speed": 0.00011599930294079707,
+          "angular_speed": 0.004472134282921724,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.01047606973721952,
+          "z_error": 0.00028685639929960927,
+          "tilt_deg": 0.9864385426348756,
+          "linear_speed": 0.0002953311771179959,
+          "angular_speed": 0.004936532322602611,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 5,
+      "placements": [
+        {
+          "success": true,
+          "steps": 111,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.09788819402456284,
+            0.4292197823524475,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            1.130646824836731,
+            -1.3506752252578735,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.007795521169984504,
+            "z_error": 4.898104102868395e-08,
+            "tilt_deg": 1.741363392971263e-05,
+            "linear_speed": 1.6716180215601542e-06,
+            "angular_speed": 2.6053660005171253e-05,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 137,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.09027107805013657,
+            0.42756155133247375,
+            0.05999995023012161
+          ],
+          "initial_normalized_target_xyz": [
+            0.7751091718673706,
+            -1.3800851106643677,
+            0.9231699109077454
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.012659692471753465,
+            "z_error": 5.376120525267536e-05,
+            "tilt_deg": 0.2444898556930919,
+            "linear_speed": 8.687111800082286e-05,
+            "angular_speed": 0.0014859396535838593,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.007926730018279404,
+                "z_error": 5.23382109285514e-05,
+                "tilt_deg": 0.24457019852459697,
+                "linear_speed": 3.2931954344713214e-05,
+                "angular_speed": 0.001433852849344395,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.012659692471753465,
+                "z_error": 5.376120525267536e-05,
+                "tilt_deg": 0.2444898556930919,
+                "linear_speed": 8.687111800082286e-05,
+                "angular_speed": 0.0014859396535838593,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.007898124609274432,
+          "z_error": 3.4351097782804596e-05,
+          "tilt_deg": 0.16047947650854685,
+          "linear_speed": 3.451850896957429e-05,
+          "angular_speed": 0.0014731708069237713,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.01260117805319931,
+          "z_error": 3.5173584399902924e-05,
+          "tilt_deg": 0.16059491876777474,
+          "linear_speed": 8.82174437640492e-05,
+          "angular_speed": 0.0014731650555424726,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 6,
+      "placements": [
+        {
+          "success": true,
+          "steps": 112,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.0707811564207077,
+            0.49117663502693176,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -0.134605273604393,
+            -0.25182828307151794,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.010880908447626427,
+            "z_error": 4.349795537650358e-08,
+            "tilt_deg": 3.437433083965026e-05,
+            "linear_speed": 1.032399520795327e-06,
+            "angular_speed": 1.9628333402663885e-05,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 129,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.05990060418844223,
+            0.49126535654067993,
+            0.05999995768070221
+          ],
+          "initial_normalized_target_xyz": [
+            -0.6424675583839417,
+            -0.25025475025177,
+            0.9231703281402588
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.011656173918867014,
+            "z_error": 2.72860627883037e-05,
+            "tilt_deg": 0.23480229799399696,
+            "linear_speed": 3.902790363756503e-05,
+            "angular_speed": 0.0022130002641110205,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.010941534820058862,
+                "z_error": 2.8412225717096284e-05,
+                "tilt_deg": 0.17995939745378453,
+                "linear_speed": 7.839977468543239e-06,
+                "angular_speed": 0.00035415824932089225,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.011656173918867014,
+                "z_error": 2.72860627883037e-05,
+                "tilt_deg": 0.23480229799399696,
+                "linear_speed": 3.902790363756503e-05,
+                "angular_speed": 0.0022130002641110205,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.010934488477069685,
+          "z_error": 2.5187650407508533e-05,
+          "tilt_deg": 0.15957837651067364,
+          "linear_speed": 1.7950127991887535e-05,
+          "angular_speed": 0.0008201179002865163,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.01162246151703557,
+          "z_error": 3.182681416498412e-05,
+          "tilt_deg": 0.15965939985158176,
+          "linear_speed": 4.912505497111021e-05,
+          "angular_speed": 0.0008201135386935604,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 7,
+      "placements": [
+        {
+          "success": true,
+          "steps": 116,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.049930389970541,
+            0.5361397862434387,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -1.107838749885559,
+            0.545623779296875,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.013799231227027411,
+            "z_error": 0.00037225200221392,
+            "tilt_deg": 3.155716676082103,
+            "linear_speed": 3.328837629422394e-05,
+            "angular_speed": 0.0015878824313922207,
+            "stable_now": true
+          }
+        },
+        {
+          "success": false,
+          "steps": 300,
+          "max_stage": 3,
+          "initial_target_xyz": [
+            0.03613271936774254,
+            0.535932183265686,
+            0.0603722520172596
+          ],
+          "initial_normalized_target_xyz": [
+            -1.7518608570098877,
+            0.5419418215751648,
+            0.9417936205863953
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": false,
+            "gripper_open": true,
+            "robot_contact": true,
+            "xy_error": 0.03922968925599485,
+            "z_error": 0.005295050167062221,
+            "tilt_deg": 18.14284406514948,
+            "linear_speed": 0.044362381973870935,
+            "angular_speed": 0.7670468631442962,
+            "stable_now": false,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.024417976814854823,
+                "z_error": 4.806527446553355e-05,
+                "tilt_deg": 6.415015985806773,
+                "linear_speed": 0.016672385882991383,
+                "angular_speed": 0.8098240418865467,
+                "robot_contact": true,
+                "stable_now": false
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.03922968925599485,
+                "z_error": 0.005295050167062221,
+                "tilt_deg": 18.14284406514948,
+                "linear_speed": 0.044362381973870935,
+                "angular_speed": 0.7670468631442962,
+                "robot_contact": true,
+                "stable_now": false
+              },
+              "stable_now": false
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": false,
+      "verification_stable_steps": 0,
+      "success": false,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.024417976814854823,
+          "z_error": 4.806527446553355e-05,
+          "tilt_deg": 6.415015985806773,
+          "linear_speed": 0.016672385882991383,
+          "angular_speed": 0.8098240418865467,
+          "robot_contact": true,
+          "stable_now": false
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.03922968925599485,
+          "z_error": 0.005295050167062221,
+          "tilt_deg": 18.14284406514948,
+          "linear_speed": 0.044362381973870935,
+          "angular_speed": 0.7670468631442962,
+          "robot_contact": true,
+          "stable_now": false
+        },
+        "stable_now": false
+      }
+    },
+    {
+      "context_id": 8,
+      "placements": [
+        {
+          "success": true,
+          "steps": 111,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.045808423310518265,
+            0.4958589971065521,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -1.3002362251281738,
+            -0.16878342628479004,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.010118440429332748,
+            "z_error": 3.9409924251887496e-05,
+            "tilt_deg": 0.08490402254517217,
+            "linear_speed": 0.0002212163475384688,
+            "angular_speed": 0.00673657612869157,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 140,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.035702895373106,
+            0.4953479766845703,
+            0.06003940850496292
+          ],
+          "initial_normalized_target_xyz": [
+            -1.7719234228134155,
+            -0.17784671485424042,
+            0.9251437783241272
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.008378460793453616,
+            "z_error": 0.0010028821339106153,
+            "tilt_deg": 4.157495357204268,
+            "linear_speed": 0.0003505061614290207,
+            "angular_speed": 0.006227684963838754,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.010409911890668125,
+                "z_error": 0.00017699302485088553,
+                "tilt_deg": 0.8371090932189293,
+                "linear_speed": 0.00013215763451516457,
+                "angular_speed": 0.004972906563334966,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.008378460793453616,
+                "z_error": 0.0010028821339106153,
+                "tilt_deg": 4.157495357204268,
+                "linear_speed": 0.0003505061614290207,
+                "angular_speed": 0.006227684963838754,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.010423215057769213,
+          "z_error": 0.00014836200565953445,
+          "tilt_deg": 0.8731770173079806,
+          "linear_speed": 1.6939888338739098e-05,
+          "angular_speed": 0.0007495498397761007,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.008364065812353064,
+          "z_error": 0.00086357881316039,
+          "tilt_deg": 3.9054837549374652,
+          "linear_speed": 0.0002043902659349465,
+          "angular_speed": 0.006303885828824241,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 9,
+      "placements": [
+        {
+          "success": true,
+          "steps": 125,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.0429096445441246,
+            0.4465556740760803,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -1.4355400800704956,
+            -1.0432113409042358,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.006453519807999611,
+            "z_error": 4.7037233712188264e-08,
+            "tilt_deg": 2.836790617393655e-05,
+            "linear_speed": 5.749663487521595e-07,
+            "angular_speed": 5.5968202195496635e-06,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 133,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.03680330514907837,
+            0.4444674849510193,
+            0.05999995395541191
+          ],
+          "initial_normalized_target_xyz": [
+            -1.7205605506896973,
+            -1.0802468061447144,
+            0.9231700897216797
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.008078891551039602,
+            "z_error": 3.325241794416289e-08,
+            "tilt_deg": 0.00010058236269024456,
+            "linear_speed": 2.302361321894347e-07,
+            "angular_speed": 3.4029239538279497e-06,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.006460192415015423,
+                "z_error": 7.718765977771103e-08,
+                "tilt_deg": 9.868751813138392e-05,
+                "linear_speed": 1.1107121091499475e-07,
+                "angular_speed": 3.483155668898718e-06,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.008078891551039602,
+                "z_error": 3.325241794416289e-08,
+                "tilt_deg": 0.00010058236269024456,
+                "linear_speed": 2.302361321894347e-07,
+                "angular_speed": 3.4029239538279497e-06,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.006460193146356893,
+          "z_error": 7.55357640186416e-08,
+          "tilt_deg": 0.00010012475505604795,
+          "linear_speed": 1.2531385551321375e-11,
+          "angular_speed": 5.135317824357012e-12,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.008078892514443665,
+          "z_error": 3.312859930826306e-08,
+          "tilt_deg": 0.00010233893775117849,
+          "linear_speed": 1.75343899824874e-11,
+          "angular_speed": 2.5988655030466663e-11,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 10,
+      "placements": [
+        {
+          "success": true,
+          "steps": 109,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.08950398862361908,
+            0.4987885355949402,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            0.7393044233322144,
+            -0.11682606488466263,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.010355912990829028,
+            "z_error": 6.812073943998631e-06,
+            "tilt_deg": 0.040658275574234036,
+            "linear_speed": 5.480388806720122e-05,
+            "angular_speed": 0.0024852535594607744,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 141,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.0792224109172821,
+            0.4975498914718628,
+            0.06000681221485138
+          ],
+          "initial_normalized_target_xyz": [
+            0.259399950504303,
+            -0.13879425823688507,
+            0.9235131740570068
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.013823447779309982,
+            "z_error": 5.84148723795086e-07,
+            "tilt_deg": 0.04364371553745278,
+            "linear_speed": 3.771473299196255e-05,
+            "angular_speed": 0.002036676897357371,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.01035700052677592,
+                "z_error": 2.332071122441992e-06,
+                "tilt_deg": 0.014569439158382857,
+                "linear_speed": 4.487620709202952e-06,
+                "angular_speed": 0.00020095640215623983,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.013823447779309982,
+                "z_error": 5.84148723795086e-07,
+                "tilt_deg": 0.04364371553745278,
+                "linear_speed": 3.771473299196255e-05,
+                "angular_speed": 0.002036676897357371,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.010352075441920346,
+          "z_error": 5.074112442715606e-08,
+          "tilt_deg": 0.0002966123186481185,
+          "linear_speed": 3.649769481140405e-11,
+          "angular_speed": 3.415408094091648e-11,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.013804225950647123,
+          "z_error": 1.0533409708357588e-07,
+          "tilt_deg": 0.0003750020336448451,
+          "linear_speed": 5.7021187300465985e-11,
+          "angular_speed": 1.2666941609022805e-10,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 11,
+      "placements": [
+        {
+          "success": false,
+          "steps": 300,
+          "max_stage": 2,
+          "initial_target_xyz": [
+            0.06417786329984665,
+            0.46619200706481934,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -0.44282156229019165,
+            -0.6949476599693298,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.018388696690961687,
+            "z_error": 7.957814116880957e-05,
+            "tilt_deg": 0.22862953300659072,
+            "linear_speed": 0.00014294187991030515,
+            "angular_speed": 0.005055446392789509,
+            "stable_now": false
+          }
+        }
+      ],
+      "both_placements_succeeded": false,
+      "verification_stable_steps": 0,
+      "success": false,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.018388696690961687,
+          "z_error": 7.957814116880957e-05,
+          "tilt_deg": 0.22862953300659072,
+          "linear_speed": 0.00014294187991030515,
+          "angular_speed": 0.005055446392789509,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "top": {
+          "supported": false,
+          "xy_error": 0.19673584565706057,
+          "z_error": 0.08007961345455805,
+          "tilt_deg": 0.0,
+          "linear_speed": 5.215276916228137e-16,
+          "angular_speed": 1.1547693863152542e-19,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "stable_now": false
+      }
+    },
+    {
+      "context_id": 12,
+      "placements": [
+        {
+          "success": true,
+          "steps": 104,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.10341053456068039,
+            0.5197956562042236,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            1.3884084224700928,
+            0.25574952363967896,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.008534706079735022,
+            "z_error": 4.5473707355192516e-08,
+            "tilt_deg": 4.192193790261168e-05,
+            "linear_speed": 8.801774571441556e-07,
+            "angular_speed": 2.9319893313020308e-06,
+            "stable_now": true
+          }
+        },
+        {
+          "success": false,
+          "steps": 300,
+          "max_stage": 3,
+          "initial_target_xyz": [
+            0.09626629948616028,
+            0.5151265263557434,
+            0.05999995395541191
+          ],
+          "initial_normalized_target_xyz": [
+            1.0549430847167969,
+            0.17293931543827057,
+            0.9231700897216797
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": false,
+            "released": false,
+            "gripper_open": true,
+            "robot_contact": true,
+            "xy_error": 0.03624109307099257,
+            "z_error": 0.03193894022071758,
+            "tilt_deg": 5.284465670265884,
+            "linear_speed": 0.1400387385116552,
+            "angular_speed": 0.16195539833198033,
+            "stable_now": false,
+            "tower": {
+              "middle": {
+                "supported": false,
+                "xy_error": 0.10438322756234954,
+                "z_error": 0.0354358924026692,
+                "tilt_deg": 10.906968219882682,
+                "linear_speed": 0.00021248557822354437,
+                "angular_speed": 0.006138683269615079,
+                "robot_contact": false,
+                "stable_now": false
+              },
+              "top": {
+                "supported": false,
+                "xy_error": 0.03624109307099257,
+                "z_error": 0.03193894022071758,
+                "tilt_deg": 5.284465670265884,
+                "linear_speed": 0.1400387385116552,
+                "angular_speed": 0.16195539833198033,
+                "robot_contact": true,
+                "stable_now": false
+              },
+              "stable_now": false
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": false,
+      "verification_stable_steps": 0,
+      "success": false,
+      "final_tower": {
+        "middle": {
+          "supported": false,
+          "xy_error": 0.10438322756234954,
+          "z_error": 0.0354358924026692,
+          "tilt_deg": 10.906968219882682,
+          "linear_speed": 0.00021248557822354437,
+          "angular_speed": 0.006138683269615079,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "top": {
+          "supported": false,
+          "xy_error": 0.03624109307099257,
+          "z_error": 0.03193894022071758,
+          "tilt_deg": 5.284465670265884,
+          "linear_speed": 0.1400387385116552,
+          "angular_speed": 0.16195539833198033,
+          "robot_contact": true,
+          "stable_now": false
+        },
+        "stable_now": false
+      }
+    },
+    {
+      "context_id": 13,
+      "placements": [
+        {
+          "success": true,
+          "steps": 116,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.10399892926216125,
+            0.456893652677536,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            1.4158724546432495,
+            -0.8598603010177612,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.01244784451321437,
+            "z_error": 2.3095406998151213e-05,
+            "tilt_deg": 0.17035804606994018,
+            "linear_speed": 4.239432956080873e-05,
+            "angular_speed": 0.0019875019274947477,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 129,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.09176472574472427,
+            0.4591899514198303,
+            0.060023095458745956
+          ],
+          "initial_normalized_target_xyz": [
+            0.8448269367218018,
+            -0.8191338777542114,
+            0.9243277311325073
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.005732227599957035,
+            "z_error": 3.76592284844629e-05,
+            "tilt_deg": 0.5056348143788097,
+            "linear_speed": 7.994253174551972e-05,
+            "angular_speed": 0.0013347655421632,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.01257603856101448,
+                "z_error": 6.803547905059187e-05,
+                "tilt_deg": 0.5055910734964713,
+                "linear_speed": 2.8438685596143027e-05,
+                "angular_speed": 0.0013347297605585588,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.005732227599957035,
+                "z_error": 3.76592284844629e-05,
+                "tilt_deg": 0.5056348143788097,
+                "linear_speed": 7.994253174551972e-05,
+                "angular_speed": 0.0013347655421632,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.012549777848008472,
+          "z_error": 5.777308252930685e-05,
+          "tilt_deg": 0.42874006072226234,
+          "linear_speed": 2.8771290319236522e-05,
+          "angular_speed": 0.001347876587873892,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.00569086915062633,
+          "z_error": 3.174034541467141e-05,
+          "tilt_deg": 0.428783918918785,
+          "linear_speed": 8.076505417370104e-05,
+          "angular_speed": 0.0013478741492901308,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 14,
+      "placements": [
+        {
+          "success": true,
+          "steps": 111,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.08164431899785995,
+            0.5024865865707397,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            0.37244531512260437,
+            -0.051238611340522766,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.00907683571283982,
+            "z_error": 1.0369026204326559e-07,
+            "tilt_deg": 4.537869175362406e-05,
+            "linear_speed": 4.194763020561181e-06,
+            "angular_speed": 5.419569000622445e-05,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 139,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.07342682778835297,
+            0.49863147735595703,
+            0.059999898076057434
+          ],
+          "initial_normalized_target_xyz": [
+            -0.01111553143709898,
+            -0.11961159855127335,
+            0.9231672883033752
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.013936808380061123,
+            "z_error": 8.741119423204269e-05,
+            "tilt_deg": 0.4316246428136626,
+            "linear_speed": 0.002237206210294195,
+            "angular_speed": 0.004394483228174131,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.00909317402644541,
+                "z_error": 8.230747318684062e-06,
+                "tilt_deg": 0.09130241781608799,
+                "linear_speed": 0.0009385481582231629,
+                "angular_speed": 0.04591035666381961,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.013936808380061123,
+                "z_error": 8.741119423204269e-05,
+                "tilt_deg": 0.4316246428136626,
+                "linear_speed": 0.002237206210294195,
+                "angular_speed": 0.004394483228174131,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.00912709025887401,
+          "z_error": 3.296001397811582e-05,
+          "tilt_deg": 0.16130408807578564,
+          "linear_speed": 2.7802873909343747e-05,
+          "angular_speed": 0.0012019178729986055,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.013902360109242146,
+          "z_error": 2.4744713082919256e-05,
+          "tilt_deg": 0.21176462984382854,
+          "linear_speed": 8.411126533441711e-05,
+          "angular_speed": 0.0018596701644535438,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 15,
+      "placements": [
+        {
+          "success": true,
+          "steps": 123,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.06300180405378342,
+            0.49249425530433655,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -0.49771547317504883,
+            -0.2284594029188156,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.004176860091193995,
+            "z_error": 3.499478395951883e-08,
+            "tilt_deg": 1.0173887179578492e-05,
+            "linear_speed": 9.052866277383335e-07,
+            "angular_speed": 9.595434643656985e-06,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 165,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.05884440988302231,
+            0.49289706349372864,
+            0.059999965131282806
+          ],
+          "initial_normalized_target_xyz": [
+            -0.691766619682312,
+            -0.22131532430648804,
+            0.9231706857681274
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.0062308077941108505,
+            "z_error": 0.001209534555748834,
+            "tilt_deg": 3.3464921547381925,
+            "linear_speed": 0.0005499987490686691,
+            "angular_speed": 0.006710956024520407,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.004194361446164282,
+                "z_error": 6.637072457640891e-06,
+                "tilt_deg": 0.07455206042743032,
+                "linear_speed": 0.0008575957764314388,
+                "angular_speed": 0.008241161805919687,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.0062308077941108505,
+                "z_error": 0.001209534555748834,
+                "tilt_deg": 3.3464921547381925,
+                "linear_speed": 0.0005499987490686691,
+                "angular_speed": 0.006710956024520407,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.004199827738190904,
+          "z_error": 3.206961630281002e-08,
+          "tilt_deg": 5.4628171518039706e-05,
+          "linear_speed": 2.371401379158443e-08,
+          "angular_speed": 1.42199565425444e-07,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.006372268618108859,
+          "z_error": 0.0010683968391088094,
+          "tilt_deg": 3.057556108587285,
+          "linear_speed": 0.00021614340715882973,
+          "angular_speed": 0.006496322157293683,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 16,
+      "placements": [
+        {
+          "success": true,
+          "steps": 126,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.044031333178281784,
+            0.5390999913215637,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -1.3831839561462402,
+            0.5981250405311584,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.01199491850407683,
+            "z_error": 1.125978566218766e-07,
+            "tilt_deg": 6.899209546673378e-05,
+            "linear_speed": 4.613780209659506e-06,
+            "angular_speed": 7.82929570662913e-05,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 127,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.03275604918599129,
+            0.5350077748298645,
+            0.05999988690018654
+          ],
+          "initial_normalized_target_xyz": [
+            -1.909470796585083,
+            0.5255467891693115,
+            0.9231667518615723
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.01191643509852909,
+            "z_error": 0.00013770919032660145,
+            "tilt_deg": 4.350939779120803,
+            "linear_speed": 0.016940556022326345,
+            "angular_speed": 0.005356363987944573,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.01283977703178665,
+                "z_error": 0.0007527642283039759,
+                "tilt_deg": 3.133057897897486,
+                "linear_speed": 0.008558554179559252,
+                "angular_speed": 0.4156660515997065,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.01191643509852909,
+                "z_error": 0.00013770919032660145,
+                "tilt_deg": 4.350939779120803,
+                "linear_speed": 0.016940556022326345,
+                "angular_speed": 0.005356363987944573,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.012945645900375051,
+          "z_error": 0.0005935065351816218,
+          "tilt_deg": 3.559917269129702,
+          "linear_speed": 8.249242102912122e-05,
+          "angular_speed": 0.0030797244698127176,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.01219957880397126,
+          "z_error": 7.085201829806764e-06,
+          "tilt_deg": 4.232801553015421,
+          "linear_speed": 0.00024549914152449394,
+          "angular_speed": 0.0055445622757931134,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 17,
+      "placements": [
+        {
+          "success": true,
+          "steps": 130,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.05467674508690834,
+            0.4063785672187805,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -0.8862971663475037,
+            -1.75577974319458,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.0059765357247254505,
+            "z_error": 3.0200228897520054e-07,
+            "tilt_deg": 0.0008886151413973414,
+            "linear_speed": 9.707260154726922e-06,
+            "angular_speed": 0.0003523527559862839,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 139,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.050369743257761,
+            0.41052207350730896,
+            0.05999969691038132
+          ],
+          "initial_normalized_target_xyz": [
+            -1.0873314142227173,
+            -1.6822917461395264,
+            0.923157274723053
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.0070224936318026765,
+            "z_error": 5.075731972475905e-06,
+            "tilt_deg": 0.01470721725456553,
+            "linear_speed": 0.00013911467821481045,
+            "angular_speed": 0.00507761859738525,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.006018218446203334,
+                "z_error": 1.3240491213845074e-07,
+                "tilt_deg": 0.00010597803921867537,
+                "linear_speed": 4.295599504119521e-06,
+                "angular_speed": 0.00013885008802133974,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.0070224936318026765,
+                "z_error": 5.075731972475905e-06,
+                "tilt_deg": 0.01470721725456553,
+                "linear_speed": 0.00013911467821481045,
+                "angular_speed": 0.00507761859738525,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.006018206796115616,
+          "z_error": 7.39178863742862e-08,
+          "tilt_deg": 7.896367786201206e-05,
+          "linear_speed": 9.877256058571467e-12,
+          "angular_speed": 4.4021861331513855e-13,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.007023442382136298,
+          "z_error": 4.353007805601994e-08,
+          "tilt_deg": 0.00010193213538423345,
+          "linear_speed": 1.8587508199559888e-11,
+          "angular_speed": 7.009953258910382e-12,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 18,
+      "placements": [
+        {
+          "success": true,
+          "steps": 111,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.10604321211576462,
+            0.4541723132133484,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            1.5112916231155396,
+            -0.908125102519989,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.013384238152533024,
+            "z_error": 2.9682399588740194e-05,
+            "tilt_deg": 0.2546660777771645,
+            "linear_speed": 3.579644966798402e-05,
+            "angular_speed": 0.0017026664818958705,
+            "stable_now": true
+          }
+        },
+        {
+          "success": false,
+          "steps": 300,
+          "max_stage": 2,
+          "initial_target_xyz": [
+            0.09269367158412933,
+            0.4551354646682739,
+            0.06002968177199364
+          ],
+          "initial_normalized_target_xyz": [
+            0.888186514377594,
+            -0.891042947769165,
+            0.9246571660041809
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": false,
+            "released": false,
+            "gripper_open": false,
+            "robot_contact": true,
+            "xy_error": 0.04367417683223388,
+            "z_error": 0.07686552611096287,
+            "tilt_deg": 6.203008763288862,
+            "linear_speed": 0.01881756808180416,
+            "angular_speed": 0.004775393616843335,
+            "stable_now": false,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.01285432396422181,
+                "z_error": 0.004415466950309088,
+                "tilt_deg": 13.953840366660131,
+                "linear_speed": 0.00011229868939786555,
+                "angular_speed": 0.003908283621206853,
+                "robot_contact": false,
+                "stable_now": false
+              },
+              "top": {
+                "supported": false,
+                "xy_error": 0.04367417683223388,
+                "z_error": 0.07686552611096287,
+                "tilt_deg": 6.203008763288862,
+                "linear_speed": 0.01881756808180416,
+                "angular_speed": 0.004775393616843335,
+                "robot_contact": true,
+                "stable_now": false
+              },
+              "stable_now": false
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": false,
+      "verification_stable_steps": 0,
+      "success": false,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.01285432396422181,
+          "z_error": 0.004415466950309088,
+          "tilt_deg": 13.953840366660131,
+          "linear_speed": 0.00011229868939786555,
+          "angular_speed": 0.003908283621206853,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "top": {
+          "supported": false,
+          "xy_error": 0.04367417683223388,
+          "z_error": 0.07686552611096287,
+          "tilt_deg": 6.203008763288862,
+          "linear_speed": 0.01881756808180416,
+          "angular_speed": 0.004775393616843335,
+          "robot_contact": true,
+          "stable_now": false
+        },
+        "stable_now": false
+      }
+    },
+    {
+      "context_id": 19,
+      "placements": [
+        {
+          "success": true,
+          "steps": 102,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.11320523917675018,
+            0.5239002108573914,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            1.8455874919891357,
+            0.32854658365249634,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.007881385815322384,
+            "z_error": 4.611157879835792e-08,
+            "tilt_deg": 1.1706354451251847e-05,
+            "linear_speed": 1.473451084147084e-06,
+            "angular_speed": 1.638951650370546e-05,
+            "stable_now": true
+          }
+        },
+        {
+          "success": false,
+          "steps": 300,
+          "max_stage": 2,
+          "initial_target_xyz": [
+            0.10627260059118271,
+            0.5201512575149536,
+            0.05999995395541191
+          ],
+          "initial_normalized_target_xyz": [
+            1.521998643875122,
+            0.2620563507080078,
+            0.9231700897216797
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.025516772717955754,
+            "z_error": 0.0019960497521814974,
+            "tilt_deg": 9.182059879806843,
+            "linear_speed": 7.107155057741104e-05,
+            "angular_speed": 0.0012272983479097524,
+            "stable_now": false,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.009816504954404073,
+                "z_error": 0.0012246821880875156,
+                "tilt_deg": 5.856484375784573,
+                "linear_speed": 4.907733069381192e-05,
+                "angular_speed": 0.002006913034222087,
+                "robot_contact": false,
+                "stable_now": false
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.025516772717955754,
+                "z_error": 0.0019960497521814974,
+                "tilt_deg": 9.182059879806843,
+                "linear_speed": 7.107155057741104e-05,
+                "angular_speed": 0.0012272983479097524,
+                "robot_contact": false,
+                "stable_now": false
+              },
+              "stable_now": false
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": false,
+      "verification_stable_steps": 0,
+      "success": false,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.009816504954404073,
+          "z_error": 0.0012246821880875156,
+          "tilt_deg": 5.856484375784573,
+          "linear_speed": 4.907733069381192e-05,
+          "angular_speed": 0.002006913034222087,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.025516772717955754,
+          "z_error": 0.0019960497521814974,
+          "tilt_deg": 9.182059879806843,
+          "linear_speed": 7.107155057741104e-05,
+          "angular_speed": 0.0012272983479097524,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "stable_now": false
+      }
+    },
+    {
+      "context_id": 20,
+      "placements": [
+        {
+          "success": true,
+          "steps": 107,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.07229603081941605,
+            0.5658775568008423,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -0.0638967752456665,
+            1.0730433464050293,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.00737212508288793,
+            "z_error": 4.3757217974005336e-08,
+            "tilt_deg": 2.4178532008893128e-05,
+            "linear_speed": 1.3409161692594117e-06,
+            "angular_speed": 1.1680308827354055e-05,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 150,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.06655678153038025,
+            0.5612505674362183,
+            0.05999995768070221
+          ],
+          "initial_normalized_target_xyz": [
+            -0.33178281784057617,
+            0.9909805655479431,
+            0.9231703281402588
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.012562626757383188,
+            "z_error": 3.4192394566284756e-05,
+            "tilt_deg": 1.3304193974160572,
+            "linear_speed": 0.00022478555002669134,
+            "angular_speed": 0.0018748904006828768,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.007401405388429064,
+                "z_error": 0.0002158465029019757,
+                "tilt_deg": 0.6264812526076821,
+                "linear_speed": 0.00013136240634326925,
+                "angular_speed": 0.004690218367142545,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.012562626757383188,
+                "z_error": 3.4192394566284756e-05,
+                "tilt_deg": 1.3304193974160572,
+                "linear_speed": 0.00022478555002669134,
+                "angular_speed": 0.0018748904006828768,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.00730951605735335,
+          "z_error": 0.000122209123389741,
+          "tilt_deg": 0.357693246136008,
+          "linear_speed": 0.00013424786666552466,
+          "angular_speed": 0.004758825731366238,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.012431935935082288,
+          "z_error": 4.657597249886625e-05,
+          "tilt_deg": 1.2228219257251873,
+          "linear_speed": 0.00022780708763173635,
+          "angular_speed": 0.0018827381805454175,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 21,
+      "placements": [
+        {
+          "success": true,
+          "steps": 118,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.04270012304186821,
+            0.5044283866882324,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -1.4453197717666626,
+            -0.01679946668446064,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.01143592941325019,
+            "z_error": 5.984307492205854e-06,
+            "tilt_deg": 0.03766711890905994,
+            "linear_speed": 5.1609117021185426e-05,
+            "angular_speed": 0.0023604218024752535,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 171,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.0319284163415432,
+            0.5005877017974854,
+            0.06000598520040512
+          ],
+          "initial_normalized_target_xyz": [
+            -1.94810152053833,
+            -0.0849166288971901,
+            0.9234718084335327
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.00503537706634467,
+            "z_error": 4.4667795083053186e-05,
+            "tilt_deg": 0.21413993825966324,
+            "linear_speed": 0.0002981877799691155,
+            "angular_speed": 0.006060603913209302,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.011470325236432485,
+                "z_error": 2.4222121712116906e-05,
+                "tilt_deg": 0.09986152718604167,
+                "linear_speed": 0.0003468689632952986,
+                "angular_speed": 0.001395674462317895,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.00503537706634467,
+                "z_error": 4.4667795083053186e-05,
+                "tilt_deg": 0.21413993825966324,
+                "linear_speed": 0.0002981877799691155,
+                "angular_speed": 0.006060603913209302,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.011443140240010375,
+          "z_error": 7.526883240294158e-08,
+          "tilt_deg": 0.0001776936591740119,
+          "linear_speed": 1.5792010668612383e-10,
+          "angular_speed": 7.0944065725022254e-09,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.005029270884219632,
+          "z_error": 3.673256272762604e-08,
+          "tilt_deg": 0.00021380169578808067,
+          "linear_speed": 4.559002123369187e-10,
+          "angular_speed": 7.347363340026723e-09,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 22,
+      "placements": [
+        {
+          "success": true,
+          "steps": 101,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.11069141328334808,
+            0.49851423501968384,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            1.7282518148422241,
+            -0.12169096618890762,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.006987901647260982,
+            "z_error": 4.712122343708547e-08,
+            "tilt_deg": 3.705810387944339e-05,
+            "linear_speed": 9.71291094293228e-07,
+            "angular_speed": 7.410585218753176e-06,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 119,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.10537676513195038,
+            0.5030513405799866,
+            0.05999995395541191
+          ],
+          "initial_normalized_target_xyz": [
+            1.4801844358444214,
+            -0.04122231528162956,
+            0.9231700897216797
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.005446320657892303,
+            "z_error": 0.00037720219603716576,
+            "tilt_deg": 1.3495721500079167,
+            "linear_speed": 0.0010076346134155413,
+            "angular_speed": 0.005926381503109227,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.006913561827553898,
+                "z_error": 0.00019448142839595395,
+                "tilt_deg": 0.5313765327828947,
+                "linear_speed": 0.00044223888139924413,
+                "angular_speed": 0.0217322826407209,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.005446320657892303,
+                "z_error": 0.00037720219603716576,
+                "tilt_deg": 1.3495721500079167,
+                "linear_speed": 0.0010076346134155413,
+                "angular_speed": 0.005926381503109227,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.007070145174412449,
+          "z_error": 4.8677841944788636e-08,
+          "tilt_deg": 5.1820614174288665e-05,
+          "linear_speed": 1.9448520135277802e-07,
+          "angular_speed": 9.40266584326182e-06,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.005618031517468618,
+          "z_error": 0.0003639642852076852,
+          "tilt_deg": 1.0526942278947116,
+          "linear_speed": 0.0001395532544292793,
+          "angular_speed": 0.004983989474374691,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 23,
+      "placements": [
+        {
+          "success": true,
+          "steps": 117,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.09000857174396515,
+            0.5178892612457275,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            0.7628564238548279,
+            0.22193829715251923,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.008235447936623792,
+            "z_error": 3.674609556220121e-08,
+            "tilt_deg": 1.3004292747236537e-05,
+            "linear_speed": 9.48650512950239e-07,
+            "angular_speed": 4.132164010628136e-06,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 135,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.08184487372636795,
+            0.5168045163154602,
+            0.05999996140599251
+          ],
+          "initial_normalized_target_xyz": [
+            0.3818064332008362,
+            0.20269960165023804,
+            0.9231705069541931
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.006160174148528355,
+            "z_error": 9.172227998649474e-07,
+            "tilt_deg": 0.04126402676277245,
+            "linear_speed": 0.0001297461742361087,
+            "angular_speed": 0.004026616516430394,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.008261123585147622,
+                "z_error": 6.7726295730138886e-06,
+                "tilt_deg": 0.0335249106754437,
+                "linear_speed": 2.4193200972720105e-05,
+                "angular_speed": 0.0010463943954343753,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.006160174148528355,
+                "z_error": 9.172227998649474e-07,
+                "tilt_deg": 0.04126402676277245,
+                "linear_speed": 0.0001297461742361087,
+                "angular_speed": 0.004026616516430394,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.008249580289293248,
+          "z_error": 3.909423820086522e-08,
+          "tilt_deg": 5.716459284547153e-05,
+          "linear_speed": 3.3601247272204443e-12,
+          "angular_speed": 2.607917940925285e-12,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.006134311201813702,
+          "z_error": 3.009681825982824e-08,
+          "tilt_deg": 9.161671512598192e-05,
+          "linear_speed": 7.922677285581124e-12,
+          "angular_speed": 2.357328051008588e-11,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 24,
+      "placements": [
+        {
+          "success": true,
+          "steps": 113,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.06661045551300049,
+            0.5653225779533386,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -0.32927754521369934,
+            1.0632004737854004,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.005555722542731492,
+            "z_error": 4.901372435694995e-08,
+            "tilt_deg": 1.020964787746499e-05,
+            "linear_speed": 7.021332306114436e-07,
+            "angular_speed": 6.79508953226074e-06,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 126,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.06153358146548271,
+            0.5675789713859558,
+            0.05999995023012161
+          ],
+          "initial_normalized_target_xyz": [
+            -0.5662464499473572,
+            1.1032191514968872,
+            0.9231699109077454
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.0043514022778177565,
+            "z_error": 2.0940946420383577e-06,
+            "tilt_deg": 0.09782328965408499,
+            "linear_speed": 0.00030994620808214474,
+            "angular_speed": 0.005001361754470551,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.005524882029742889,
+                "z_error": 3.1697601561665734e-05,
+                "tilt_deg": 0.09129640833451205,
+                "linear_speed": 0.00013683676827346502,
+                "angular_speed": 0.004845382426302266,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.0043514022778177565,
+                "z_error": 2.0940946420383577e-06,
+                "tilt_deg": 0.09782328965408499,
+                "linear_speed": 0.00030994620808214474,
+                "angular_speed": 0.005001361754470551,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.005537725322990751,
+          "z_error": 7.292948262654919e-08,
+          "tilt_deg": 6.313308302813116e-05,
+          "linear_speed": 7.887361233297296e-12,
+          "angular_speed": 1.8346792507992124e-12,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.004350241424135429,
+          "z_error": 2.9624473388278894e-08,
+          "tilt_deg": 9.330773397645521e-05,
+          "linear_speed": 1.320527536113343e-11,
+          "angular_speed": 4.518224216947868e-12,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 25,
+      "placements": [
+        {
+          "success": true,
+          "steps": 117,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.09132233262062073,
+            0.5678502917289734,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            0.8241776823997498,
+            1.108031153678894,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.00475800731192836,
+            "z_error": 2.9865675411910875e-08,
+            "tilt_deg": 1.1612577070626602e-05,
+            "linear_speed": 6.783178890247591e-07,
+            "angular_speed": 1.3694121348389383e-05,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 146,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.08659112453460693,
+            0.5673459768295288,
+            0.059999968856573105
+          ],
+          "initial_normalized_target_xyz": [
+            0.60334312915802,
+            1.0990867614746094,
+            0.9231708645820618
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.004158752144256533,
+            "z_error": 0.0012061344697023163,
+            "tilt_deg": 3.7858654695079252,
+            "linear_speed": 0.004347059696924202,
+            "angular_speed": 0.005515423689011542,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.00466679287656024,
+                "z_error": 0.00011419119390865262,
+                "tilt_deg": 0.25578289774874424,
+                "linear_speed": 0.0033096056348330214,
+                "angular_speed": 0.10336843075833504,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.004158752144256533,
+                "z_error": 0.0012061344697023163,
+                "tilt_deg": 3.7858654695079252,
+                "linear_speed": 0.004347059696924202,
+                "angular_speed": 0.005515423689011542,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.004756325993899221,
+          "z_error": 3.3592376283420045e-08,
+          "tilt_deg": 5.668439791742518e-05,
+          "linear_speed": 1.7645124419904503e-08,
+          "angular_speed": 1.4035939805578187e-07,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.004279339954908143,
+          "z_error": 0.0011880720061303723,
+          "tilt_deg": 3.513742976763218,
+          "linear_speed": 0.00013440486893904024,
+          "angular_speed": 0.0047551352687881165,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 26,
+      "placements": [
+        {
+          "success": true,
+          "steps": 113,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.05553589016199112,
+            0.5962443351745605,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -0.8461955785751343,
+            1.6116188764572144,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.010133076854453667,
+            "z_error": 3.869344944451569e-08,
+            "tilt_deg": 5.162330897092456e-05,
+            "linear_speed": 4.7092081226980585e-07,
+            "angular_speed": 5.99967241179211e-07,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 146,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.04991714283823967,
+            0.5878117084503174,
+            0.05999996140599251
+          ],
+          "initial_normalized_target_xyz": [
+            -1.108457088470459,
+            1.4620604515075684,
+            0.9231705069541931
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.012315694002577805,
+            "z_error": 0.00010574338478032408,
+            "tilt_deg": 0.3894989274123988,
+            "linear_speed": 0.00010618602849057285,
+            "angular_speed": 0.0040783148173958875,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.010139986356591458,
+                "z_error": 7.009114217498835e-08,
+                "tilt_deg": 0.0003622053567214733,
+                "linear_speed": 1.7867173331236453e-06,
+                "angular_speed": 7.764946992155992e-05,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.012315694002577805,
+                "z_error": 0.00010574338478032408,
+                "tilt_deg": 0.3894989274123988,
+                "linear_speed": 0.00010618602849057285,
+                "angular_speed": 0.0040783148173958875,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.010140019507143716,
+          "z_error": 5.905654928972659e-08,
+          "tilt_deg": 0.0003868150567030017,
+          "linear_speed": 3.856365951388616e-08,
+          "angular_speed": 3.7266816270035555e-07,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.012234441554825394,
+          "z_error": 4.004953784927934e-05,
+          "tilt_deg": 0.1721625671548237,
+          "linear_speed": 0.00010521256415676852,
+          "angular_speed": 0.004100137834752385,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 27,
+      "placements": [
+        {
+          "success": true,
+          "steps": 121,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.0419718436896801,
+            0.4967128336429596,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -1.4793130159378052,
+            -0.1536400467157364,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.003375126242124938,
+            "z_error": 4.2066946787100434e-08,
+            "tilt_deg": 9.195423586105984e-06,
+            "linear_speed": 4.317010532814755e-07,
+            "angular_speed": 1.220578543383009e-05,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 131,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.03958979621529579,
+            0.49910393357276917,
+            0.05999995768070221
+          ],
+          "initial_normalized_target_xyz": [
+            -1.5904978513717651,
+            -0.11123226583003998,
+            0.9231703281402588
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.007841400014145506,
+            "z_error": 2.81712724731209e-07,
+            "tilt_deg": 0.002025058222803674,
+            "linear_speed": 1.224299955752984e-05,
+            "angular_speed": 9.981587904170003e-05,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.0033756254540710075,
+                "z_error": 5.946228221892502e-07,
+                "tilt_deg": 0.0013830835299671637,
+                "linear_speed": 9.546165837035134e-06,
+                "angular_speed": 0.00025935701670473356,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.007841400014145506,
+                "z_error": 2.81712724731209e-07,
+                "tilt_deg": 0.002025058222803674,
+                "linear_speed": 1.224299955752984e-05,
+                "angular_speed": 9.981587904170003e-05,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.0033752808370163933,
+          "z_error": 7.170525542082862e-08,
+          "tilt_deg": 6.237224074957917e-05,
+          "linear_speed": 7.790807886891859e-12,
+          "angular_speed": 1.985374702310566e-13,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.007841023238207605,
+          "z_error": 3.2700941315910725e-08,
+          "tilt_deg": 9.190269533634895e-05,
+          "linear_speed": 1.3046269721916727e-11,
+          "angular_speed": 1.0117811360350737e-11,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 28,
+      "placements": [
+        {
+          "success": true,
+          "steps": 107,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.06939957290887833,
+            0.5882968306541443,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -0.19909228384494781,
+            1.470664381980896,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.006189957681337873,
+            "z_error": 4.018897824947798e-08,
+            "tilt_deg": 1.5128907556614795e-05,
+            "linear_speed": 1.221839923935428e-06,
+            "angular_speed": 2.189214591732799e-05,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 152,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.06562874466180801,
+            0.5833880305290222,
+            0.05999996140599251
+          ],
+          "initial_normalized_target_xyz": [
+            -0.3751000165939331,
+            1.383603572845459,
+            0.9231705069541931
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.012517889610941415,
+            "z_error": 0.0001879126261136732,
+            "tilt_deg": 0.5341941621356119,
+            "linear_speed": 0.0005236287214948361,
+            "angular_speed": 0.02178839624272941,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.00618745290840309,
+                "z_error": 1.5552431171891867e-05,
+                "tilt_deg": 0.07185809984487557,
+                "linear_speed": 0.0003898636062623477,
+                "angular_speed": 0.002865277132422845,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.012517889610941415,
+                "z_error": 0.0001879126261136732,
+                "tilt_deg": 0.5341941621356119,
+                "linear_speed": 0.0005236287214948361,
+                "angular_speed": 0.02178839624272941,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.006178342434425563,
+          "z_error": 3.1949021525590204e-08,
+          "tilt_deg": 0.00014281517648210112,
+          "linear_speed": 1.7258464264192455e-08,
+          "angular_speed": 3.1918980159364093e-07,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.01254547921759347,
+          "z_error": 7.340660560758994e-05,
+          "tilt_deg": 0.28358895768374964,
+          "linear_speed": 9.403103893576384e-05,
+          "angular_speed": 0.0037747387455708144,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 29,
+      "placements": [
+        {
+          "success": true,
+          "steps": 127,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.04099610820412636,
+            0.4955112636089325,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -1.5248565673828125,
+            -0.1749507039785385,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.010268024583151599,
+            "z_error": 0.0006465288339723776,
+            "tilt_deg": 1.883697753453389,
+            "linear_speed": 0.00013836083315404654,
+            "angular_speed": 0.004906380409207957,
+            "stable_now": true
+          }
+        },
+        {
+          "success": false,
+          "steps": 300,
+          "max_stage": 3,
+          "initial_target_xyz": [
+            0.030942555516958237,
+            0.49342358112335205,
+            0.060646530240774155
+          ],
+          "initial_normalized_target_xyz": [
+            -1.9941177368164062,
+            -0.21197718381881714,
+            0.9555138945579529
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.019387568928286154,
+            "z_error": 0.003270372714062844,
+            "tilt_deg": 12.499521838610601,
+            "linear_speed": 7.52997271992229e-05,
+            "angular_speed": 0.0011913655180290047,
+            "stable_now": false,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.0154300365419544,
+                "z_error": 0.0015306430366221688,
+                "tilt_deg": 12.499496195854377,
+                "linear_speed": 2.9035371775521876e-05,
+                "angular_speed": 0.0011913043991470262,
+                "robot_contact": false,
+                "stable_now": false
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.019387568928286154,
+                "z_error": 0.003270372714062844,
+                "tilt_deg": 12.499521838610601,
+                "linear_speed": 7.52997271992229e-05,
+                "angular_speed": 0.0011913655180290047,
+                "robot_contact": false,
+                "stable_now": false
+              },
+              "stable_now": false
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": false,
+      "verification_stable_steps": 0,
+      "success": false,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.0154300365419544,
+          "z_error": 0.0015306430366221688,
+          "tilt_deg": 12.499496195854377,
+          "linear_speed": 2.9035371775521876e-05,
+          "angular_speed": 0.0011913043991470262,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.019387568928286154,
+          "z_error": 0.003270372714062844,
+          "tilt_deg": 12.499521838610601,
+          "linear_speed": 7.52997271992229e-05,
+          "angular_speed": 0.0011913655180290047,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "stable_now": false
+      }
+    },
+    {
+      "context_id": 30,
+      "placements": [
+        {
+          "success": true,
+          "steps": 117,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.05944138392806053,
+            0.42946916818618774,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -0.6639021635055542,
+            -1.346252202987671,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.008032588979234747,
+            "z_error": 5.412154426009952e-08,
+            "tilt_deg": 5.399738656763834e-06,
+            "linear_speed": 1.8833444639874505e-06,
+            "angular_speed": 1.5738603774841532e-05,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 142,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.05163029208779335,
+            0.4313424825668335,
+            0.059999946504831314
+          ],
+          "initial_normalized_target_xyz": [
+            -1.028493881225586,
+            -1.3130277395248413,
+            0.923169732093811
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.009212865897293499,
+            "z_error": 5.591324051726354e-05,
+            "tilt_deg": 0.3318513236719191,
+            "linear_speed": 0.00027811627676454766,
+            "angular_speed": 0.005017454701231354,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.008072856253131139,
+                "z_error": 2.3510223370354355e-05,
+                "tilt_deg": 0.10268030645435945,
+                "linear_speed": 0.00013437044676030115,
+                "angular_speed": 0.0048698642046290175,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.009212865897293499,
+                "z_error": 5.591324051726354e-05,
+                "tilt_deg": 0.3318513236719191,
+                "linear_speed": 0.00027811627676454766,
+                "angular_speed": 0.005017454701231354,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.008044527284244582,
+          "z_error": 3.4812394638927824e-06,
+          "tilt_deg": 0.017029506783133298,
+          "linear_speed": 2.2703757877207514e-05,
+          "angular_speed": 0.000972489768862536,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.00913350930759852,
+          "z_error": 2.727279060714405e-05,
+          "tilt_deg": 0.14736640121478273,
+          "linear_speed": 0.00010741673623021708,
+          "angular_speed": 0.003316712334643812,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 31,
+      "placements": [
+        {
+          "success": true,
+          "steps": 108,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.08151643723249435,
+            0.4179057478904724,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            0.36647626757621765,
+            -1.5513373613357544,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.00728420978674142,
+            "z_error": 6.652339892831982e-08,
+            "tilt_deg": 0.00010727692195187218,
+            "linear_speed": 3.1560847539785986e-06,
+            "angular_speed": 0.0001035143870306009,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 136,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.07447042316198349,
+            0.4197533130645752,
+            0.05999993532896042
+          ],
+          "initial_normalized_target_xyz": [
+            0.0375954806804657,
+            -1.5185694694519043,
+            0.9231691956520081
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.007601325537465608,
+            "z_error": 0.0012538027829378101,
+            "tilt_deg": 2.614083792106097,
+            "linear_speed": 0.023366812788389736,
+            "angular_speed": 0.0055976686652540976,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.007692163762354271,
+                "z_error": 0.00026351886199014324,
+                "tilt_deg": 1.1931586287505676,
+                "linear_speed": 0.011441955020904757,
+                "angular_speed": 0.48169570184006205,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.007601325537465608,
+                "z_error": 0.0012538027829378101,
+                "tilt_deg": 2.614083792106097,
+                "linear_speed": 0.023366812788389736,
+                "angular_speed": 0.0055976686652540976,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 48,
+      "success": false,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.007285496801250131,
+          "z_error": 3.9648420796511985e-08,
+          "tilt_deg": 0.00010879166926559414,
+          "linear_speed": 2.1420237575887135e-08,
+          "angular_speed": 1.9935753776553635e-07,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.007394050671178947,
+          "z_error": 0.0008217552395786837,
+          "tilt_deg": 2.3012648978924566,
+          "linear_speed": 0.00016011928326725315,
+          "angular_speed": 0.00538652658736315,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 32,
+      "placements": [
+        {
+          "success": true,
+          "steps": 114,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.056036289781332016,
+            0.45965108275413513,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -0.8228388428688049,
+            -0.8109554052352905,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.010481610620781198,
+            "z_error": 5.429207076274034e-08,
+            "tilt_deg": 7.143182815269534e-06,
+            "linear_speed": 1.7818873620955681e-06,
+            "angular_speed": 1.9718714277746797e-06,
+            "stable_now": true
+          }
+        },
+        {
+          "success": false,
+          "steps": 300,
+          "max_stage": 3,
+          "initial_target_xyz": [
+            0.04562468081712723,
+            0.4608604609966278,
+            0.059999946504831314
+          ],
+          "initial_normalized_target_xyz": [
+            -1.3088126182556152,
+            -0.7895062565803528,
+            0.923169732093811
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.042628378203762265,
+            "z_error": 0.0023762479769584843,
+            "tilt_deg": 13.641918173906037,
+            "linear_speed": 0.00019217559065863279,
+            "angular_speed": 0.006472670446934714,
+            "stable_now": false,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.00946370637571476,
+                "z_error": 0.0016353504283183537,
+                "tilt_deg": 4.541179855514615,
+                "linear_speed": 0.00016330426196184327,
+                "angular_speed": 0.005597562630050905,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.042628378203762265,
+                "z_error": 0.0023762479769584843,
+                "tilt_deg": 13.641918173906037,
+                "linear_speed": 0.00019217559065863279,
+                "angular_speed": 0.006472670446934714,
+                "robot_contact": false,
+                "stable_now": false
+              },
+              "stable_now": false
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": false,
+      "verification_stable_steps": 0,
+      "success": false,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.00946370637571476,
+          "z_error": 0.0016353504283183537,
+          "tilt_deg": 4.541179855514615,
+          "linear_speed": 0.00016330426196184327,
+          "angular_speed": 0.005597562630050905,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.042628378203762265,
+          "z_error": 0.0023762479769584843,
+          "tilt_deg": 13.641918173906037,
+          "linear_speed": 0.00019217559065863279,
+          "angular_speed": 0.006472670446934714,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "stable_now": false
+      }
+    },
+    {
+      "context_id": 33,
+      "placements": [
+        {
+          "success": true,
+          "steps": 120,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.06658667325973511,
+            0.439071387052536,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -0.33038759231567383,
+            -1.175950288772583,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.00850524916254893,
+            "z_error": 6.438375008133157e-08,
+            "tilt_deg": 2.2604856486221263e-05,
+            "linear_speed": 1.9698905730772947e-06,
+            "angular_speed": 1.687658925096938e-05,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 141,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.0588567815721035,
+            0.44261935353279114,
+            0.05999993532896042
+          ],
+          "initial_normalized_target_xyz": [
+            -0.691189169883728,
+            -1.1130247116088867,
+            0.9231691956520081
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.006351475634001394,
+            "z_error": 0.0015479260006839857,
+            "tilt_deg": 4.003817039654392,
+            "linear_speed": 0.00033269382667511547,
+            "angular_speed": 0.006381391523807369,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.008550162146580288,
+                "z_error": 0.00017431180642082933,
+                "tilt_deg": 0.5418985531902543,
+                "linear_speed": 0.00010791697146845515,
+                "angular_speed": 0.005123998107070962,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.006351475634001394,
+                "z_error": 0.0015479260006839857,
+                "tilt_deg": 4.003817039654392,
+                "linear_speed": 0.00033269382667511547,
+                "angular_speed": 0.006381391523807369,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.008563738919583262,
+          "z_error": 9.851870732267148e-05,
+          "tilt_deg": 0.34430749352427437,
+          "linear_speed": 8.290938187909336e-05,
+          "angular_speed": 0.0032076656123795934,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.006533052044305064,
+          "z_error": 0.0014630796335752677,
+          "tilt_deg": 3.659525701892585,
+          "linear_speed": 0.00029840147320026777,
+          "angular_speed": 0.006374445940287638,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 34,
+      "placements": [
+        {
+          "success": true,
+          "steps": 114,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.04245038703083992,
+            0.503082275390625,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -1.4569764137268066,
+            -0.04067366570234299,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.013977912986939369,
+            "z_error": 4.974655259948335e-08,
+            "tilt_deg": 4.59136574200498e-05,
+            "linear_speed": 1.1229353155346224e-06,
+            "angular_speed": 8.463744829423758e-06,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 137,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.02850276790559292,
+            0.5040020942687988,
+            0.05999995023012161
+          ],
+          "initial_normalized_target_xyz": [
+            -2.1079976558685303,
+            -0.0243600532412529,
+            0.9231699109077454
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.010428916342121019,
+            "z_error": 0.0001068176331292664,
+            "tilt_deg": 0.6190216390044742,
+            "linear_speed": 1.0604036472529177e-05,
+            "angular_speed": 0.0001765443664890559,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.01427165927479076,
+                "z_error": 6.328462258515383e-05,
+                "tilt_deg": 0.6189770372507887,
+                "linear_speed": 3.4051992731683667e-06,
+                "angular_speed": 0.00017656632300350382,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.010428916342121019,
+                "z_error": 0.0001068176331292664,
+                "tilt_deg": 0.6190216390044742,
+                "linear_speed": 1.0604036472529177e-05,
+                "angular_speed": 0.0001765443664890559,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.014268274040974284,
+          "z_error": 6.229006045736785e-05,
+          "tilt_deg": 0.6088155857077379,
+          "linear_speed": 3.564793922039494e-06,
+          "angular_speed": 0.00017819934641175711,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.010422120751142891,
+          "z_error": 0.00010502770799269978,
+          "tilt_deg": 0.6088602336096558,
+          "linear_speed": 1.0491478747248787e-05,
+          "angular_speed": 0.00017819928056976,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 35,
+      "placements": [
+        {
+          "success": false,
+          "steps": 300,
+          "max_stage": 2,
+          "initial_target_xyz": [
+            0.10740643739700317,
+            0.43770068883895874,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            1.574921727180481,
+            -1.2002605199813843,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": false,
+            "released": false,
+            "gripper_open": false,
+            "robot_contact": true,
+            "xy_error": 0.0249165700553763,
+            "z_error": 0.030715978307718272,
+            "tilt_deg": 0.6643255905653442,
+            "linear_speed": 0.2575959049578501,
+            "angular_speed": 0.09038550285660514,
+            "stable_now": false
+          }
+        }
+      ],
+      "both_placements_succeeded": false,
+      "verification_stable_steps": 0,
+      "success": false,
+      "final_tower": {
+        "middle": {
+          "supported": false,
+          "xy_error": 0.0249165700553763,
+          "z_error": 0.030715978307718272,
+          "tilt_deg": 0.6643255905653442,
+          "linear_speed": 0.2575959049578501,
+          "angular_speed": 0.09038550285660514,
+          "robot_contact": true,
+          "stable_now": false
+        },
+        "top": {
+          "supported": false,
+          "xy_error": 0.16514645162125177,
+          "z_error": 0.11071601362110753,
+          "tilt_deg": 0.0,
+          "linear_speed": 5.238605749772729e-16,
+          "angular_speed": 1.2467926256736756e-18,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "stable_now": false
+      }
+    },
+    {
+      "context_id": 36,
+      "placements": [
+        {
+          "success": false,
+          "steps": 300,
+          "max_stage": 2,
+          "initial_target_xyz": [
+            0.09286430478096008,
+            0.5558310747146606,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            0.8961510062217712,
+            0.894862174987793,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": false,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.10098362647517656,
+            "z_error": 0.032178539827219674,
+            "tilt_deg": 33.42784959128482,
+            "linear_speed": 0.0034582510371287305,
+            "angular_speed": 0.003963041700342583,
+            "stable_now": false
+          }
+        }
+      ],
+      "both_placements_succeeded": false,
+      "verification_stable_steps": 0,
+      "success": false,
+      "final_tower": {
+        "middle": {
+          "supported": false,
+          "xy_error": 0.10098362647517656,
+          "z_error": 0.032178539827219674,
+          "tilt_deg": 33.42784959128482,
+          "linear_speed": 0.0034582510371287305,
+          "angular_speed": 0.003963041700342583,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "top": {
+          "supported": false,
+          "xy_error": 0.21010157421265116,
+          "z_error": 0.04782149548616958,
+          "tilt_deg": 0.0,
+          "linear_speed": 5.228898722010071e-16,
+          "angular_speed": 8.980218629859467e-20,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "stable_now": false
+      }
+    },
+    {
+      "context_id": 37,
+      "placements": [
+        {
+          "success": true,
+          "steps": 119,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.06428892910480499,
+            0.521017849445343,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -0.43763744831085205,
+            0.27742594480514526,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.013493397149806022,
+            "z_error": 5.6064236052255634e-08,
+            "tilt_deg": 7.471860928550677e-05,
+            "linear_speed": 6.357681208574556e-07,
+            "angular_speed": 1.4548371046975436e-06,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 127,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.05089094117283821,
+            0.5194160342216492,
+            0.059999942779541016
+          ],
+          "initial_normalized_target_xyz": [
+            -1.0630038976669312,
+            0.2490166574716568,
+            0.9231695532798767
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.006432112738993638,
+            "z_error": 4.17958365556137e-08,
+            "tilt_deg": 0.0002353381796008917,
+            "linear_speed": 2.263625739546954e-08,
+            "angular_speed": 1.8980441725106324e-07,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.013493448813920773,
+                "z_error": 9.630027034829292e-08,
+                "tilt_deg": 0.00022311443084335714,
+                "linear_speed": 7.331363803798533e-09,
+                "angular_speed": 2.0444216285678008e-07,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.006432112738993638,
+                "z_error": 4.17958365556137e-08,
+                "tilt_deg": 0.0002353381796008917,
+                "linear_speed": 2.263625739546954e-08,
+                "angular_speed": 1.8980441725106324e-07,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.013493448758337854,
+          "z_error": 9.618135250744064e-08,
+          "tilt_deg": 0.00022285618321955434,
+          "linear_speed": 2.7895347924957947e-11,
+          "angular_speed": 4.008654582016052e-11,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.006432112584755822,
+          "z_error": 4.1607664244547315e-08,
+          "tilt_deg": 0.0002351104126794968,
+          "linear_speed": 3.78777982965026e-11,
+          "angular_speed": 4.793312559276452e-11,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 38,
+      "placements": [
+        {
+          "success": true,
+          "steps": 112,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.04044661298394203,
+            0.5939229130744934,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -1.5505049228668213,
+            1.5704468488693237,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.004911484157447855,
+            "z_error": 3.342417084079008e-08,
+            "tilt_deg": 6.557959812547711e-06,
+            "linear_speed": 8.388647819764361e-07,
+            "angular_speed": 1.1185190767851984e-05,
+            "stable_now": true
+          }
+        },
+        {
+          "success": true,
+          "steps": 152,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.036649152636528015,
+            0.5908081531524658,
+            0.059999965131282806
+          ],
+          "initial_normalized_target_xyz": [
+            -1.7277557849884033,
+            1.5152044296264648,
+            0.9231706857681274
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.013243905711458384,
+            "z_error": 4.9791081938033166e-08,
+            "tilt_deg": 7.781995746267957e-05,
+            "linear_speed": 1.8396418859248574e-06,
+            "angular_speed": 6.206264926556955e-05,
+            "stable_now": true,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.004926338697048051,
+                "z_error": 4.509751233561232e-08,
+                "tilt_deg": 6.656697424313812e-05,
+                "linear_speed": 5.025491827242541e-07,
+                "angular_speed": 1.714306436419206e-05,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.013243905711458384,
+                "z_error": 4.9791081938033166e-08,
+                "tilt_deg": 7.781995746267957e-05,
+                "linear_speed": 1.8396418859248574e-06,
+                "angular_speed": 6.206264926556955e-05,
+                "robot_contact": false,
+                "stable_now": true
+              },
+              "stable_now": true
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": true,
+      "verification_stable_steps": 50,
+      "success": true,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.004926341763440836,
+          "z_error": 3.8104108125713854e-08,
+          "tilt_deg": 7.3968536347477e-05,
+          "linear_speed": 5.879154846437379e-13,
+          "angular_speed": 7.609364089716395e-12,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.013243929355459911,
+          "z_error": 4.594318010753273e-08,
+          "tilt_deg": 0.00013351392972861753,
+          "linear_speed": 8.18290582053459e-12,
+          "angular_speed": 3.355045074928249e-11,
+          "robot_contact": false,
+          "stable_now": true
+        },
+        "stable_now": true
+      }
+    },
+    {
+      "context_id": 39,
+      "placements": [
+        {
+          "success": true,
+          "steps": 110,
+          "max_stage": 4,
+          "initial_target_xyz": [
+            0.0636100172996521,
+            0.45517516136169434,
+            0.019999999552965164
+          ],
+          "initial_normalized_target_xyz": [
+            -0.4693264365196228,
+            -0.8903388977050781,
+            -1.077751874923706
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.006317517211904284,
+            "z_error": 4.956038387321504e-08,
+            "tilt_deg": 1.4235251457258534e-05,
+            "linear_speed": 1.6367978287014723e-06,
+            "angular_speed": 9.337795407010072e-06,
+            "stable_now": true
+          }
+        },
+        {
+          "success": false,
+          "steps": 300,
+          "max_stage": 3,
+          "initial_target_xyz": [
+            0.05732173100113869,
+            0.45456814765930176,
+            0.05999995023012161
+          ],
+          "initial_normalized_target_xyz": [
+            -0.7628394365310669,
+            -0.901104748249054,
+            0.9231699109077454
+          ],
+          "failure": null,
+          "terminal": {
+            "supported": true,
+            "released": true,
+            "gripper_open": true,
+            "robot_contact": false,
+            "xy_error": 0.01851652293808675,
+            "z_error": 0.0002413387021092811,
+            "tilt_deg": 17.55789255878491,
+            "linear_speed": 0.00029068553692381064,
+            "angular_speed": 0.0034448276587492432,
+            "stable_now": false,
+            "tower": {
+              "middle": {
+                "supported": true,
+                "xy_error": 0.03188609585470901,
+                "z_error": 0.0021067128896539444,
+                "tilt_deg": 17.35202313811534,
+                "linear_speed": 0.00016478082299423754,
+                "angular_speed": 0.005743735440908153,
+                "robot_contact": false,
+                "stable_now": false
+              },
+              "top": {
+                "supported": true,
+                "xy_error": 0.01851652293808675,
+                "z_error": 0.0002413387021092811,
+                "tilt_deg": 17.55789255878491,
+                "linear_speed": 0.00029068553692381064,
+                "angular_speed": 0.0034448276587492432,
+                "robot_contact": false,
+                "stable_now": false
+              },
+              "stable_now": false
+            }
+          }
+        }
+      ],
+      "both_placements_succeeded": false,
+      "verification_stable_steps": 0,
+      "success": false,
+      "final_tower": {
+        "middle": {
+          "supported": true,
+          "xy_error": 0.03188609585470901,
+          "z_error": 0.0021067128896539444,
+          "tilt_deg": 17.35202313811534,
+          "linear_speed": 0.00016478082299423754,
+          "angular_speed": 0.005743735440908153,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "top": {
+          "supported": true,
+          "xy_error": 0.01851652293808675,
+          "z_error": 0.0002413387021092811,
+          "tilt_deg": 17.55789255878491,
+          "linear_speed": 0.00029068553692381064,
+          "angular_speed": 0.0034448276587492432,
+          "robot_contact": false,
+          "stable_now": false
+        },
+        "stable_now": false
+      }
+    }
+  ]
+}

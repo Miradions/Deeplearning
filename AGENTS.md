@@ -2,6 +2,7 @@
 
 ## Current operating requirements (added 2026-12-07)
 
+- **New learned three-cube result (2026-12-15):** a separate GRU128 recurrent-imitation model, seed 0, trained locally on 363 successful expert scenes from 400 attempts. Clean BC for 80 epochs scored **91/100 complete three-cube towers** (Wilson 95% 83.8–95.2%) versus 74/100 at 40 epochs on a fresh paired test; exact McNemar p=0.000221. Both placements and 50 stable withdrawal steps are required. This is one new recurrent-BC seed with sequencer assistance and a static blue base, not an update to historical PPO models. The preceding BC/DAgger variant collapsed to 0/100 and is preserved. New model: `runs/three-cube-bc-epochs-seed0/round0-epoch80.pt` (weights + normalization together); portable backup: `runs/three-cube-bc-epochs-seed0/three-cube-gru80-model-bundle.zip`. Results: `results/three-cube-bc-epochs-seed0/`; video: `results/videos-three-cube-recurrent-20261215/`. Journal J-040/J-041 and `docs/three-block-poster-amendment.md` explain reporting limits.
 - **Local execution / recovered models (owner update 2026-12-15):** prefer local work using `.venv-aloha\Scripts\python.exe`. This PC has 16 logical CPU cores and an RTX 4060 Laptop GPU (8 GB); the existing torch environment is CPU-only, sufficient for MuJoCo evaluation. The owner recovered all three original actor-ramp-400 runs in a WeTransfer archive; final model and normalizer hashes match the research provenance exactly. They now live under ignored `runs/ppo_from_bc_seed{0,1,2}_20261201T.../`. `run-three-cubes-local.ps1 -AllSeeds` evaluated them: ordinary two-cube 30/30 each; full three-cube towers 0/30 each, despite first-placement 30/30 each. Archive: `results/three-cube-policy-local-20261215-all-seeds/`. Second-placement target Z hits the frozen normalizer's +10 clip; this is a measured distribution shift, not a proven sole cause. Do not silently retrain or patch statistics when testing historical policies. See journal J-037 and `docs/three-cube-diagnostic.md`.
 - **No direct VSC access from an AI assistant.** Do not attempt SSH, remote terminals, VSC Open OnDemand authentication, VS Code remote sessions, or request credentials/authenticated sessions. The project owner submits every VSC job manually. Continue all possible code, documentation, repository and local checks without pausing for VSC access.
 - **Use self-contained SLURM workflows.** Do not give the owner long sequences of individual Python, Bash, or environment-setup commands. Create a complete `.slurm` job (and, for multi-stage workflows, one `.sh` launcher) that loads the verified modules, activates `.venv-aloha`, sets the project directory and MuJoCo/runtime variables, validates dependencies/inputs/checkpoint provenance, runs required tests and work, saves logs/results/metadata, and exits nonzero on any failed gate. Connect dependent stages with `afterok`; use job arrays for independent seeds.
@@ -225,14 +226,14 @@ PIRLNav-style hand-over). `--continue-from RUN` continues a finished run for
 | 20261214 | OOD position/yaw symmetry master contexts (100 development contexts) — reserved |
 | 20261215 | OOD position/yaw symmetry master contexts (200 locked contexts) — reserved |
 | 20261216 | OOD context-bootstrap analysis RNG only; not a pose/demo seed |
-| 20261217 | `three_cube_diagnostic_v1` (30 contexts): paired two-/three-cube diagnostic; expert evaluated locally, learned-policy evaluation prepared |
+| 20261217 | `three_cube_diagnostic_v1` (30 contexts): used for expert and all three frozen PPO policies; full learned towers 0/90 |
 | 20261218 | three-cube recurrent pilot expert-demonstration contexts (400 attempted scenes) |
 | 20261219 | three-cube recurrent pilot development contexts (40) |
-| 20261220 | three-cube recurrent pilot locked test contexts (100); evaluate once after final model is saved |
-| 20261221 / 20261222 / 20261223 | reserved three-cube recurrent DAgger correction contexts, rounds 1/2/3 (100 each) |
+| 20261220 | three-cube recurrent BC/DAgger pilot locked test contexts (100), used; final 0/100 |
+| 20261221 / 20261222 / 20261223 | used three-cube recurrent DAgger correction contexts, rounds 1/2/3 (100 each) |
 | 20261224 | recurrent pilot supervised split/shuffle RNG only; not a pose seed |
-| 20261225 | clean recurrent BC 40-vs-80-epoch development contexts (40) |
-| 20261226 | clean recurrent BC 40-vs-80-epoch locked contexts (100) |
+| 20261225 | clean recurrent BC 40-vs-80-epoch development contexts (40), used |
+| 20261226 | clean recurrent BC 40-vs-80-epoch locked contexts (100), used; 74/100 vs 91/100 |
 
 Next free pose/demo seed: 20261227 and above.
 

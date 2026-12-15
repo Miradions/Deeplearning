@@ -38,3 +38,45 @@ Implementation: `project-files/scripts/train_three_cube_bc_epochs.py`.
 Source corpus: `runs/three-cube-recurrent-pilot-seed0/expert-demonstrations/`.
 Models: `runs/three-cube-bc-epochs-seed0/` (ignored).
 Small results: `results/three-cube-bc-epochs-seed0/`.
+
+## Completed paired result (15 December 2026)
+
+Both checkpoints were saved and hashed before the test. On the same fresh 100
+contexts, each requiring both placements and one further second of stable
+open-gripper withdrawal:
+
+| Checkpoint | Full towers | Wilson 95% interval | First placement | Second placement given first |
+|---|---:|---:|---:|---:|
+| 40 epochs | 74/100 (74%) | 64.6–81.6% | 90/100 | 74/90 (82.2%) |
+| 80 epochs | 91/100 (91%) | 83.8–95.2% | 98/100 | 91/98 (92.9%) |
+
+Paired discordances: 19 contexts solved only by epoch 80, 2 only by epoch 40;
+exact two-sided McNemar p=0.0002212524. Both the >=80/100 preliminary viability
+criterion and the declared duration-gain criterion pass. Final development was
+37/40 for epoch 80. The comparison took 337.7 seconds locally, including model
+fitting and evaluation but excluding the original expert-data collection.
+
+All nine epoch-80 failures timed out: two in the first placement and seven in
+the second. No completed tower failed the extra 50 withdrawal steps. All 200
+paired records, context order, success counts, Wilson intervals, discordances
+and unchanged post-test checkpoint hashes were independently verified.
+
+The previously fixed 91% outcome describes **one newly trained recurrent-BC
+seed**, with a fixed base and explicit pair-selection/memory-reset assistance.
+It is not a three-seed result, a continuation of PPO, a five-block result or a
+causal ablation of memory versus normalization. Historical PPO-transfer 0/90
+and these new test percentages come from different contexts and training recipes.
+The controlled comparison here isolates only 40 versus 80 supervised epochs.
+
+Artifacts: `results/three-cube-bc-epochs-seed0/summary.json`, `analysis.json`,
+paired episode files, loss CSV, training log and `heldout-success.png/.svg`.
+The new model and its normalization are together in
+`runs/three-cube-bc-epochs-seed0/round0-epoch80.pt`. A small portable ZIP in that
+folder contains the final model, config, metadata, hash record and usage README.
+Keep this ZIP backed up separately; model binaries remain Git-ignored.
+
+`results/videos-three-cube-recurrent-20261215/gru80_three_cube_development.mp4`
+shows one selected successful development scene, driven by the learned GRU
+without expert actions. It includes both placements and all 50 withdrawal steps.
+Its metadata records the checkpoint hash, context ID, frame count and declared
+controller assistance. It is a qualitative example, not another test estimate.
