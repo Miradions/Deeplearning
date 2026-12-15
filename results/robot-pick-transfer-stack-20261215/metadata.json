@@ -1,0 +1,162 @@
+{
+  "actor": {
+    "label": "ramp400_s1",
+    "run_dir": "C:\\Deeplearning\\runs\\ppo_from_bc_seed1_20261201T160152636316Z",
+    "artifacts": {
+      "final_model.zip": "9d45e37542174dd64a310ff4fe2e9ea2174a3649be485e851a5e06412ee5c91c",
+      "vecnormalize.pkl": "c49b672159716b1911a85e19b69bbfa9e460dff6a66bd8b8962166609d5796f0"
+    },
+    "provenance_sha256": "6e6a8938baf91cdc363b4019bb4070ae3a6a1572913c0691174d12a1757f5222"
+  },
+  "pose_set_sha256": "7817e94130fb9058c5df14d7a4159422e3a03403498f19d6a864731abb20d82d",
+  "context_id": 0,
+  "episode_success": true,
+  "episode_steps": 54,
+  "frames": [
+    {
+      "step": 17,
+      "time_seconds": 0.34,
+      "cube_xyz": [
+        0.21940420433697258,
+        0.40778062540512094,
+        0.033473670926507604
+      ],
+      "progress": 0.039368572651777727,
+      "info": {
+        "is_success": false,
+        "stack": {
+          "supported": false,
+          "released": false,
+          "gripper_open": true,
+          "robot_contact": true,
+          "xy_error": 0.1847152063126721,
+          "z_error": 0.026526329073492394,
+          "tilt_deg": 0.23470063659775695,
+          "linear_speed": 0.44391452843035634,
+          "angular_speed": 1.1021020725702029,
+          "stable_now": false
+        },
+        "stage": 1,
+        "reward_terms": {
+          "reach": 0.9731594091507304,
+          "grasp": 1.0,
+          "lift": 0.3368417731626901,
+          "align": 0.0,
+          "stable": 0.0
+        },
+        "score": 2.33684177316269,
+        "grasped": true,
+        "cube_height": 0.013473670926507603,
+        "consecutive_stable_steps": 0,
+        "required_stable_steps": 10
+      },
+      "image": "01_pick.png",
+      "image_sha256": "3dfaeac9ad5f463ff3d033ea74c6348e3b2b1d42cf815641632ee38109cb1e55"
+    },
+    {
+      "step": 26,
+      "time_seconds": 0.52,
+      "cube_xyz": [
+        0.15818638170736202,
+        0.47376775572206137,
+        0.07778331515906683
+      ],
+      "progress": 0.49616322868906293,
+      "info": {
+        "is_success": false,
+        "stack": {
+          "supported": false,
+          "released": false,
+          "gripper_open": true,
+          "robot_contact": true,
+          "xy_error": 0.0981225965760319,
+          "z_error": 0.017783315159066837,
+          "tilt_deg": 1.205005772138568,
+          "linear_speed": 0.6322031254736769,
+          "angular_speed": 0.9462876559211154,
+          "stable_now": false
+        },
+        "stage": 2,
+        "reward_terms": {
+          "reach": 0.967251132679494,
+          "grasp": 1.0,
+          "lift": 1.0,
+          "align": 0.5422975920854367,
+          "stable": 0.0
+        },
+        "score": 3.5422975920854367,
+        "grasped": true,
+        "cube_height": 0.05778331515906683,
+        "consecutive_stable_steps": 0,
+        "required_stable_steps": 10
+      },
+      "image": "02_transfer.png",
+      "image_sha256": "9fc3f1f648b2c9396bc6f2bb96c1324a5768385ce3bf356432a5843d23292942"
+    },
+    {
+      "step": 54,
+      "time_seconds": 1.08,
+      "cube_xyz": [
+        0.0663545849851116,
+        0.516901957585856,
+        0.05999997230218685
+      ],
+      "progress": 1.0169911783971366,
+      "info": {
+        "is_success": true,
+        "stack": {
+          "supported": true,
+          "released": true,
+          "gripper_open": true,
+          "robot_contact": false,
+          "xy_error": 0.003338640101377658,
+          "z_error": 2.7697813147209427e-08,
+          "tilt_deg": 2.016786123962658e-05,
+          "linear_speed": 5.576624121761013e-07,
+          "angular_speed": 1.2326128703900446e-05,
+          "stable_now": true
+        },
+        "stage": 4,
+        "reward_terms": {
+          "reach": 0.8963109849010739,
+          "grasp": 0.0,
+          "lift": 0.0,
+          "align": 0.0,
+          "stable": 1.0
+        },
+        "score": 6.0,
+        "grasped": false,
+        "cube_height": 0.039999972302186854,
+        "consecutive_stable_steps": 10,
+        "required_stable_steps": 10,
+        "ep_max_stage": 4,
+        "ep_steps": 54,
+        "ep_final_xy_error": 0.003338640101377658,
+        "ep_mean_reach": 0.8887663073146951,
+        "ep_mean_grasp": 0.5185185185185185,
+        "ep_mean_lift": 0.4716924019169842,
+        "ep_mean_align": 0.31404357882990297,
+        "ep_mean_stable": 0.2175925925925926
+      },
+      "image": "03_stack_release.png",
+      "image_sha256": "d82684625e8b7f64cda03abbe76ae6fc78e9b0bdd03cf26c21d0f305ee25697a"
+    }
+  ],
+  "camera": {
+    "type": "free",
+    "lookat": [
+      0.27,
+      0.49,
+      0.23
+    ],
+    "distance": 0.85,
+    "azimuth": -90,
+    "elevation": -25
+  },
+  "note": "Native MuJoCo renders of recorded states from one successful deterministic PPO-from-BC rollout. Only camera and rendering resolution changed; no image generation or physics edits. Qualitative only.",
+  "sequence_outputs": {
+    "pick_carry_stack_sequence.pdf": "b1c65b756b0d9da093fa2d227c276c7d2ce5f34291780a7ebda41ed4c6bacc09",
+    "pick_carry_stack_sequence.png": "14850f06f6cb74d6725bc1dcee78fceb746e9cd98c16331654661e1cd42b0a22",
+    "pick_carry_stack_sequence.svg": "a5009924f86de9ff6c6e177c4f85da638554d01af7a27f4b4a485983ef657a60"
+  }
+}
