@@ -52,6 +52,32 @@ performance. Expert failures remain in the report; no contexts are filtered.
 
 ## Execution
 
+**Owner update, 15 December 2026:** VSC is no longer available. Prefer the local
+Windows launcher below. This machine has 16 logical CPU cores and an RTX 4060
+Laptop GPU; the current torch installation is CPU-only. MuJoCo simulation and
+small-policy inference can run on CPU without installing GPU packages.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run-three-cubes-local.ps1
+# If the original run was saved elsewhere:
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run-three-cubes-local.ps1 -RunDir 'C:\path\to\saved-run'
+```
+
+The saved run must contain the original `final_model.zip`, `vecnormalize.pkl`
+and `config.yaml`. The launcher verifies recorded model/normalizer hashes and
+config, runs relevant regressions, and performs the paired local policy test.
+Without these artifacts it fails before creating a result directory. It does
+not retrain or substitute an untrained smoke model. The searched local project,
+usual download/document/desktop/OneDrive folders and downloaded project ZIPs did
+not yield the research model. Git history, releases and Actions artifacts did
+not provide it either. Recovering a saved copy or separately authorizing a new
+training run is required; new training would answer a different question.
+The execution-policy option applies only to this PowerShell process; it does not
+change the machine's persistent script policy. The local launcher was executed
+and correctly stopped at the missing-checkpoint gate before creating outputs.
+
+The VSC job below is retained as an alternative for anyone with cluster access.
+
 Local simulator/regression checks can run without the trained VSC artifacts.
 The actual policy test requires the model and normalizer on VSC. The assistant
 does not access VSC or submit jobs, as required by AGENTS.md. On VSC, from the

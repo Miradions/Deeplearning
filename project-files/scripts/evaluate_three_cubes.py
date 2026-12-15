@@ -198,12 +198,18 @@ def evaluate(output, actor_kind='policy', run_dir=None, pose_path=POSES, provena
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--prepare', action='store_true')
+    parser.add_argument('--preflight', action='store_true',
+                        help='verify the selected trained artifacts and fixed contexts without running episodes')
     parser.add_argument('--actor', choices=('expert', 'policy'), default='policy')
     parser.add_argument('--run-dir', type=Path)
     parser.add_argument('--output-dir', type=Path)
     args = parser.parse_args()
     if args.prepare:
         prepare()
+    elif args.preflight:
+        load_contexts(POSES)
+        _, record = resolve_policy(PROVENANCE, args.run_dir)
+        print(json.dumps(record, indent=2))
     else:
         if args.output_dir is None:
             parser.error('--output-dir is required')
