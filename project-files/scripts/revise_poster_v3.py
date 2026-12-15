@@ -28,46 +28,49 @@ def dots(ax, x, ys):
         ax.scatter(x + (i - (n - 1) / 2) * 0.17, y, s=95, facecolor='white', edgecolor=INK, linewidth=2, zorder=5)
 
 
-def bar(ax, x, v, color, label_y, hatch=None):
-    ax.bar(x, v, width=0.62, color=color, edgecolor=INK, linewidth=1.4, hatch=hatch, zorder=3)
-    ax.text(x, max(v, label_y) + 14, f'{v:.1f}%', ha='center', va='bottom', fontsize=21, fontweight='bold', color=INK)
+def bar(ax, x, v, color, label_y, hatch=None, dev=False):
+    ax.bar(x, v, width=0.62, color='white' if dev else color, edgecolor=INK, linewidth=2 if dev else 1.4,
+           linestyle='--' if dev else '-', hatch=hatch, zorder=3)
+    txt = f'{v:.1f}% (dev)' if dev else f'{v:.1f}%'
+    ax.text(x, max(v, label_y) + 14, txt, ha='center', va='bottom', fontsize=17 if dev else 22, fontweight='bold', color=INK)
 
 
 def style(ax, title):
-    ax.set_ylim(0, 138); ax.set_yticks([0, 50, 100])
-    ax.set_title(title, fontsize=16.5, fontweight='bold', color=INK, pad=6)
+    ax.set_ylim(0, 142); ax.set_yticks([0, 50, 100])
+    ax.set_title(title, fontsize=18, fontweight='bold', color=INK, pad=6)
     for s in ('top', 'right'):
         ax.spines[s].set_visible(False)
     ax.spines['left'].set_color('#5A7686'); ax.spines['bottom'].set_color('#5A7686')
     ax.grid(axis='y', color='#DCE6EC', zorder=0)
-    ax.tick_params(colors=INK, labelsize=17)
+    ax.tick_params(colors=INK, labelsize=18)
 
 
 def make_learning_chart(path):
-    fig, (a, b) = plt.subplots(1, 2, figsize=(9.9, 3.2), dpi=250, gridspec_kw={'width_ratios': [3.0, 2.0], 'wspace': .2})
+    fig, (a, b) = plt.subplots(1, 2, figsize=(9.9, 3.3), dpi=250, gridspec_kw={'width_ratios': [3.1, 1.9], 'wspace': .22})
     plt.rcParams['hatch.color'] = '#5A7686'
     style(a, 'Fixed target: ±4 cm')
     bar(a, 0, 76.0, CYAN, 0); dots(a, 0, [69, 83])
-    bar(a, 1, 8.7, GREY, 0, '//'); dots(a, 1, [2, 12, 12])
+    bar(a, 1, 8.7, GREY, 0, '//', dev=True); dots(a, 1, [2, 12, 12])
     bar(a, 2, 87.8, TEAL, 0); dots(a, 2, [72.5, 95, 96])
-    a.set_xticks([0, 1, 2]); a.set_xticklabels(['Pure PPO\n2 seeds', 'BC only*\n3 seeds', 'PPO from BC\n3 seeds'], fontsize=15.5, color=INK)
-    a.set_ylabel('Success (%)', fontsize=17, color=INK); a.set_xlim(-.55, 2.55)
-    style(b, 'PPO + imitation loss:\nrandom positions + yaw')
+    a.set_xticks([0, 1, 2]); a.set_xticklabels(['Pure PPO\n2 seeds', 'BC only*\n(dev poses)', 'PPO from BC\n3 seeds'], fontsize=17, color=INK)
+    a.set_ylabel('Success (%)', fontsize=18, color=INK); a.set_xlim(-.55, 2.55)
+    style(b, 'Random positions\n+ yaw')
     bar(b, 0, 0.0, CYAN, 0); dots(b, 0, [0, 0, 0])
     bar(b, 1, 94.3, GOLD, 0); dots(b, 1, [99, 96, 88])
-    b.set_xticks([0, 1]); b.set_xticklabels(['Decaying\nimitation\nloss', 'Sustained\nimitation\nloss'], fontsize=15.5, color=INK)
+    b.set_xticks([0, 1]); b.set_xticklabels(['PPO +\ndecaying\nloss', 'PPO +\nsustained\nloss'], fontsize=17, color=INK)
     b.set_xlim(-.55, 1.55)
-    fig.subplots_adjust(left=.085, right=.995, top=.8, bottom=.3)
+    fig.subplots_adjust(left=.115, right=.99, top=.79, bottom=.33)
     fig.savefig(path, facecolor='white'); plt.close(fig)
 
 
 def crop(src, box, dst, bg=(255, 255, 255)):
     im = Image.open(src).convert('RGB').crop(box)
-    px = im.load()
-    for yy in range(im.height):
-        for xx in range(im.width):
-            if min(px[xx, yy]) >= 238:
-                px[xx, yy] = bg
+    if bg is not None:
+        px = im.load()
+        for yy in range(im.height):
+            for xx in range(im.width):
+                if min(px[xx, yy]) >= 238:
+                    px[xx, yy] = bg
     im.save(dst)
 
 
@@ -114,8 +117,8 @@ def main(source, output):
     tmp = ROOT / 'results/poster-revision-20261215/assets_v3'
     tmp.mkdir(exist_ok=True)
     make_learning_chart(tmp / 'learning_results_v3.png')
-    for name in ('pick', 'carry', 'stack'):
-        crop(ASSETS / f'task_{name}.png', (300, 130, 1140, 770), tmp / f'intro_{name}.png')
+    for name, step in (('pick', 16), ('carry', 32), ('stack', 54)):
+        crop(tmp / 'frames' / f'f{step:03d}.png', (150, 60, 1450, 800), tmp / f'intro_{name}.png', bg=None)
     crop(ASSETS / 'three_block_example.png', (330, 250, 850, 770), tmp / 'three_block_tower.png', bg=(255, 247, 229))
 
     prs = Presentation(str(source))
@@ -136,33 +139,34 @@ def main(source, output):
 
     # 2. larger, same-episode intro frames
     names = ['1  Grasp and lift', '2  Carry toward the target', '3  Stack and release']
+    set_text(g(names[0] + ' caption'), '1  Grasp the red cube')
+    set_text(g(names[1] + ' caption'), '2  Lift and carry over the target')
     for cx, n, f in zip([4.33, 11.7, 19.06], names, ['pick', 'carry', 'stack']):
         swap_picture(s, g(n), tmp / f'intro_{f}.png', cx - 2.2, 9.25, 4.4, 2.5)
-    set_text(g('task provenance'), 'Actual frames from one successful learned PPO-from-BC rollout (same episode, same camera); example only.')
+    set_text(g('task provenance'), 'Actual frames from one successful learned PPO-from-BC rollout (steps 16, 32, 54 of 54; same episode and camera); example only.')
 
     # 3. methods: drop hyperparameter detail
     set_text(g('method settings'),
              'Expert data: 200–600 episodes/condition; 80/20 split by whole episode.\n'
              'Imitation loss: sustained (constant weight) or decaying.\n'
              'Actor ramp: learning-rate warm-up over 100 or 400 rollouts.\n'
-             'Small 64 × 64 MLPs; full hyperparameters in the report.')
+             'BC 40 epochs; PPO lr 3 × 10⁻⁴, batch 256, 4 envs × 512 steps.')
 
     # 4. learning results: BC-only bar and clearer caption
-    swap_picture(s, g('two learning comparisons'), tmp / 'learning_results_v3.png', 12.24, 15.6, 10.09, 3.2)
+    swap_picture(s, g('two learning comparisons'), tmp / 'learning_results_v3.png', 12.24, 15.55, 10.09, 3.35)
     cap = g('learning result caption')
     set_text(cap, '±4 cm test: 304/400 vs 527/600. Sustained loss: 566/600 vs 0/600.\n'
                   '*BC alone: 13/150 on 50 development poses/seed, not the test set.\n'
                   'Separate studies; dots = seeds. Early collapse still occurred.')
-    place(cap, 12.24, 18.88, 10.09, 0.85)
+    place(cap, 12.24, 18.95, 10.09, 0.85)
     for p in cap.text_frame.paragraphs:
         for r in p.runs: r.font.size = Inches(18 / 72)
 
     # 5. generalization: explain 98.2% vs 98.0%
     sc = g('generalization scope')
-    set_text(sc, 'Reference: both positions random, yaw ±45°, re-evaluated here (98.2%; earlier ramp test: 98.0%, 588/600). '
-                 '200 matched contexts; dots = seeds; pooled bars descriptive. Positions ×1.5. Longer ramp missed the joint adoption rule.')
+    set_text(sc, 'Reference: random positions, yaw ±45°. Positions ×1.5. 200 matched contexts; dots = seeds.')
     for p in sc.text_frame.paragraphs:
-        for r in p.runs: r.font.size = Inches(17.5 / 72)
+        for r in p.runs: r.font.size = Inches(20 / 72)
 
     # 6. three-block box: tighter, larger tower crop
     swap_picture(s, g('three block example'), tmp / 'three_block_tower.png', 12.25, 27.5, 1.95, 1.85)
@@ -171,6 +175,31 @@ def main(source, output):
              'Network: grasp, move, place, release. Controller: pair selection, memory reset, withdrawal.\n'
              'DAgger-style correction pilot [4]: 0/100 (negative result).')
     place(g('extension text'), 14.45, 27.55, 8.0)
+
+    # 7. conclusion mentions BC-only and three-block results; limits move under Next steps
+    set_text(g('conclusion body'),
+             'Demonstrations enabled reliable two-block stacking; BC alone was not enough (8.7% dev vs 87.8% with PPO). '
+             'Sustained imitation improved final success, but position and orientation shifts limit generalization. '
+             'Exploratory extension: 91% three-block towers with controller assistance (one seed).')
+    cb = g('conclusion body')
+    place(cb, 1.05, 30.38, 13.0, 1.3)
+    for p in cb.text_frame.paragraphs:
+        for r in p.runs: r.font.size = Inches(20.5 / 72)
+    place(g('panel conclusion'), .75, 29.65, 21.89, 2.25)
+    place(g('references'), .75, 32.1)
+    place(g('repository label'), 17.0, 32.12); place(g('repository QR'), 21.4, 32.02)
+    lim = g('limits')
+    set_text(lim, 'Simulation • privileged state • fixed robot start • three-block: one assisted seed.')
+    place(lim, 14.4, 31.32, 7.9, 0.5)
+    for p in lim.text_frame.paragraphs:
+        for r in p.runs: r.font.size = Inches(15 / 72)
+    place(g('future heading'), 14.4, 29.82); place(g('future text'), 14.4, 30.38)
+
+    # 8. speaker notes: provenance that was removed from the captions
+    nf = s.notes_slide.notes_text_frame
+    nf.add_paragraph().text = ('If asked: 98.2% is the reference condition re-evaluated on the OOD study contexts (200 per condition); '
+                               'the earlier actor-ramp test gave 98.0% (588/600). The longer 400-rollout ramp missed the joint adoption rule. '
+                               'BC-only 8.7% = 13/150 on 50 development poses per seed (1/50, 6/50, 6/50), not the 200-pose test.')
 
     output.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(output))

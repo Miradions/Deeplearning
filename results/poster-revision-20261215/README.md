@@ -48,3 +48,14 @@ captioned the 98.2% (re-evaluated OOD reference) versus 98.0% (588/600, earlier 
 fixed chart label collisions; larger same-episode intro frames with matching background;
 tighter three-block tower crop; shortened hyperparameter text; added course/date line.
 No experiment was run; all numbers come from archived results.
+
+### v3 second pass (review feedback)
+
+- Intro strip re-rendered from the same ramp400 seed-1 rollout with the native close-up camera
+  (`project-files/scripts/capture_policy_frames.py`; steps 16/32/54 of 54, context 0 of
+  `three_cube_diagnostic_v1`; frames in `assets_v3/frames/`). Frames now show grasp, lift over the target, release.
+- BC-only bar is white with a dashed outline and labelled "(dev)"; footnote unchanged.
+- Hyperparameter line restored in Methods; generalization caption cut to one short line
+  (98.2% vs 98.0% provenance moved to the speaker notes); chart fonts enlarged.
+- Conclusion now cites the BC-only result and the assisted three-block result.
+- Checked against code: position scale 1.5 and canonical yaw +/-45 deg (`ood_generalization.py`).
