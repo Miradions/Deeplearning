@@ -38,3 +38,13 @@ cards, arrows and embedded assets while retaining the source KU Leuven master.
 Pass the original supplied one-slide poster with `--source`; the file is never
 overwritten. Charts/diagrams are deterministic matplotlib assets; simulator
 screenshots are genuine renders. No generative image model was used.
+
+## v3 review fixes (15 December 2026)
+
+`last_files/Poster_Block_Stacking_revised_v3.pptx` (+ `.pdf`) edits the hand-edited v2 file
+via `project-files/scripts/revise_poster_v3.py` (assets in `assets_v3/`). Changes:
+added a BC-only bar (13/150 on 50 development poses per seed; marked as not the test set);
+captioned the 98.2% (re-evaluated OOD reference) versus 98.0% (588/600, earlier ramp test);
+fixed chart label collisions; larger same-episode intro frames with matching background;
+tighter three-block tower crop; shortened hyperparameter text; added course/date line.
+No experiment was run; all numbers come from archived results.
