@@ -113,6 +113,8 @@ def run_episode(env, context, actor=None, normalizer=None):
                              if normalizer is not None else None)
         if expert:
             expert.reset()
+        elif hasattr(actor, 'reset'):
+            actor.reset()
         for _ in range(env.config.max_steps):
             action = expert.act(obs) if expert else actor(obs)
             obs, _reward, done, truncated, info = env.step(action)

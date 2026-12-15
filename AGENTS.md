@@ -226,8 +226,13 @@ PIRLNav-style hand-over). `--continue-from RUN` continues a finished run for
 | 20261215 | OOD position/yaw symmetry master contexts (200 locked contexts) — reserved |
 | 20261216 | OOD context-bootstrap analysis RNG only; not a pose/demo seed |
 | 20261217 | `three_cube_diagnostic_v1` (30 contexts): paired two-/three-cube diagnostic; expert evaluated locally, learned-policy evaluation prepared |
+| 20261218 | three-cube recurrent pilot expert-demonstration contexts (400 attempted scenes) |
+| 20261219 | three-cube recurrent pilot development contexts (40) |
+| 20261220 | three-cube recurrent pilot locked test contexts (100); evaluate once after final model is saved |
+| 20261221 / 20261222 / 20261223 | reserved three-cube recurrent DAgger correction contexts, rounds 1/2/3 (100 each) |
+| 20261224 | recurrent pilot supervised split/shuffle RNG only; not a pose seed |
 
-Next free pose/demo seed: 20261218 and above.
+Next free pose/demo seed: 20261225 and above.
 
 ---
 
